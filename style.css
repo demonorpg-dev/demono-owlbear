@@ -1,0 +1,1480 @@
+@import url('https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=IM+Fell+English:ital@0;1&family=Special+Elite&display=swap');
+
+:root {
+  color-scheme: dark;
+  --bg: #050505;
+  --ink: #f2f0e8;
+  --muted: #aaa69a;
+  --yellow: #f2df00;
+  --red: #c4161f;
+  --border: #4d4d4d;
+  --border-strong: #777;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  font-family: 'IM Fell English', serif;
+  font-size: 14px;
+  min-height: 100vh;
+}
+
+.paper-noise {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  opacity: .09;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+}
+
+.app {
+  width: 100%;
+  max-width: 700px;
+  min-height: 100vh;
+  margin: 0;
+  padding: 12px 16px 24px;
+  background: linear-gradient(90deg, #090909 0%, #050505 100%);
+  border-right: 1px solid #333;
+}
+
+.masthead {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex: 0 0 64px;
+  filter: contrast(1.08);
+}
+
+.masthead h1 {
+  font: 42px/1 'UnifrakturCook', serif;
+  margin: 0;
+  color: #fff;
+  text-shadow: 1px 1px 0 #777;
+}
+
+.toolbar {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 8px;
+}
+
+button {
+  font: 16px 'UnifrakturCook', serif;
+  color: var(--ink);
+  background: #0b0b0b;
+  border: 1px solid var(--border-strong);
+  padding: 7px 10px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #222;
+  border-color: #fff;
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+.primary {
+  background: var(--yellow);
+  color: #050505;
+  border-color: var(--yellow);
+}
+
+.primary:hover {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
+
+.sheet {
+  position: relative;
+  padding-top: 12px;
+}
+
+.sheet-section {
+  border-top: 1px solid var(--border-strong);
+  padding-top: 12px;
+  margin-top: 14px;
+}
+
+h2 {
+  font: 24px/1.1 'UnifrakturCook', serif;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+
+input, select, textarea {
+  width: 100%;
+  min-width: 0;
+  background: #080808;
+  border: 1px solid #5e5e5e;
+  border-radius: 0;
+  color: #fff;
+  padding: 6px 8px;
+  font: 15px 'IM Fell English', serif;
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 1px #f2df0044;
+}
+
+/* Identidade e atributos */
+.top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(210px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.identity-area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.identity-area h2 {
+  margin: 0 0 2px;
+}
+
+.identity-inline {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.attributes-area {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.attribute {
+  display: grid;
+  grid-template-columns: 92px auto;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+}
+
+.attribute b {
+  font: 22px/1 'UnifrakturCook', serif;
+  color: #fff;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.attribute input {
+  width: 56px;
+  text-align: center;
+  font: 22px 'IM Fell English', serif;
+  padding: 2px 4px;
+  height: 34px;
+  background: #050505;
+  border: 1px solid #666;
+}
+
+.blood-attribute .blood-inputs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.blood-attribute .blood-inputs input {
+  width: 44px;
+  font-size: 18px;
+  height: 34px;
+}
+
+.blood-slash {
+  font: 16px 'Special Elite', monospace;
+  color: var(--yellow);
+}
+
+/* Equipamentos */
+.gear-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gear-row {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.gear-title {
+  font: 20px/1.1 'UnifrakturCook', serif;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Corrupção */
+.corruption-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 10px;
+}
+
+.corruption-header h2 {
+  margin: 0;
+}
+
+.corruption-controls {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+}
+
+.corruption-controls span {
+  font: 12px 'Special Elite', monospace;
+  color: var(--yellow);
+  white-space: nowrap;
+}
+
+.corruption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.corruption button {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #666;
+  background: #090909;
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  flex: 0 0 14px;
+}
+
+.corruption button:hover {
+  border-color: #fff;
+  background: #222;
+}
+
+.corruption button.marked {
+  background: var(--yellow);
+  border-color: var(--yellow);
+}
+
+.corruption button.milestone {
+  border-color: #9e3a3f;
+}
+
+.corruption button.milestone.marked {
+  background: var(--red);
+  border-color: var(--red);
+}
+
+/* Traumas */
+.traumas-block {
+  margin-top: 14px;
+}
+
+.traumas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 10px;
+}
+
+.trauma-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trauma-row span {
+  font: 11px 'Special Elite', monospace;
+  color: var(--yellow);
+  min-width: 18px;
+}
+
+/* Mochila e riqueza */
+.backpack-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.backpack-header h2 {
+  margin: 0;
+}
+
+.wealth-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wealth-label {
+  font: 20px/1 'UnifrakturCook', serif;
+  color: var(--yellow);
+  white-space: nowrap;
+}
+
+.wealth-header input {
+  width: 90px;
+  text-align: right;
+  padding: 5px 7px;
+  font-size: 15px;
+}
+
+.inventory {
+  display: grid;
+  gap: 0;
+}
+
+.item-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 72px 28px;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.item-number {
+  font: 11px 'Special Elite', monospace;
+  color: var(--yellow);
+  text-align: center;
+}
+
+.item-row input {
+  padding: 5px 7px;
+  font-size: 14px;
+}
+
+.item-row .remove {
+  padding: 4px 0;
+  color: #ff7777;
+  font-family: 'Special Elite', monospace;
+  font-size: 14px;
+}
+
+.inventory-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed #3e3e3e;
+}
+
+.small-button {
+  padding: 5px 12px;
+  font-size: 14px;
+}
+
+/* Notas */
+.notes-area {
+  resize: vertical;
+  min-height: 96px;
+  line-height: 1.4;
+}
+
+@media (max-width: 560px) {
+  .app {
+    padding: 10px 10px 16px;
+  }
+  .top-grid {
+    grid-template-columns: 1fr;
+  }
+  .gear-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .traumas {
+    grid-template-columns: 1fr;
+  }
+  .corruption-controls {
+    margin-left: 0;
+  }
+}
+
+/* Abas do Mestre */
+.gm-tabs-bar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  background: #141414;
+  border-bottom: 1px solid #333;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.gm-tabs {
+  display: flex;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.gm-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  background: transparent;
+  border: none;
+  border-right: 1px solid #262626;
+  color: #888;
+  font: 14px 'IM Fell English', serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+
+.gm-tab:hover {
+  background: #1f1f1f;
+  color: #ddd;
+  border-color: #262626;
+}
+
+.gm-tab:active {
+  transform: none;
+}
+
+.gm-tab.active {
+  background: #222222;
+  color: var(--yellow);
+  border-bottom: 2px solid var(--yellow);
+}
+
+.gm-tab-star {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.gm-view-badge {
+  font: 10px 'Special Elite', monospace;
+  color: #fff;
+  background: #5e1317;
+  border: 1px solid var(--red);
+  padding: 3px 6px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.sheet.readonly input,
+.sheet.readonly textarea,
+.sheet.readonly button {
+  opacity: 0.85;
+}
+
+/* Carga e Sobrecarga */
+.backpack-title-group {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.load-status {
+  font: 12px 'Special Elite', monospace;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.load-status.overloaded {
+  color: #ff5555;
+}
+
+.encumbrance-alert {
+  margin: 0 0 8px;
+  padding: 6px 9px;
+  border: 1px solid var(--red);
+  background: rgba(196, 22, 31, 0.14);
+  color: #ff7b7b;
+  font: 12px 'Special Elite', monospace;
+}
+
+/* Aba exclusiva do Mestre: Notas (Dashboard) */
+.gm-notes-view {
+  padding-top: 12px;
+}
+
+.gm-notes-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.gm-note-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  height: 34px;
+  padding: 0 14px;
+  background: #141414;
+  border: 1px solid var(--border-strong);
+  color: var(--yellow);
+  font: 22px/1 'Special Elite', monospace;
+  cursor: pointer;
+}
+
+.gm-note-add:hover {
+  background: #222;
+  border-color: var(--yellow);
+  color: #fff;
+}
+
+.gm-notes-hint {
+  font: 11px 'Special Elite', monospace;
+  color: var(--muted);
+}
+
+.gm-notes-board {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 180px;
+}
+
+.gm-note-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 180px;
+  max-width: 100%;
+  height: 140px;
+  min-height: 100px;
+  background: #0d0d0d;
+  border: 1px solid var(--border-strong);
+  resize: both;
+  overflow: hidden;
+  position: relative;
+}
+
+.gm-note-card:hover {
+  border-color: #999;
+}
+
+.gm-note-card.dragging {
+  opacity: 0.45;
+  border-color: var(--yellow);
+}
+
+.gm-note-card.drag-over {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 1px var(--yellow);
+}
+
+.gm-note-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px;
+  background: #161616;
+  border-bottom: 1px solid #2b2b2b;
+  cursor: grab;
+  user-select: none;
+  flex: 0 0 auto;
+}
+
+.gm-note-header:active {
+  cursor: grabbing;
+}
+
+.gm-note-drag {
+  font: 12px/1 'Special Elite', monospace;
+  color: #777;
+  letter-spacing: 1px;
+}
+
+.gm-note-remove {
+  background: transparent;
+  border: none;
+  color: #aaa;
+  font: 16px/1 'Special Elite', monospace;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.gm-note-remove:hover {
+  background: transparent;
+  border: none;
+  color: #ff6666;
+}
+
+.gm-note-text {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: transparent;
+  border: none;
+  color: var(--ink);
+  font: 14px/1.45 'IM Fell English', serif;
+  padding: 8px 10px;
+  resize: none;
+  outline: none;
+}
+
+.gm-note-text:focus {
+  border: none;
+  box-shadow: none;
+}
+
+.gm-note-text::placeholder {
+  color: #666;
+}
+
+/* Aba compartilhada: Consulta Rápida */
+.consulta-view {
+  padding-top: 12px;
+}
+
+.consulta-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.consulta-title {
+  font: 24px/1 'UnifrakturCook', serif;
+  color: var(--yellow);
+}
+
+.consulta-gm-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.consulta-content h1,
+.consulta-content h2 {
+  font: 20px/1.2 'UnifrakturCook', serif;
+  color: var(--yellow);
+  margin: 16px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed #3e3e3e;
+}
+
+.consulta-content h1:first-child,
+.consulta-content h2:first-child {
+  margin-top: 4px;
+}
+
+.consulta-content p {
+  margin: 6px 0;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.consulta-content strong {
+  color: #fff;
+}
+
+.consulta-content em {
+  color: var(--muted);
+}
+
+.consulta-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 12px;
+  font-size: 13px;
+}
+
+.consulta-content th,
+.consulta-content td {
+  border: 1px solid #444;
+  padding: 5px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.consulta-content th {
+  background: #141414;
+  color: var(--yellow);
+  font: 13px 'Special Elite', monospace;
+}
+
+.consulta-content tr:nth-child(even) td {
+  background: #0c0c0c;
+}
+
+.consulta-editor {
+  width: 100%;
+  min-height: 480px;
+  background: #0a0a0a;
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+  font: 13px/1.5 'Special Elite', monospace;
+  padding: 10px;
+  resize: vertical;
+  outline: none;
+}
+
+.consulta-editor:focus {
+  border-color: var(--yellow);
+}
+
+/* Botões de rolagem de atributos e dano */
+.attr-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dice-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  height: 28px;
+  min-width: 34px;
+  background: var(--yellow);
+  border: 1px solid var(--yellow);
+  color: #050505;
+  font: 12px/1 'Special Elite', monospace;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background .12s, border-color .12s, color .12s;
+}
+
+.dice-btn:hover {
+  background: #fff;
+  border-color: #fff;
+  color: #050505;
+}
+
+.dice-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.attr-roll-btn {
+  height: 34px;
+  min-width: 40px;
+  font-size: 13px;
+}
+
+.gear-input-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gear-input-group input {
+  flex: 1 1 auto;
+}
+
+.damage-dice {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.dmg-btn {
+  height: 30px;
+  min-width: 28px;
+  padding: 0 5px;
+  font-size: 11px;
+}
+
+/* Aba compartilhada: Histórico de Rolagens */
+.rolls-view {
+  padding-top: 12px;
+}
+
+.rolls-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rolls-title {
+  font: 24px/1 'UnifrakturCook', serif;
+  color: var(--yellow);
+}
+
+.rolls-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rolls-empty {
+  font: 13px 'Special Elite', monospace;
+  color: var(--muted);
+  padding: 16px 0;
+  text-align: center;
+}
+
+.roll-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 8px 10px;
+  background: #0c0c0c;
+  border: 1px solid #333;
+  border-left: 3px solid var(--yellow);
+}
+
+.roll-entry.damage {
+  border-left-color: var(--red);
+}
+
+.roll-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.roll-character {
+  font: 16px/1.1 'UnifrakturCook', serif;
+  color: #fff;
+}
+
+.roll-kind {
+  font: 11px 'Special Elite', monospace;
+  color: var(--yellow);
+}
+
+.roll-entry.damage .roll-kind {
+  color: #ff7b7b;
+}
+
+.roll-time {
+  font: 10px 'Special Elite', monospace;
+  color: var(--muted);
+}
+
+.roll-formula {
+  grid-column: 1 / 2;
+  font: 12px 'Special Elite', monospace;
+  color: #ccc;
+}
+
+.roll-total {
+  grid-column: 2 / 3;
+  grid-row: 1 / 3;
+  font: 26px/1 'UnifrakturCook', serif;
+  color: var(--yellow);
+  min-width: 38px;
+  text-align: right;
+}
+
+.roll-entry.damage .roll-total {
+  color: #ff6b6b;
+}
+
+/* Overlay de animação do dado */
+.dice-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.72);
+  cursor: pointer;
+}
+
+.dice-overlay[hidden] {
+  display: none;
+}
+
+.dice-modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 28px;
+  background: #0a0a0a;
+  border: 1px solid var(--yellow);
+  box-shadow: 0 0 28px rgba(0, 0, 0, 0.9);
+  min-width: 220px;
+}
+
+.dice-overlay-label {
+  font: 14px 'Special Elite', monospace;
+  color: var(--ink);
+  text-align: center;
+}
+
+.dice-shape {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 78px;
+  height: 78px;
+  background: #161616;
+  border: 2px solid var(--yellow);
+  color: var(--yellow);
+  font: 34px/1 'UnifrakturCook', serif;
+  box-shadow: inset 0 0 12px rgba(242, 223, 0, 0.15);
+}
+
+.dice-shape.rolling {
+  animation: diceSpin 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dice-shape.landed {
+  animation: dicePop 0.25s ease-out;
+}
+
+.dice-shape.damage {
+  border-color: var(--red);
+  color: #ff6b6b;
+  box-shadow: inset 0 0 12px rgba(196, 22, 31, 0.25);
+}
+
+.dice-overlay-detail {
+  font: 14px 'Special Elite', monospace;
+  color: #fff;
+  text-align: center;
+}
+
+.dice-overlay-hint {
+  font: 10px 'Special Elite', monospace;
+  color: var(--muted);
+}
+
+@keyframes diceSpin {
+  0%   { transform: scale(0.7) rotate(0deg); }
+  35%  { transform: scale(1.12) rotate(180deg); }
+  70%  { transform: scale(0.95) rotate(320deg); }
+  100% { transform: scale(1) rotate(360deg); }
+}
+
+@keyframes dicePop {
+  0%   { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* Aba exclusiva do Mestre: Criaturas */
+.creatures-view {
+  padding-top: 12px;
+}
+
+.creatures-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.creatures-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.creatures-title {
+  font: 24px/1 'UnifrakturCook', serif;
+  color: var(--yellow);
+}
+
+.creatures-visibility-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 12px 'Special Elite', monospace;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+}
+
+.creatures-visibility-toggle input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--yellow);
+  cursor: pointer;
+}
+
+.creatures-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.creatures-empty {
+  font: 13px 'Special Elite', monospace;
+  color: var(--muted);
+  padding: 20px 0;
+  text-align: center;
+}
+
+.creature-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: #0c0c0c;
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--red);
+}
+
+.creature-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.creature-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.creature-field label {
+  font: 11px 'Special Elite', monospace;
+  color: var(--yellow);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.creature-remove-btn {
+  background: transparent;
+  border: 1px solid #555;
+  color: #ff7777;
+  font: 16px/1 'Special Elite', monospace;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.creature-remove-btn:hover {
+  background: #2a0d0f;
+  border-color: var(--red);
+  color: #fff;
+}
+
+.creature-stats-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+  align-items: end;
+}
+
+.creature-blood-inputs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.creature-blood-inputs input {
+  width: 64px;
+  text-align: center;
+}
+
+.creature-attacks-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed #3e3e3e;
+}
+
+.creature-attacks-label {
+  font: 11px 'Special Elite', monospace;
+  color: var(--yellow);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.creature-attack-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.creature-attack-row input {
+  flex: 1 1 160px;
+}
+
+.creature-attack-dice {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.creature-attack-remove {
+  background: transparent;
+  border: none;
+  color: #aaa;
+  font: 16px/1 'Special Elite', monospace;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.creature-attack-remove:hover {
+  background: transparent;
+  border: none;
+  color: #ff6666;
+}
+
+.creature-add-attack-row {
+  margin-top: 2px;
+}
+
+.creature-desc-area {
+  resize: vertical;
+  min-height: 60px;
+  line-height: 1.4;
+}
+
+/* Rolagens diretas do Arauto do Caos */
+.rolls-title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.gm-direct-dice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.gm-direct-dice[hidden] {
+  display: none;
+}
+
+/* Carga nos equipamentos */
+.gear-load-input {
+  width: 62px !important;
+  flex: 0 0 62px !important;
+  text-align: center;
+  font-size: 13px;
+  padding: 5px 4px;
+}
+
+/* Botão voltar para Jogadores (Mestre) */
+.gm-back-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #3e3e3e;
+}
+
+.gm-viewing-info {
+  font: 12px 'Special Elite', monospace;
+  color: var(--yellow);
+}
+
+/* Aba Jogadores (Mestre) */
+.players-view {
+  padding-top: 12px;
+}
+
+.players-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.players-title {
+  font: 24px/1 'UnifrakturCook', serif;
+  color: var(--yellow);
+}
+
+.players-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.players-empty {
+  font: 13px 'Special Elite', monospace;
+  color: var(--muted);
+  padding: 20px 0;
+  text-align: center;
+}
+
+.player-card-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  background: #0c0c0c;
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--yellow);
+  text-align: left;
+  cursor: pointer;
+}
+
+.player-card-btn:hover {
+  background: #1a1a1a;
+  border-color: #fff;
+  border-left-color: var(--yellow);
+}
+
+.player-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.player-card-char {
+  font: 20px/1.1 'UnifrakturCook', serif;
+  color: #fff;
+}
+
+.player-card-owner {
+  font: 12px 'Special Elite', monospace;
+  color: var(--muted);
+}
+
+.player-card-open {
+  font: 12px 'Special Elite', monospace;
+  color: var(--yellow);
+  white-space: nowrap;
+}
+
+/* Pastas / sub-abas do Arauto */
+.gm-folders-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #333;
+}
+
+.gm-folders-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex: 1 1 auto;
+}
+
+.gm-folder-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: #101010;
+  border: 1px solid #444;
+  color: #bbb;
+  font: 13px 'IM Fell English', serif;
+  cursor: pointer;
+}
+
+.gm-folder-tab:hover {
+  background: #1c1c1c;
+  color: #fff;
+}
+
+.gm-folder-tab.active {
+  background: #222;
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
+.gm-folder-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.gm-folder-icon-btn {
+  background: transparent;
+  border: none;
+  color: #888;
+  font: 12px/1 'Special Elite', monospace;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+.gm-folder-icon-btn:hover {
+  background: transparent;
+  border: none;
+  color: #fff;
+}
+
+.gm-folder-icon-btn.del:hover {
+  color: #ff6666;
+}
+
+.gm-folder-add {
+  flex: 0 0 auto;
+}
+
+/* Ajustes na aba Criaturas */
+.creature-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.creature-order-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.creature-icon-btn {
+  background: #141414;
+  border: 1px solid #555;
+  color: #ddd;
+  font: 11px/1 'Special Elite', monospace;
+  width: 26px;
+  height: 16px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.creature-icon-btn:hover {
+  background: #222;
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
+.creature-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.creature-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.creature-collapse-btn {
+  background: transparent;
+  border: 1px solid #555;
+  color: var(--yellow);
+  font: 14px/1 'Special Elite', monospace;
+  width: 30px;
+  height: 32px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.creature-collapse-btn:hover {
+  background: #222;
+  border-color: var(--yellow);
+  color: #fff;
+}
+
+.creature-card.collapsed .creature-body {
+  display: none;
+}
+
+.creature-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.creature-stats-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.creature-inline-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.creature-inline-label {
+  font: 22px/1 'UnifrakturCook', serif;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.creature-nd-input {
+  width: 64px;
+  text-align: center;
+}
+
+.creature-attack-num {
+  font: 11px 'Special Elite', monospace;
+  color: var(--yellow);
+  min-width: 18px;
+  text-align: center;
+}
