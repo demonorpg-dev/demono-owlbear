@@ -6,8 +6,8 @@
   "author": "Demono",
   "action": {
     "title": "Demono",
-    "icon": "./icon.svg",
-    "popover": "./",
+    "icon": "/demono-owlbear/icon.svg",
+    "popover": "/demono-owlbear/",
     "width": 700,
     "height": 820
   }
