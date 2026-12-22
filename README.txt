@@ -1,5 +1,5 @@
 Demono RPG | Guia do Arauto e ficha individual de personagens.
-Versão 1.2.8
+Versão 1.3.0
 
 
 O que é Demono RPG?
