@@ -511,12 +511,12 @@ function updateGMPanel(party) {
     return btn;
   };
 
-  tabsRoot.append(createTab("consulta", "Consulta", "★"));
+  tabsRoot.append(createTab("consulta", "Consulta", "⛧"));
   if (isGM) {
-    tabsRoot.append(createTab("gm-notes", "Arauto", "💀"));
-    tabsRoot.append(createTab("creatures", "Criaturas", "💀"));
+    tabsRoot.append(createTab("gm-notes", "Arauto", "☾"));
+    tabsRoot.append(createTab("creatures", "Criaturas", "𓆣"));
   }
-  tabsRoot.append(createTab("rolls", "Rolagens", "★"));
+  tabsRoot.append(createTab("rolls", "Rolagens", "🗡"));
 
   if (!isGM) {
     mySlots.forEach((slot, idx) => {
@@ -549,7 +549,7 @@ function updateGMPanel(party) {
   }
 
   // Aba Abrigo sempre por último, com ícone de casa
-  tabsRoot.append(createTab("shelter", "Abrigo", "🏠"));
+  tabsRoot.append(createTab("shelter", "Abrigo", "🏠︎"));
 }
 
 function renderPlayersList(party) {
