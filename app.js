@@ -1,11 +1,15 @@
 import OBR from "https://esm.sh/@owlbear-rodeo/sdk@3.1.0";
 
 const NAMESPACE = "com.demono.character-sheet/data";
+const SLOTS_NAMESPACE = "com.demono.character-sheet/slots";
 const GM_NOTES_NAMESPACE = "com.demono.character-sheet/gm-notes";
+const SHELTER_NAMESPACE = "com.demono.character-sheet/shelter";
 const CONSULTA_NAMESPACE = "com.demono.character-sheet/consulta";
 const ROLLS_NAMESPACE = "com.demono.character-sheet/rolls";
 const CREATURES_NAMESPACE = "com.demono.character-sheet/creatures";
 const MAX_ROLL_HISTORY = 50;
+const MAX_CHARACTER_SLOTS = 2;
+
 const names = ["Adalberto","Agnaldo","Agnes","Alarico","Aldegundes","Alma","Amalberga","Amaranta","Ambrose","Anselmo","Aparício","Ariadne","Arquibaldo","Astolfo","Azeneth","Aziel","Balduíno","Basílio","Belisanda","Belisária","Benvindo","Bonifácio","Brígida","Carolaine","Cassandra","Celestino","Celsina","Dandara","Domiciano","Eleutério","Eliseu","Endelísia","Erminilda","Esmeralda","Eufrozina","Eulógio","Eustáquio","Eustóquia","Evaristo","Ezequiel","Filomela","Firmino","Flaviano","Florência","Florenciano","Floriano","Galdina","Gertrudes","Godelinda","Godofredo","Gonçalo","Graciana","Graciolinda","Heráclio","Herenilda","Hermengarda","Hermínio","Hilário","Idalina","Ildefonsa","Iracema","Isidoro","Ismael","Isolda","Lázaro","Lélio","Leocádia","Liberato","Marigold","Maximiliano","Melisande","Melquíades","Nadine","Narciso","Olegário","Orfeu","Ozilda","Petronila","Querubina","Quintiliano","Salomé","Serafina","Severina","Sidônia","Simão","Teobaldo","Teodoro","Teodósia","Teófilo","Timoteo","Ubaldo","Ubalina","Udalinda","Ulpiano","Valdemar","Valdina","Viridiana","Vitalina","Waldemiro","Zenaida"];
 const pasts = ["Adestrador(a) de Animais","Pedreiro","Artista de rua","Batedor(a) de carteira","Caçador(a) de ratos","Cartomante","Coveiro(a)","Cozinheiro(a)","Curandeiro(a)","Cata-bosta","Fazendeiro(a)","Ferreiro(a)","Coureiro","Herbalista","Lenhador(a)","Mendigo(a)","Mineiro(a)","Pastor(a) de animais","Pescador(a)","Tocheiro(a)"];
 const deformities = ["Nascido sem orelhas","Língua dividida como serpente","Olhos de tamanhos diferentes","Grande cicatriz aparente","Cicatrizes de queimaduras cobrindo partes do corpo","Cheiro estranho e ruim","Pele marcada de tatuagens","Manchas vermelhas no pescoço e rosto","Pele pálida, aparência cadavérica","Sobrancelha grossa única","Excesso de pelo","Pequena cauda","Grandes verrugas","Dedos extras nas mãos e pés","Dedos a menos numa mão","Pele de textura escamosa","Olho de vidro","Pequena corcunda","Nariz muito grande e curvo","Dedos fundidos nas mãos"];
@@ -19,17 +23,24 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 
 let character = null;
-let myCharacter = null;
+let mySlots = [];
+let activeSlotIndex = 0;
 let inOwlbear = false;
 let isGM = false;
 let myPlayerId = null;
 let viewingPlayerId = "self";
 let saveTimer = null;
+
 let gmNotes = [];
 let gmFolders = [];
 let activeGmFolderId = "default";
 let gmNotesSaveTimer = null;
 let draggedNoteId = null;
+
+let shelterState = { chest: [], folders: [], activeFolderId: "chest" };
+let shelterSaveTimer = null;
+let draggedShelterNoteId = null;
+
 let consultaMarkdown = "# **Consulta Rápida**\n\n# **1. Atributos e Testes**\n\n**D20 + Atributo ≥ Nível de Desafio (ND)**\n\n**Físico:** Golpear, resistir, carregar, sobreviver\n\n**Agilidade:** Esquivar, correr, mirar, escapar\n\n**Vontade:** Feitiçaria, resistir à loucura, intimidar\n\n| | Nível de Desafio (ND) |\n| :--- | :--- |\n| 6 | Ridículo |\n| 9 | Fácil |\n| 12 | Normal |\n| 15 | Perigoso |\n| 18+ | Mortal |\n\n# **2. Feitiçaria**\n\nPersonagem deve segurar o artefato, gastar 1pt sangue e concentrar por 1 turno.\n\nPode usar mais Pontos de Sangue para potencializar o feitiço, aumentando o efeito ou ganhando bônus de +1 no teste por sangue gasto.\n\nEm caso de falha, o feitiço não funciona e gera algum tipo de catástrofe. O personagem também ganha 1 pt corrupção.\n\nExiste 1 chance em 6 de receber 1 pt de corrupção a cada ritual.\n\n# **3. Tabela de Armas**\n\n| Arma | Dano | Carga | Característica | Valor |\n| :--- | :--- | :--- | :--- | :--- |\n| Desarmado | d2 | - | - | - |\n| Adaga, Porrete, Espada Curta, Foice, Cajado, Funda etc | d4 | 1 | Corpo a corpo / Arremesso | 5 |\n| Lança, Espada Longa, Maça, Machado, Mangual, etc | d6 | 1 | Corpo a corpo / Arremesso | 10 |\n| Alabarda, Martelo de Guerra, Machado de Guerra, Espada Larga, etc | d8 | 2 | Corpo a corpo, pesado, duas mãos | 20 |\n| Arco Longo | d6 | 1 | Duas mãos, projétil | 20 |\n| Besta (1 turno para recarregar) | d8 | 2 | Duas mãos, lento, projétil, recarregar | 30 |\n| 20 Flechas | | 1 | Munição | 10 |\n| 10 Virotes | | 1 | Munição | 10 |\n\n*Armas improvisadas causam dano d4.*\n\n# **4. Tabela de Armaduras**\n\n| Armadura | Proteção | Carga | Característica | Valor |\n| :--- | :--- | :--- | :--- | :--- |\n| Sem armadura | - | - | - | - |\n| Arm. Peles | +1 | 1 | - | 10 |\n| Arm. Couraça | +2 | 2 | - | 20 |\n| Arm. com Placas Metal | +3, -1 Agilidade | 3 | Pesada, barulhenta | 40 |\n| Escudo Madeira | +1 | 1 | Aparar | 10 |\n\n*Pode usar escudo para absorver todo o dano de um ataque, mas ele irá quebrar.*\n\n# **5. Equipamentos de exploração**\n\n| Equipamento | Carga | Valor |\n| :--- | :--- | :--- |\n| Algemas | 1 | 10 |\n| Ânfora de óleo (500ml, 6h) | 1 | 5 |\n| Artefato de Feitiçaria (1 feitiço) | 1 | 25 |\n| Bastão de madeira (3 metros) | 1 | 5 |\n| Corda (15m) | 1 | 5 |\n| Curativos (kit básico, 1 ferimento grave) | 1 | 5 |\n| Espelho (pequeno, feito de aço) | 1 | 5 |\n| Estrepes (10 un, dano d4) | 1 | 5 |\n| Ferramentas de chaveiro | 1 | 25 |\n| Gancho de escalada | 2 | 10 |\n| Giz | - | 1 |\n| Graxa (gordura, 1 colher, 20g) | 1 | 1 |\n| Lampião a óleo | 1 | 10 |\n| Martelo (pequeno) | 1 | 10 |\n| Mochila (capacidade 16 itens) | - | 5 |\n| Pé de Cabra | 1 | 10 |\n| Pederneira (pedra e aço) | 1 | 1 |\n| Pinos de ferro (12 un) | 1 | 10 |\n| Saco (capacidade 5 itens) | 1 | 5 |\n| Tochas (5 un, 1h) | 1 | 5 |\n| Ração de viagem (1 dia, para 1 pessoa) | 1 | 1 |\n| Escada (3m, corda com degraus de ripa) | 2 | 10 |";
 let consultaEditing = false;
 let rollHistory = [];
@@ -51,10 +62,6 @@ function pick(a) { return a[die(a.length) - 1]; }
 function attrRoll() {
   const total = die(6) + die(6);
   return ({2:-3,3:-3,4:-2,5:-2,6:-1,7:-1,8:0,9:0,10:1,11:1,12:2})[total];
-}
-
-function labelFor(v) {
-  return (attrLabels.find(x => x[0] === Number(v)) || [0, "Medíocre"])[1];
 }
 
 function blankCharacter() {
@@ -126,8 +133,12 @@ function generatedCharacter() {
   return c;
 }
 
+function isViewingSelf() {
+  return viewingPlayerId === "self" || viewingPlayerId === "self-0" || viewingPlayerId === "self-1";
+}
+
 function isReadOnly() {
-  return viewingPlayerId !== "self";
+  return !isViewingSelf();
 }
 
 function parseLoadValue(val) {
@@ -186,18 +197,24 @@ function updateLoadSummary() {
 function applyReadOnlyUI() {
   const onPlayers = viewingPlayerId === "players";
   const onNotes = viewingPlayerId === "gm-notes";
+  const onShelter = viewingPlayerId === "shelter";
   const onConsulta = viewingPlayerId === "consulta";
   const onRolls = viewingPlayerId === "rolls";
   const onCreatures = viewingPlayerId === "creatures";
+  const onSheet = !(onPlayers || onNotes || onShelter || onConsulta || onRolls || onCreatures);
+
   const sheet = $(".sheet");
   const playersView = $("#playersView");
   const notesView = $("#gmNotesView");
+  const shelterView = $("#shelterView");
   const consultaView = $("#consultaView");
   const rollsView = $("#rollsView");
   const creaturesView = $("#creaturesView");
-  if (sheet) sheet.hidden = onPlayers || onNotes || onConsulta || onRolls || onCreatures;
+
+  if (sheet) sheet.hidden = !onSheet;
   if (playersView) playersView.hidden = !onPlayers;
   if (notesView) notesView.hidden = !onNotes;
+  if (shelterView) shelterView.hidden = !onShelter;
   if (consultaView) consultaView.hidden = !onConsulta;
   if (rollsView) rollsView.hidden = !onRolls;
   if (creaturesView) creaturesView.hidden = !onCreatures;
@@ -206,10 +223,16 @@ function applyReadOnlyUI() {
   if (sheet) sheet.classList.toggle("readonly", ro);
 
   const backBar = $("#gmBackBar");
-  if (backBar) backBar.hidden = !(isGM && ro && !onPlayers && !onNotes && !onConsulta && !onRolls && !onCreatures);
+  if (backBar) backBar.hidden = !(isGM && ro && onSheet);
+
+  const sheetActionsBar = $("#sheetActionsBar");
+  if (sheetActionsBar) sheetActionsBar.hidden = ro || !onSheet;
+
+  const deleteSlotBtn = $("#deleteSlotBtn");
+  if (deleteSlotBtn) deleteSlotBtn.hidden = ro || !onSheet || mySlots.length <= 1;
 
   const badge = $("#gmViewBadge");
-  if (badge) badge.hidden = !ro || onPlayers || onNotes || onConsulta || onRolls || onCreatures;
+  if (badge) badge.hidden = !ro || !onSheet;
 
   $$("[data-field]").forEach(el => { el.disabled = ro; });
   $$(".sheet .dice-btn").forEach(el => { el.disabled = ro; });
@@ -223,6 +246,9 @@ function updateField(key, value) {
   character[key] = value;
   if (key === "physical" || key === "weaponLeftLoad" || key === "weaponRightLoad" || key === "armorLoad") {
     updateLoadSummary();
+  }
+  if (key === "name") {
+    updateGMPanel([]);
   }
   scheduleSave();
 }
@@ -356,48 +382,67 @@ function renderInventory() {
 function scheduleSave() {
   if (isReadOnly()) return;
   clearTimeout(saveTimer);
-  const ss1 = $("#saveStatus"); if (ss1) ss1.textContent = "Salvando...";
   saveTimer = setTimeout(saveCharacter, 250);
 }
 
 async function saveCharacter() {
   if (!character || isReadOnly()) return;
-  myCharacter = character;
+  mySlots[activeSlotIndex] = character;
   try {
     if (inOwlbear) {
-      await OBR.player.setMetadata({ [NAMESPACE]: character });
+      await OBR.player.setMetadata({
+        [NAMESPACE]: mySlots[0],
+        [SLOTS_NAMESPACE]: mySlots
+      });
     } else {
-      localStorage.setItem("demono-character", JSON.stringify(character));
+      localStorage.setItem("demono-character", JSON.stringify(mySlots[0]));
+      localStorage.setItem("demono-slots", JSON.stringify(mySlots));
     }
-    const ss2 = $("#saveStatus"); if (ss2) ss2.textContent = "Salvo automaticamente";
   } catch (e) {
-    const ss3 = $("#saveStatus"); if (ss3) ss3.textContent = "Erro ao salvar";
     console.error(e);
   }
 }
 
 async function loadCharacter() {
   try {
+    let slots = null;
+    let legacy = null;
     if (inOwlbear) {
       const meta = await OBR.player.getMetadata();
-      if (meta?.[NAMESPACE]) character = meta[NAMESPACE];
+      if (Array.isArray(meta?.[SLOTS_NAMESPACE]) && meta[SLOTS_NAMESPACE].length) {
+        slots = meta[SLOTS_NAMESPACE];
+      }
+      if (meta?.[NAMESPACE]) legacy = meta[NAMESPACE];
     } else {
+      const rawSlots = localStorage.getItem("demono-slots");
+      if (rawSlots) slots = JSON.parse(rawSlots);
       const raw = localStorage.getItem("demono-character");
-      if (raw) character = JSON.parse(raw);
+      if (raw) legacy = JSON.parse(raw);
+    }
+
+    if (Array.isArray(slots) && slots.length) {
+      mySlots = slots.slice(0, MAX_CHARACTER_SLOTS).map(normalizeCharacter);
+    } else if (legacy) {
+      mySlots = [normalizeCharacter(legacy)];
+    } else {
+      mySlots = [blankCharacter()];
     }
   } catch (e) {
     console.error(e);
+    mySlots = [blankCharacter()];
   }
-  myCharacter = normalizeCharacter(character);
-  character = myCharacter;
+  activeSlotIndex = 0;
+  character = mySlots[0];
   render();
 }
 
 function selectPlayerTab(playerId, party) {
-  if (viewingPlayerId === "self") {
-    myCharacter = character;
+  if (isViewingSelf()) {
+    mySlots[activeSlotIndex] = character;
   }
+
   viewingPlayerId = playerId;
+
   if (playerId === "players") {
     applyReadOnlyUI();
     renderPlayersList(party);
@@ -407,6 +452,12 @@ function selectPlayerTab(playerId, party) {
   if (playerId === "gm-notes") {
     applyReadOnlyUI();
     renderGmNotes();
+    updateGMPanel(party);
+    return;
+  }
+  if (playerId === "shelter") {
+    applyReadOnlyUI();
+    renderShelter();
     updateGMPanel(party);
     return;
   }
@@ -428,8 +479,24 @@ function selectPlayerTab(playerId, party) {
     updateGMPanel(party);
     return;
   }
-  if (playerId === "self") {
-    character = myCharacter || blankCharacter();
+
+  if (playerId === "self-0" || playerId === "self") {
+    activeSlotIndex = 0;
+    viewingPlayerId = "self-0";
+    character = mySlots[0] || blankCharacter();
+  } else if (playerId === "self-1") {
+    activeSlotIndex = 1;
+    character = mySlots[1] || blankCharacter();
+  } else if (String(playerId).includes("::")) {
+    const [pid, slotStr] = String(playerId).split("::");
+    const slotIdx = Number(slotStr) || 0;
+    const target = (party || []).find(p => p.id === pid);
+    const targetSlots = Array.isArray(target?.metadata?.[SLOTS_NAMESPACE])
+      ? target.metadata[SLOTS_NAMESPACE]
+      : [target?.metadata?.[NAMESPACE]];
+    character = normalizeCharacter(targetSlots[slotIdx]);
+    const infoEl = $("#gmViewingInfo");
+    if (infoEl) infoEl.textContent = `Jogador: ${target?.name || "Desconhecido"} (Ficha ${slotIdx + 1})`;
   } else {
     const target = (party || []).find(p => p.id === playerId);
     character = normalizeCharacter(target?.metadata?.[NAMESPACE]);
@@ -450,25 +517,25 @@ function updateGMPanel(party) {
   tabsRoot.innerHTML = "";
 
   const otherPlayers = isGM ? (party || []).filter(p => p.id !== myPlayerId) : [];
-  const specialTabs = new Set(["self", "players", "gm-notes", "consulta", "rolls", "creatures"]);
+  const specialTabs = new Set(["self", "self-0", "self-1", "players", "gm-notes", "shelter", "consulta", "rolls", "creatures"]);
+
   if ((previous === "gm-notes" || previous === "creatures" || previous === "players") && !isGM) {
-    viewingPlayerId = "self";
-    character = myCharacter || blankCharacter();
+    viewingPlayerId = "self-0";
+    activeSlotIndex = 0;
+    character = mySlots[0] || blankCharacter();
     render();
-  } else if (isGM && previous === "self") {
+  } else if (isGM && (previous === "self" || previous === "self-0" || previous === "self-1")) {
     viewingPlayerId = "creatures";
-  } else if (!specialTabs.has(previous) && !otherPlayers.some(p => p.id === previous)) {
-    viewingPlayerId = isGM ? "players" : "self";
-    if (!isGM) {
-      character = myCharacter || blankCharacter();
-      render();
-    }
   } else if (!specialTabs.has(previous)) {
-    const selectedPlayer = otherPlayers.find(p => p.id === previous);
-    character = normalizeCharacter(selectedPlayer?.metadata?.[NAMESPACE]);
-    const infoEl = $("#gmViewingInfo");
-    if (infoEl) infoEl.textContent = `Jogador: ${selectedPlayer?.name || "Desconhecido"}`;
-    render();
+    const pid = String(previous).split("::")[0];
+    if (!otherPlayers.some(p => p.id === pid)) {
+      viewingPlayerId = isGM ? "players" : "self-0";
+      if (!isGM) {
+        activeSlotIndex = 0;
+        character = mySlots[0] || blankCharacter();
+        render();
+      }
+    }
   }
 
   const createTab = (id, label, showStar) => {
@@ -501,6 +568,7 @@ function updateGMPanel(party) {
   };
 
   tabsRoot.append(createTab("consulta", "Consulta", true));
+  tabsRoot.append(createTab("shelter", "Abrigo", true));
   if (isGM) {
     tabsRoot.append(createTab("gm-notes", "Arauto", true));
     tabsRoot.append(createTab("creatures", "Criaturas", true));
@@ -508,8 +576,29 @@ function updateGMPanel(party) {
   tabsRoot.append(createTab("rolls", "Rolagens", true));
 
   if (!isGM) {
-    const myName = (viewingPlayerId === "self" ? character?.name : myCharacter?.name) || "Minha Ficha";
-    tabsRoot.append(createTab("self", myName, false));
+    mySlots.forEach((slot, idx) => {
+      const tabId = `self-${idx}`;
+      const label = (slot?.name && slot.name.trim()) ? slot.name.trim() : `Ficha ${idx + 1}`;
+      tabsRoot.append(createTab(tabId, label, false));
+    });
+    if (mySlots.length < MAX_CHARACTER_SLOTS) {
+      const addSlotBtn = document.createElement("button");
+      addSlotBtn.type = "button";
+      addSlotBtn.className = "gm-tab gm-tab-add";
+      addSlotBtn.textContent = "+ Ficha";
+      addSlotBtn.title = "Criar segunda ficha de personagem";
+      addSlotBtn.addEventListener("click", () => {
+        if (mySlots.length >= MAX_CHARACTER_SLOTS) return;
+        mySlots.push(blankCharacter());
+        activeSlotIndex = mySlots.length - 1;
+        viewingPlayerId = `self-${activeSlotIndex}`;
+        character = mySlots[activeSlotIndex];
+        saveCharacter();
+        render();
+        updateGMPanel(party);
+      });
+      tabsRoot.append(addSlotBtn);
+    }
   }
 
   if (isGM) {
@@ -527,36 +616,41 @@ function renderPlayersList(party) {
   }
   list.innerHTML = "";
   otherPlayers.forEach(p => {
-    const sheet = p.metadata?.[NAMESPACE];
-    const charName = (sheet?.name && sheet.name.trim()) ? sheet.name.trim() : "Desgraçado sem nome";
-    const ownerName = p.name || "Jogador";
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "player-card-btn";
-    const info = document.createElement("div");
-    info.className = "player-card-info";
-    const charEl = document.createElement("div");
-    charEl.className = "player-card-char";
-    charEl.textContent = charName;
-    const ownerEl = document.createElement("div");
-    ownerEl.className = "player-card-owner";
-    ownerEl.textContent = `Jogador: ${ownerName}`;
-    info.append(charEl, ownerEl);
-    const openEl = document.createElement("span");
-    openEl.className = "player-card-open";
-    openEl.textContent = "Abrir ficha →";
-    btn.append(info, openEl);
-    btn.addEventListener("click", async () => {
-      if (inOwlbear) {
-        try {
-          const latestParty = await OBR.party.getPlayers();
-          selectPlayerTab(p.id, latestParty);
-          return;
-        } catch (e) { console.error(e); }
-      }
-      selectPlayerTab(p.id, party);
+    const slots = Array.isArray(p.metadata?.[SLOTS_NAMESPACE]) && p.metadata[SLOTS_NAMESPACE].length
+      ? p.metadata[SLOTS_NAMESPACE]
+      : [p.metadata?.[NAMESPACE]];
+    slots.forEach((sheet, idx) => {
+      const charName = (sheet?.name && sheet.name.trim()) ? sheet.name.trim() : `Desgraçado sem nome`;
+      const ownerName = p.name || "Jogador";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "player-card-btn";
+      const info = document.createElement("div");
+      info.className = "player-card-info";
+      const charEl = document.createElement("div");
+      charEl.className = "player-card-char";
+      charEl.textContent = charName;
+      const ownerEl = document.createElement("div");
+      ownerEl.className = "player-card-owner";
+      ownerEl.textContent = `Jogador: ${ownerName} • Ficha ${idx + 1}`;
+      info.append(charEl, ownerEl);
+      const openEl = document.createElement("span");
+      openEl.className = "player-card-open";
+      openEl.textContent = "Abrir ficha →";
+      btn.append(info, openEl);
+      btn.addEventListener("click", async () => {
+        const targetId = `${p.id}::${idx}`;
+        if (inOwlbear) {
+          try {
+            const latestParty = await OBR.party.getPlayers();
+            selectPlayerTab(targetId, latestParty);
+            return;
+          } catch (e) { console.error(e); }
+        }
+        selectPlayerTab(targetId, party);
+      });
+      list.append(btn);
     });
-    list.append(btn);
   });
 }
 
@@ -574,26 +668,62 @@ if (gmBackToPlayersBtn) {
   });
 }
 
+const deleteSlotBtn = $("#deleteSlotBtn");
+if (deleteSlotBtn) {
+  deleteSlotBtn.addEventListener("click", () => {
+    if (isReadOnly() || mySlots.length <= 1) return;
+    const name = (character?.name && character.name.trim()) ? character.name.trim() : `Ficha ${activeSlotIndex + 1}`;
+    if (!confirm(`Excluir permanentemente "${name}"?`)) return;
+    mySlots.splice(activeSlotIndex, 1);
+    activeSlotIndex = 0;
+    viewingPlayerId = "self-0";
+    character = mySlots[0];
+    saveCharacter();
+    render();
+    updateGMPanel([]);
+  });
+}
+
 function generate() {
   if (isReadOnly()) return;
   if (character && (character.name || character.inventory.length) && !confirm("Gerar outro desgraçado vai substituir a ficha atual. Salve antes, se quiser guardá-lo. Continuar?")) {
     return;
   }
   character = generatedCharacter();
-  myCharacter = character;
+  mySlots[activeSlotIndex] = character;
   render();
   saveCharacter();
+  updateGMPanel([]);
 }
 
-function exportCharacter() {
+async function exportCharacter() {
   if (isGM) {
+    let playersData = [];
+    if (inOwlbear) {
+      try {
+        const party = await OBR.party.getPlayers();
+        playersData = (party || [])
+          .filter(p => p.id !== myPlayerId)
+          .map(p => ({
+            id: p.id,
+            name: p.name || "Jogador",
+            slots: Array.isArray(p.metadata?.[SLOTS_NAMESPACE]) && p.metadata[SLOTS_NAMESPACE].length
+              ? p.metadata[SLOTS_NAMESPACE]
+              : (p.metadata?.[NAMESPACE] ? [p.metadata[NAMESPACE]] : [])
+          }));
+      } catch (e) {
+        console.error(e);
+      }
+    }
     const payload = {
       game: "DEMONO",
-      version: 3,
+      version: 4,
       type: "gm-archive",
       gmNotes: { folders: gmFolders, activeFolderId: activeGmFolderId },
       creatures: creaturesState,
-      consulta: consultaMarkdown
+      consulta: consultaMarkdown,
+      shelter: shelterState,
+      players: playersData
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -625,7 +755,7 @@ function importCharacter(file) {
     try {
       const data = JSON.parse(reader.result);
       if (isGM && data?.type === "gm-archive") {
-        if (!confirm("Importar o Arquivo do Mestre e substituir Arauto, Criaturas e Consulta?")) return;
+        if (!confirm("Importar o Arquivo do Mestre e substituir Arauto, Criaturas, Consulta e Abrigo (Baú)?")) return;
         gmFolders = normalizeGmFolders(data.gmNotes);
         activeGmFolderId = gmFolders[0].id;
         gmNotes = gmFolders[0].notes;
@@ -634,11 +764,16 @@ function importCharacter(file) {
           consultaMarkdown = data.consulta;
           await saveConsulta(consultaMarkdown);
         }
+        if (data.shelter) {
+          shelterState = normalizeShelter(data.shelter);
+          await saveShelter();
+        }
         await saveGmNotes();
         await saveCreatures();
         if (viewingPlayerId === "gm-notes") renderGmNotes();
         if (viewingPlayerId === "creatures") renderCreatures();
         if (viewingPlayerId === "consulta") renderConsulta();
+        if (viewingPlayerId === "shelter") renderShelter();
         return;
       }
       if (isReadOnly()) return;
@@ -646,9 +781,10 @@ function importCharacter(file) {
       if (!c || typeof c !== "object") throw new Error("Formato de ficha não reconhecido");
       if (!confirm("Importar esta ficha e substituir o personagem atual?")) return;
       character = normalizeCharacter(c);
-      myCharacter = character;
+      mySlots[activeSlotIndex] = character;
       render();
       saveCharacter();
+      updateGMPanel([]);
     } catch (e) {
       alert("Não consegui importar este arquivo: " + e.message);
     }
@@ -680,8 +816,6 @@ $("#addItem").addEventListener("click", () => {
   scheduleSave();
 });
 
-
-
 const corruptionInput = $("#corruptionValue");
 if (corruptionInput) {
   corruptionInput.addEventListener("change", e => {
@@ -695,14 +829,14 @@ if (corruptionInput) {
 if (OBR.isAvailable) {
   OBR.onReady(async () => {
     inOwlbear = true;
-    const conn = $("#connection"); if (conn) conn.textContent = "Conectado ao Owlbear Rodeo";
     myPlayerId = await OBR.player.getId();
     const role = await OBR.player.getRole();
     isGM = role === "GM";
     await loadCharacter();
-
+    await loadShelter();
     await loadConsulta();
     await loadRolls();
+
     if (isGM) {
       await loadGmNotes();
       await loadCreatures();
@@ -716,7 +850,9 @@ if (OBR.isAvailable) {
         if (viewingPlayerId === "players") renderPlayersList(players);
       });
     } else {
+      viewingPlayerId = "self-0";
       updateGMPanel([]);
+      applyReadOnlyUI();
     }
 
     if (OBR.room?.onMetadataChange) {
@@ -733,16 +869,27 @@ if (OBR.isAvailable) {
             renderRolls();
           }
         }
+        if (meta?.[SHELTER_NAMESPACE]) {
+          shelterState = normalizeShelter(meta[SHELTER_NAMESPACE]);
+          if (viewingPlayerId === "shelter") {
+            renderShelter();
+          }
+        }
       });
     }
   });
 } else {
-  Promise.all([loadConsulta(), loadRolls()]).then(() => {
+  Promise.all([loadShelter(), loadConsulta(), loadRolls()]).then(() => {
     loadCharacter();
+    viewingPlayerId = "self-0";
     updateGMPanel([]);
+    applyReadOnlyUI();
   });
 }
 
+/* =========================================================
+   NOTAS DO ARAUTO (GM)
+   ========================================================= */
 function createGmNote() {
   return {
     id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
@@ -761,7 +908,6 @@ function createGmFolder(name) {
 }
 
 function normalizeGmFolders(raw) {
-  // Legacy format: array of notes directly
   if (Array.isArray(raw)) {
     const legacyNotes = raw.length ? raw.map(n => ({
       id: n?.id || String(Date.now() + Math.random()),
@@ -796,10 +942,6 @@ function getActiveGmFolder() {
     activeGmFolderId = folder.id;
   }
   return folder;
-}
-
-function normalizeGmNotes(raw) {
-  return normalizeGmFolders(raw);
 }
 
 function scheduleSaveGmNotes() {
@@ -940,8 +1082,6 @@ function renderGmNotes() {
     });
 
     header.append(dragHandle, removeBtn);
-
-    // Enable drag only when grabbing the header bar
     header.addEventListener("mousedown", () => { card.draggable = true; });
     header.addEventListener("mouseup", () => { card.draggable = false; });
 
@@ -951,25 +1091,19 @@ function renderGmNotes() {
       e.dataTransfer.effectAllowed = "move";
       e.dataTransfer.setData("text/plain", note.id);
     });
-
     card.addEventListener("dragend", () => {
       draggedNoteId = null;
       card.draggable = false;
       card.classList.remove("dragging");
-      $$(".gm-note-card").forEach(el => el.classList.remove("drag-over"));
+      $$("#gmNotesBoard .gm-note-card").forEach(el => el.classList.remove("drag-over"));
     });
-
     card.addEventListener("dragover", e => {
       if (!draggedNoteId || draggedNoteId === note.id) return;
       e.preventDefault();
       e.dataTransfer.dropEffect = "move";
       card.classList.add("drag-over");
     });
-
-    card.addEventListener("dragleave", () => {
-      card.classList.remove("drag-over");
-    });
-
+    card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
     card.addEventListener("drop", e => {
       if (!draggedNoteId || draggedNoteId === note.id) return;
       e.preventDefault();
@@ -992,14 +1126,10 @@ function renderGmNotes() {
       scheduleSaveGmNotes();
     });
 
-    // Save width & height when resized by user
     if (typeof ResizeObserver !== "undefined") {
       let initialized = false;
       const ro = new ResizeObserver(() => {
-        if (!initialized) {
-          initialized = true;
-          return;
-        }
+        if (!initialized) { initialized = true; return; }
         const w = card.style.width;
         const h = card.style.height;
         if (w !== note.width || h !== note.height) {
@@ -1041,6 +1171,331 @@ if (addGmNoteBtn) {
   });
 }
 
+/* =========================================================
+   ABRIGO (BAÚ FIXO + NOTAS COMPARTILHADAS DOS JOGADORES)
+   ========================================================= */
+function normalizeShelter(raw) {
+  const chest = Array.isArray(raw?.chest)
+    ? raw.chest.map(i => ({ name: i?.name ?? "", load: i?.load ?? "" }))
+    : [];
+  const folders = Array.isArray(raw?.folders)
+    ? raw.folders.map(f => ({
+        id: f?.id || String(Date.now() + Math.random()),
+        name: typeof f?.name === "string" && f.name.trim() ? f.name.trim() : "Nota",
+        notes: Array.isArray(f?.notes) && f.notes.length
+          ? f.notes.map(n => ({
+              id: n?.id || String(Date.now() + Math.random()),
+              text: typeof n?.text === "string" ? n.text : "",
+              width: typeof n?.width === "string" ? n.width : "",
+              height: typeof n?.height === "string" ? n.height : "140px"
+            }))
+          : [createGmNote()]
+      }))
+    : [];
+  const activeFolderId = raw?.activeFolderId === "chest" || folders.some(f => f.id === raw?.activeFolderId)
+    ? raw.activeFolderId
+    : "chest";
+  return { chest, folders, activeFolderId };
+}
+
+function scheduleSaveShelter() {
+  clearTimeout(shelterSaveTimer);
+  shelterSaveTimer = setTimeout(saveShelter, 250);
+}
+
+async function saveShelter() {
+  try {
+    if (inOwlbear && OBR.room?.setMetadata) {
+      await OBR.room.setMetadata({ [SHELTER_NAMESPACE]: shelterState });
+    } else {
+      localStorage.setItem("demono-shelter", JSON.stringify(shelterState));
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+async function loadShelter() {
+  try {
+    let raw = null;
+    if (inOwlbear && OBR.room?.getMetadata) {
+      const meta = await OBR.room.getMetadata();
+      raw = meta?.[SHELTER_NAMESPACE];
+    } else {
+      const s = localStorage.getItem("demono-shelter");
+      raw = s ? JSON.parse(s) : null;
+    }
+    shelterState = normalizeShelter(raw);
+  } catch (e) {
+    console.error(e);
+    shelterState = { chest: [], folders: [], activeFolderId: "chest" };
+  }
+}
+
+function updateChestLoadSummary() {
+  const total = shelterState.chest.reduce((sum, item) => sum + parseLoadValue(item?.load), 0);
+  const formatted = Number.isInteger(total) ? total : Number(total.toFixed(1));
+  const el = $("#chestLoadStatus");
+  if (el) el.textContent = `Carga: ${formatted}`;
+}
+
+function renderShelterChest() {
+  const root = $("#chestInventory");
+  if (!root) return;
+  root.innerHTML = "";
+  shelterState.chest.forEach((item, i) => {
+    const row = document.createElement("div");
+    row.className = "item-row";
+    const num = document.createElement("span");
+    num.className = "item-number";
+    num.textContent = String(i + 1).padStart(2, "0");
+    const name = document.createElement("input");
+    name.value = item.name ?? "";
+    name.placeholder = "Item no baú";
+    name.setAttribute("aria-label", `Item do baú ${i + 1}`);
+    name.addEventListener("input", () => {
+      shelterState.chest[i].name = name.value;
+      scheduleSaveShelter();
+    });
+    const load = document.createElement("input");
+    load.value = item.load ?? "";
+    load.placeholder = "Carga";
+    load.setAttribute("aria-label", `Carga do item ${i + 1}`);
+    load.addEventListener("input", () => {
+      shelterState.chest[i].load = load.value;
+      updateChestLoadSummary();
+      scheduleSaveShelter();
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove";
+    remove.textContent = "×";
+    remove.title = "Remover item";
+    remove.addEventListener("click", () => {
+      shelterState.chest.splice(i, 1);
+      renderShelterChest();
+      updateChestLoadSummary();
+      scheduleSaveShelter();
+    });
+    row.append(num, name, load, remove);
+    root.append(row);
+  });
+  updateChestLoadSummary();
+}
+
+function renderShelterFoldersBar() {
+  const root = $("#shelterFoldersList");
+  if (!root) return;
+  root.innerHTML = "";
+
+  // Aba fixa: Baú
+  const chestTab = document.createElement("div");
+  chestTab.className = "gm-folder-tab" + (shelterState.activeFolderId === "chest" ? " active" : "");
+  chestTab.textContent = "Baú";
+  chestTab.addEventListener("click", () => {
+    shelterState.activeFolderId = "chest";
+    renderShelter();
+  });
+  root.append(chestTab);
+
+  // Pastas dinâmicas de notas
+  shelterState.folders.forEach(folder => {
+    const tab = document.createElement("div");
+    tab.className = "gm-folder-tab" + (shelterState.activeFolderId === folder.id ? " active" : "");
+    tab.addEventListener("click", () => {
+      shelterState.activeFolderId = folder.id;
+      renderShelter();
+    });
+    const nameSpan = document.createElement("span");
+    nameSpan.textContent = folder.name;
+    tab.append(nameSpan);
+
+    const actions = document.createElement("span");
+    actions.className = "gm-folder-actions";
+    const renameBtn = document.createElement("button");
+    renameBtn.type = "button";
+    renameBtn.className = "gm-folder-icon-btn";
+    renameBtn.textContent = "✎";
+    renameBtn.title = "Renomear pasta";
+    renameBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      const next = prompt("Nome da pasta:", folder.name);
+      if (next && next.trim()) {
+        folder.name = next.trim();
+        renderShelterFoldersBar();
+        scheduleSaveShelter();
+      }
+    });
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "gm-folder-icon-btn del";
+    delBtn.textContent = "×";
+    delBtn.title = "Excluir pasta";
+    delBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      if (!confirm(`Excluir a pasta "${folder.name}" e todas as suas notas?`)) return;
+      shelterState.folders = shelterState.folders.filter(f => f.id !== folder.id);
+      shelterState.activeFolderId = "chest";
+      renderShelter();
+      scheduleSaveShelter();
+    });
+    actions.append(renameBtn, delBtn);
+    tab.append(actions);
+    root.append(tab);
+  });
+}
+
+function renderShelterNotes() {
+  const board = $("#shelterNotesBoard");
+  if (!board) return;
+  const folder = shelterState.folders.find(f => f.id === shelterState.activeFolderId);
+  if (!folder) return;
+  board.innerHTML = "";
+
+  folder.notes.forEach(note => {
+    const card = document.createElement("div");
+    card.className = "gm-note-card";
+    card.dataset.noteId = note.id;
+    card.draggable = false;
+    if (note.width) card.style.width = note.width;
+    if (note.height) card.style.height = note.height;
+
+    const header = document.createElement("div");
+    header.className = "gm-note-header";
+    header.title = "Arraste para reordenar";
+
+    const dragHandle = document.createElement("span");
+    dragHandle.className = "gm-note-drag";
+    dragHandle.textContent = "⋮⋮";
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "gm-note-remove";
+    removeBtn.textContent = "×";
+    removeBtn.title = "Remover nota";
+    removeBtn.addEventListener("click", () => {
+      if (folder.notes.length > 1 && !confirm("Remover este campo de nota?")) return;
+      folder.notes = folder.notes.filter(n => n.id !== note.id);
+      if (folder.notes.length === 0) folder.notes.push(createGmNote());
+      renderShelterNotes();
+      scheduleSaveShelter();
+    });
+
+    header.append(dragHandle, removeBtn);
+    header.addEventListener("mousedown", () => { card.draggable = true; });
+    header.addEventListener("mouseup", () => { card.draggable = false; });
+
+    card.addEventListener("dragstart", e => {
+      draggedShelterNoteId = note.id;
+      card.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", note.id);
+    });
+    card.addEventListener("dragend", () => {
+      draggedShelterNoteId = null;
+      card.draggable = false;
+      card.classList.remove("dragging");
+      $$("#shelterNotesBoard .gm-note-card").forEach(el => el.classList.remove("drag-over"));
+    });
+    card.addEventListener("dragover", e => {
+      if (!draggedShelterNoteId || draggedShelterNoteId === note.id) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      card.classList.add("drag-over");
+    });
+    card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+    card.addEventListener("drop", e => {
+      if (!draggedShelterNoteId || draggedShelterNoteId === note.id) return;
+      e.preventDefault();
+      card.classList.remove("drag-over");
+      const fromIndex = folder.notes.findIndex(n => n.id === draggedShelterNoteId);
+      const toIndex = folder.notes.findIndex(n => n.id === note.id);
+      if (fromIndex === -1 || toIndex === -1) return;
+      const [moved] = folder.notes.splice(fromIndex, 1);
+      folder.notes.splice(toIndex, 0, moved);
+      renderShelterNotes();
+      scheduleSaveShelter();
+    });
+
+    const textarea = document.createElement("textarea");
+    textarea.className = "gm-note-text";
+    textarea.value = note.text;
+    textarea.placeholder = "notas do abrigo...";
+    textarea.addEventListener("input", () => {
+      note.text = textarea.value;
+      scheduleSaveShelter();
+    });
+
+    if (typeof ResizeObserver !== "undefined") {
+      let initialized = false;
+      const ro = new ResizeObserver(() => {
+        if (!initialized) { initialized = true; return; }
+        const w = card.style.width;
+        const h = card.style.height;
+        if (w !== note.width || h !== note.height) {
+          note.width = w;
+          note.height = h;
+          scheduleSaveShelter();
+        }
+      });
+      ro.observe(card);
+    }
+
+    card.append(header, textarea);
+    board.append(card);
+  });
+}
+
+function renderShelter() {
+  renderShelterFoldersBar();
+  const isChest = shelterState.activeFolderId === "chest";
+  const chestPanel = $("#shelterChestPanel");
+  const notesPanel = $("#shelterNotesPanel");
+  if (chestPanel) chestPanel.hidden = !isChest;
+  if (notesPanel) notesPanel.hidden = isChest;
+  if (isChest) {
+    renderShelterChest();
+  } else {
+    renderShelterNotes();
+  }
+}
+
+const addChestItemBtn = $("#addChestItem");
+if (addChestItemBtn) {
+  addChestItemBtn.addEventListener("click", () => {
+    shelterState.chest.push({ name: "", load: "" });
+    renderShelterChest();
+    scheduleSaveShelter();
+  });
+}
+
+const addShelterFolderBtn = $("#addShelterFolder");
+if (addShelterFolderBtn) {
+  addShelterFolderBtn.addEventListener("click", () => {
+    const name = prompt("Nome da nova pasta:", "Nova pasta");
+    if (!name || !name.trim()) return;
+    const folder = createGmFolder(name.trim());
+    shelterState.folders.push(folder);
+    shelterState.activeFolderId = folder.id;
+    renderShelter();
+    scheduleSaveShelter();
+  });
+}
+
+const addShelterNoteBtn = $("#addShelterNote");
+if (addShelterNoteBtn) {
+  addShelterNoteBtn.addEventListener("click", () => {
+    const folder = shelterState.folders.find(f => f.id === shelterState.activeFolderId);
+    if (!folder) return;
+    folder.notes.push(createGmNote());
+    renderShelterNotes();
+    scheduleSaveShelter();
+  });
+}
+
+/* =========================================================
+   CONSULTA RÁPIDA
+   ========================================================= */
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -1060,13 +1515,11 @@ function renderMarkdownLite(md) {
   const lines = String(md || "").split(/\r?\n/);
   let html = "";
   let inTable = false;
-  let tableHeaderDone = false;
 
   const closeTable = () => {
     if (inTable) {
       html += "</tbody></table>";
       inTable = false;
-      tableHeaderDone = false;
     }
   };
 
@@ -1076,25 +1529,18 @@ function renderMarkdownLite(md) {
       closeTable();
       continue;
     }
-
     if (raw.startsWith("|") && raw.endsWith("|")) {
       const cells = raw.slice(1, -1).split("|").map(c => c.trim());
-      if (cells.every(c => /^:?-{2,}:?$/.test(c))) {
-        tableHeaderDone = true;
-        continue;
-      }
+      if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
       if (!inTable) {
         inTable = true;
-        tableHeaderDone = false;
         html += "<table><thead><tr>" + cells.map(c => `<th>${formatInlineMd(c)}</th>`).join("") + "</tr></thead><tbody>";
       } else {
         html += "<tr>" + cells.map(c => `<td>${formatInlineMd(c)}</td>`).join("") + "</tr>";
       }
       continue;
     }
-
     closeTable();
-
     if (raw.startsWith("# ")) {
       html += `<h2>${formatInlineMd(raw.slice(2))}</h2>`;
     } else if (raw.startsWith("## ")) {
@@ -1199,6 +1645,9 @@ if (consultaCancelBtn) {
   });
 }
 
+/* =========================================================
+   ROLAGENS
+   ========================================================= */
 const ATTR_NAMES = {
   physical: "Físico",
   agility: "Agilidade",
@@ -1234,8 +1683,8 @@ async function saveRolls() {
 }
 
 function getCurrentCharacterName() {
-  const active = viewingPlayerId === "self" ? character : myCharacter;
   if (isGM) return "Arauto do Caos";
+  const active = isViewingSelf() ? character : mySlots[activeSlotIndex];
   return (active?.name && active.name.trim()) ? active.name.trim() : "Desgraçado";
 }
 
@@ -1317,19 +1766,8 @@ function rollAttribute(attrKey) {
   const formula = `d20 (${rolled}) ${sign} ${Math.abs(mod)}${penPart} = ${fmtTotal}`;
   const label = `${getCurrentCharacterName()} — ${ATTR_NAMES[attrKey] || attrKey}`;
 
-  showDiceOverlay({
-    label,
-    sides: 20,
-    finalDie: rolled,
-    detail: formula,
-    isDamage: false
-  });
-  recordRoll({
-    kind: ATTR_NAMES[attrKey] || attrKey,
-    formula,
-    total,
-    isDamage: false
-  });
+  showDiceOverlay({ label, sides: 20, finalDie: rolled, detail: formula, isDamage: false });
+  recordRoll({ kind: ATTR_NAMES[attrKey] || attrKey, formula, total, isDamage: false });
 }
 
 function rollDamage(sides, hand) {
@@ -1339,19 +1777,8 @@ function rollDamage(sides, hand) {
   const kind = `Dano — ${hand}`;
   const label = `${getCurrentCharacterName()} — ${kind}`;
 
-  showDiceOverlay({
-    label,
-    sides,
-    finalDie: rolled,
-    detail: formula,
-    isDamage: true
-  });
-  recordRoll({
-    kind,
-    formula,
-    total: rolled,
-    isDamage: true
-  });
+  showDiceOverlay({ label, sides, finalDie: rolled, detail: formula, isDamage: true });
+  recordRoll({ kind, formula, total: rolled, isDamage: true });
 }
 
 function renderRolls() {
@@ -1406,17 +1833,12 @@ function renderRolls() {
 }
 
 $$("[data-roll-attr]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    rollAttribute(btn.dataset.rollAttr);
-  });
+  btn.addEventListener("click", () => rollAttribute(btn.dataset.rollAttr));
 });
 
 $$("[data-roll-dmg]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    rollDamage(Number(btn.dataset.rollDmg), btn.dataset.hand || "Dano");
-  });
+  btn.addEventListener("click", () => rollDamage(Number(btn.dataset.rollDmg), btn.dataset.hand || "Dano"));
 });
-
 
 function rollDirectDie(sides) {
   const rolled = die(sides);
@@ -1424,25 +1846,12 @@ function rollDirectDie(sides) {
   const kind = `Rolagem direta (d${sides})`;
   const label = `Arauto do Caos — d${sides}`;
 
-  showDiceOverlay({
-    label,
-    sides,
-    finalDie: rolled,
-    detail: formula,
-    isDamage: false
-  });
-  recordRoll({
-    kind,
-    formula,
-    total: rolled,
-    isDamage: false
-  });
+  showDiceOverlay({ label, sides, finalDie: rolled, detail: formula, isDamage: false });
+  recordRoll({ kind, formula, total: rolled, isDamage: false });
 }
 
 $$("[data-roll-direct]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    rollDirectDie(Number(btn.dataset.rollDirect));
-  });
+  btn.addEventListener("click", () => rollDirectDie(Number(btn.dataset.rollDirect)));
 });
 
 const diceOverlayEl = $("#diceOverlay");
@@ -1465,6 +1874,9 @@ if (clearRollsBtn) {
   });
 }
 
+/* =========================================================
+   CRIATURAS (GM)
+   ========================================================= */
 function createCreatureAttack() {
   return {
     id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
@@ -1504,10 +1916,7 @@ function normalizeCreatures(raw) {
     description: typeof c?.description === "string" ? c.description : "",
     collapsed: Boolean(c?.collapsed)
   })) : [];
-  return {
-    hideRolls: Boolean(raw.hideRolls),
-    items
-  };
+  return { hideRolls: Boolean(raw.hideRolls), items };
 }
 
 function scheduleSaveCreatures() {
@@ -1559,12 +1968,7 @@ function rollCreatureAttack(creature, attack, sides) {
   });
 
   if (!creaturesState.hideRolls) {
-    recordRoll({
-      kind,
-      formula,
-      total: rolled,
-      isDamage: true
-    });
+    recordRoll({ kind, formula, total: rolled, isDamage: true });
   }
 }
 
@@ -1584,7 +1988,6 @@ function renderCreatures() {
     const card = document.createElement("div");
     card.className = "creature-card" + (creature.collapsed ? " collapsed" : "");
 
-    // Header: reordenar | nome (sem título "Criatura") | recolher + remover
     const header = document.createElement("div");
     header.className = "creature-header";
 
@@ -1660,7 +2063,6 @@ function renderCreatures() {
     const body = document.createElement("div");
     body.className = "creature-body";
 
-    // Stats: ND x  |  Sangue x / x (títulos à esquerda em UnifrakturCook branco)
     const statsRow = document.createElement("div");
     statsRow.className = "creature-stats-row";
 
@@ -1716,7 +2118,6 @@ function renderCreatures() {
 
     statsRow.append(ndWrap, bloodWrapStat);
 
-    // Ataques (sem título "Ataques", com numeração na frente)
     const attacksBlock = document.createElement("div");
     attacksBlock.className = "creature-attacks-block";
 
@@ -1745,9 +2146,7 @@ function renderCreatures() {
         dBtn.className = "dice-btn dmg-btn";
         dBtn.textContent = `d${sides}`;
         dBtn.title = `Rolar d${sides} (${attack.name || "Ataque " + (idx + 1)})`;
-        dBtn.addEventListener("click", () => {
-          rollCreatureAttack(creature, attack, sides);
-        });
+        dBtn.addEventListener("click", () => rollCreatureAttack(creature, attack, sides));
         diceGroup.append(dBtn);
       });
 
@@ -1784,7 +2183,6 @@ function renderCreatures() {
     addAttackRow.append(addAttackBtn);
     attacksBlock.append(addAttackRow);
 
-    // Descrição (sem título "Descrição")
     const descArea = document.createElement("textarea");
     descArea.className = "creature-desc-area";
     descArea.rows = 2;

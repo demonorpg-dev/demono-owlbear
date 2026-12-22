@@ -49,8 +49,10 @@ body {
 
 .masthead {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--border-strong);
 }
@@ -77,9 +79,14 @@ body {
 }
 
 .toolbar {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
+  display: flex;
+  align-items: center;
   gap: 8px;
+  margin-left: auto;
+}
+
+.toolbar button {
+  min-width: 96px;
 }
 
 button {
@@ -1477,4 +1484,48 @@ input:focus, select:focus, textarea:focus {
   color: var(--yellow);
   min-width: 18px;
   text-align: center;
+}
+
+/* Barra de ações dentro da ficha (Gerar desgraçado / Excluir ficha) */
+.sheet-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed #3e3e3e;
+}
+
+.sheet-actions-bar[hidden] {
+  display: none;
+}
+
+.danger-outline {
+  color: #ff7777;
+  border-color: #7c2429;
+}
+
+.danger-outline:hover {
+  background: #2a0d0f;
+  border-color: var(--red);
+  color: #fff;
+}
+
+/* Botão + Nova ficha na barra de abas */
+.gm-tab-add {
+  color: var(--yellow);
+  font-family: 'Special Elite', monospace;
+  font-size: 12px;
+  border-left: 1px solid #262626;
+}
+
+/* Painel do Baú no Abrigo */
+.shelter-chest-panel {
+  padding-top: 4px;
+}
+
+.shelter-chest-panel[hidden] {
+  display: none;
 }

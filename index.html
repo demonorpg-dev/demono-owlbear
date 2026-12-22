@@ -17,7 +17,6 @@
         <h1>Demono</h1>
       </div>
       <nav class="toolbar" aria-label="Ações da ficha">
-        <button id="generate" type="button" class="primary">Gerar desgraçado</button>
         <button id="export" type="button">Salvar</button>
         <button id="import" type="button">Carregar</button>
         <input id="fileInput" type="file" accept="application/json,.json" hidden>
@@ -34,6 +33,12 @@
         <button id="gmBackToPlayers" type="button" class="small-button">← Voltar para Jogadores</button>
         <span id="gmViewingInfo" class="gm-viewing-info"></span>
       </div>
+
+      <div id="sheetActionsBar" class="sheet-actions-bar">
+        <button id="generate" type="button" class="small-button primary">Gerar desgraçado</button>
+        <button id="deleteSlotBtn" type="button" class="small-button danger-outline" hidden>Excluir ficha</button>
+      </div>
+
       <section class="top-grid" aria-label="Identidade e atributos">
         <div class="identity-area">
           <h2>Desgraçado</h2>
@@ -162,6 +167,32 @@
         <span class="players-title">Jogadores</span>
       </div>
       <div id="playersList" class="players-list"></div>
+    </section>
+
+    <section id="shelterView" class="gm-notes-view" hidden aria-label="Abrigo (Notas e Baú compartilhados)">
+      <div class="gm-folders-bar" id="shelterFoldersBar" aria-label="Pastas do Abrigo">
+        <div id="shelterFoldersList" class="gm-folders-list"></div>
+        <button id="addShelterFolder" type="button" class="small-button gm-folder-add" title="Nova pasta">+ Pasta</button>
+      </div>
+      <div id="shelterChestPanel" class="shelter-chest-panel">
+        <div class="backpack-header">
+          <div class="backpack-title-group">
+            <h2>Baú</h2>
+            <span id="chestLoadStatus" class="load-status">Carga: 0</span>
+          </div>
+        </div>
+        <div id="chestInventory" class="inventory"></div>
+        <div class="inventory-footer">
+          <button id="addChestItem" type="button" class="small-button">+ Adicionar item</button>
+        </div>
+      </div>
+      <div id="shelterNotesPanel" hidden>
+        <div class="gm-notes-toolbar">
+          <button id="addShelterNote" type="button" class="gm-note-add" title="Adicionar nota" aria-label="Adicionar nota">+</button>
+          <span class="gm-notes-hint">Arraste pela barra superior para reordenar • Redimensione pelo canto inferior direito</span>
+        </div>
+        <div id="shelterNotesBoard" class="gm-notes-board"></div>
+      </div>
     </section>
 
     <section id="gmNotesView" class="gm-notes-view" hidden aria-label="Arauto (Notas do Mestre)">
