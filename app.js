@@ -192,6 +192,17 @@ function updateLoadSummary() {
       alertEl.hidden = true;
     }
   }
+
+  // Exibe penalidade em vermelho na frente do botão d20
+  $$("[data-penalty]").forEach(el => {
+    if (excess > 0) {
+      el.textContent = `-${formattedExcess}`;
+      el.hidden = false;
+    } else {
+      el.textContent = "";
+      el.hidden = true;
+    }
+  });
 }
 
 function applyReadOnlyUI() {
@@ -223,7 +234,9 @@ function applyReadOnlyUI() {
   if (sheet) sheet.classList.toggle("readonly", ro);
 
   const backBar = $("#gmBackBar");
-  if (backBar) backBar.hidden = !(isGM && ro && onSheet);
+  if (backBar) {
+  backBar.hidden = !(isGM && ro && onSheet);
+  }
 
   const sheetActionsBar = $("#sheetActionsBar");
   if (sheetActionsBar) sheetActionsBar.hidden = ro || !onSheet;
@@ -538,73 +551,74 @@ function updateGMPanel(party) {
     }
   }
 
-  const createTab = (id, label, showStar) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.role = "tab";
-    btn.className = "gm-tab" + (viewingPlayerId === id ? " active" : "");
-    btn.setAttribute("aria-selected", viewingPlayerId === id ? "true" : "false");
-    if (showStar) {
-      const star = document.createElement("span");
-      star.className = "gm-tab-star";
-      star.textContent = "★";
-      btn.append(star);
-    }
-    btn.append(document.createTextNode(label));
-    btn.addEventListener("click", async () => {
-      if (id === viewingPlayerId) return;
-      if (inOwlbear) {
-        try {
-          const latestParty = await OBR.party.getPlayers();
-          selectPlayerTab(id, latestParty);
-          return;
-        } catch (e) {
-          console.error(e);
-        }
+  const createTab = (id, label, icon = "") => {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.role = "tab";
+  btn.className = "gm-tab" + (viewingPlayerId === id ? " active" : "");
+  btn.setAttribute("aria-selected", viewingPlayerId === id ? "true" : "false");
+  if (icon) {
+    const iconEl = document.createElement("span");
+    iconEl.className = "gm-tab-icon";
+    iconEl.textContent = icon;
+    btn.append(iconEl);
+  }
+  btn.append(document.createTextNode(label));
+  btn.addEventListener("click", async () => {
+    if (id === viewingPlayerId) return;
+    if (inOwlbear) {
+      try {
+        const latestParty = await OBR.party.getPlayers();
+        selectPlayerTab(id, latestParty);
+        return;
+      } catch (e) {
+        console.error(e);
       }
-      selectPlayerTab(id, party);
-    });
-    return btn;
-  };
-
-  tabsRoot.append(createTab("consulta", "Consulta", true));
-  tabsRoot.append(createTab("shelter", "Abrigo", true));
-  if (isGM) {
-    tabsRoot.append(createTab("gm-notes", "Arauto", true));
-    tabsRoot.append(createTab("creatures", "Criaturas", true));
-  }
-  tabsRoot.append(createTab("rolls", "Rolagens", true));
-
-  if (!isGM) {
-    mySlots.forEach((slot, idx) => {
-      const tabId = `self-${idx}`;
-      const label = (slot?.name && slot.name.trim()) ? slot.name.trim() : `Ficha ${idx + 1}`;
-      tabsRoot.append(createTab(tabId, label, false));
-    });
-    if (mySlots.length < MAX_CHARACTER_SLOTS) {
-      const addSlotBtn = document.createElement("button");
-      addSlotBtn.type = "button";
-      addSlotBtn.className = "gm-tab gm-tab-add";
-      addSlotBtn.textContent = "+ Ficha";
-      addSlotBtn.title = "Criar segunda ficha de personagem";
-      addSlotBtn.addEventListener("click", () => {
-        if (mySlots.length >= MAX_CHARACTER_SLOTS) return;
-        mySlots.push(blankCharacter());
-        activeSlotIndex = mySlots.length - 1;
-        viewingPlayerId = `self-${activeSlotIndex}`;
-        character = mySlots[activeSlotIndex];
-        saveCharacter();
-        render();
-        updateGMPanel(party);
-      });
-      tabsRoot.append(addSlotBtn);
     }
-  }
+    selectPlayerTab(id, party);
+  });
+  return btn;
+};
 
-  if (isGM) {
-    tabsRoot.append(createTab("players", "Jogadores", false));
+tabsRoot.append(createTab("consulta", "Consulta", "★"));
+if (isGM) {
+  tabsRoot.append(createTab("gm-notes", "Arauto", "💀"));
+  tabsRoot.append(createTab("creatures", "Criaturas", "💀"));
+}
+tabsRoot.append(createTab("rolls", "Rolagens", "★"));
+
+if (!isGM) {
+  mySlots.forEach((slot, idx) => {
+    const tabId = `self-${idx}`;
+    const label = (slot?.name && slot.name.trim()) ? slot.name.trim() : `Ficha ${idx + 1}`;
+    tabsRoot.append(createTab(tabId, label, ""));
+  });
+  if (mySlots.length < MAX_CHARACTER_SLOTS) {
+    const addSlotBtn = document.createElement("button");
+    addSlotBtn.type = "button";
+    addSlotBtn.className = "gm-tab gm-tab-add";
+    addSlotBtn.textContent = "+ Ficha";
+    addSlotBtn.title = "Criar segunda ficha de personagem";
+    addSlotBtn.addEventListener("click", () => {
+      if (mySlots.length >= MAX_CHARACTER_SLOTS) return;
+      mySlots.push(blankCharacter());
+      activeSlotIndex = mySlots.length - 1;
+      viewingPlayerId = `self-${activeSlotIndex}`;
+      character = mySlots[activeSlotIndex];
+      saveCharacter();
+      render();
+      updateGMPanel(party);
+    });
+    tabsRoot.append(addSlotBtn);
   }
 }
+
+if (isGM) {
+  tabsRoot.append(createTab("players", "Jogadores", ""));
+}
+
+// Aba Abrigo sempre por último, com ícone de casa
+tabsRoot.append(createTab("shelter", "Abrigo", "🏠︎"));
 
 function renderPlayersList(party) {
   const list = $("#playersList");
@@ -2214,5 +2228,105 @@ if (hideCreatureRollsToggle) {
   hideCreatureRollsToggle.addEventListener("change", () => {
     creaturesState.hideRolls = hideCreatureRollsToggle.checked;
     scheduleSaveCreatures();
+  });
+}
+
+function sanitizeFilename(name) {
+  return (name || "Jogador")
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9_-]+/g, "_");
+}
+
+const saveAllPlayersBtn = $("#saveAllPlayersBtn");
+if (saveAllPlayersBtn) {
+  saveAllPlayersBtn.addEventListener("click", async () => {
+    if (!isGM) return;
+    let party = [];
+    if (inOwlbear) {
+      try {
+        party = await OBR.party.getPlayers();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    const otherPlayers = (party || []).filter(p => p.id !== myPlayerId);
+    if (!otherPlayers.length) {
+      alert("Nenhum jogador conectado na sala.");
+      return;
+    }
+
+    otherPlayers.forEach(p => {
+      const slots = Array.isArray(p.metadata?.[SLOTS_NAMESPACE]) && p.metadata[SLOTS_NAMESPACE].length
+        ? p.metadata[SLOTS_NAMESPACE]
+        : (p.metadata?.[NAMESPACE] ? [p.metadata[NAMESPACE]] : [blankCharacter()]);
+
+      const safePlayerName = sanitizeFilename(p.name || "Jogador");
+      const payload = {
+        game: "DEMONO",
+        version: 4,
+        type: "player-sheets",
+        playerName: p.name || "Jogador",
+        slots: slots.map(normalizeCharacter)
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Demono-Personagens-${safePlayerName}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  });
+}
+
+const loadPlayerSheetsBtn = $("#loadPlayerSheetsBtn");
+const playerFileInput = $("#playerFileInput");
+
+if (loadPlayerSheetsBtn && playerFileInput) {
+  loadPlayerSheetsBtn.addEventListener("click", () => {
+    if (!isGM) return;
+    playerFileInput.click();
+  });
+
+  playerFileInput.addEventListener("change", e => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const data = JSON.parse(reader.result);
+        let loadedSlots = null;
+
+        if (Array.isArray(data?.slots) && data.slots.length) {
+          loadedSlots = data.slots.slice(0, MAX_CHARACTER_SLOTS).map(normalizeCharacter);
+        } else if (data?.character) {
+          loadedSlots = [normalizeCharacter(data.character)];
+        } else if (data && typeof data === "object") {
+          loadedSlots = [normalizeCharacter(data)];
+        }
+
+        if (!loadedSlots || !loadedSlots.length) {
+          throw new Error("Formato de arquivo inválido.");
+        }
+
+        // Atualiza a ficha exibida atualmente na tela do Mestre
+        const slotIdx = String(viewingPlayerId).includes("::")
+          ? Number(String(viewingPlayerId).split("::")[1]) || 0
+          : 0;
+        const nextChar = loadedSlots[slotIdx] || loadedSlots[0];
+        character = nextChar;
+        render();
+
+        alert("Ficha(s) carregada(s) na visualização do Mestre!");
+      } catch (err) {
+        alert("Erro ao carregar fichas: " + err.message);
+      }
+    };
+    reader.readAsText(file);
   });
 }
