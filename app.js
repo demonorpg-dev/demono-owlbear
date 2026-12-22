@@ -17,7 +17,6 @@ const weapons = [
   "Adaga d4 (1) (Corpo a corpo / Arremesso)","Porrete d4 (1) (Corpo a corpo)","Espada Curta d4 (1) (Corpo a corpo)","Adaga d4 (1) (Corpo a corpo / Arremesso)","Porrete d4 (1) (Corpo a corpo)","Espada Curta d4 (1) (Corpo a corpo)","Foice d4 (1) (Corpo a corpo)","Cajado d4 (1) (Corpo a corpo)","Funda d4 (1) (Corpo a corpo)","Lança d6 (1) (Corpo a corpo / Arremesso)","Espada Longa d6 (1) (Corpo a corpo)","Maça d6 (1) (Corpo a corpo)","Lança d6 (1) (Corpo a corpo / Arremesso)","Espada Longa d6 (1) (Corpo a corpo)","Maça d6 (1) (Corpo a corpo)","Machado d6 (1) (Corpo a corpo)","Mangual d6 (1) (Corpo a corpo)","Arco Longo d6 (1) (Duas mãos, projétil)","Besta d8 (2) (Duas mãos, lento, projétil, recarregar)","Machado de Guerra d8 (2) (Corpo a corpo, pesado, duas mãos)"];
 const armors = ["Sem armadura","Sem armadura","Sem armadura","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro batido +2 (1) (-1 Agilidade)","Couro batido +2 (1) (-1 Agilidade)","Couro batido +2 (1) (-1 Agilidade)","Placa de metal +3 (2) (-2 Agilidade) (Pesada, barulhenta, aparar)","Escudo Madeira +1 (1)","Escudo Madeira +1 (1)","Escudo Madeira +1 (1)"];
 const equipment = ["Algemas (1)","Ânfora de óleo (500ml, 6h) (1)","Artefato de Feitiçaria (1 feitiço) (1)","Bastão de madeira (3 metros) (1)","Corda (15m) (1)","Curativos (kit básico, 1 ferimento grave) (1)","Escada (3m, corda com degraus de ripa) (2)","Espelho (pequeno, feito de aço) (1)","Estrepes (10 un, dano d4) (1)","Ferramentas de chaveiro (1)","Gancho de escalada (2)","Giz (-)","Graxa (gordura, 1 colher, 20g) (1)","Lampião a óleo (1)","Martelo (pequeno) (1)","Pé de Cabra (1)","Pederneira (pedra e aço) (1)","Pinos de ferro (12 un) (1)","Saco (capacidade 5 itens) (1)","Tochas (5 un, 1h) (1)"];
-const attrLabels = [[-3,"Patético"],[-2,"Fraco"],[-1,"Débil"],[0,"Medíocre"],[1,"Resistente"],[2,"Notável"]];
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -28,7 +27,7 @@ let activeSlotIndex = 0;
 let inOwlbear = false;
 let isGM = false;
 let myPlayerId = null;
-let viewingPlayerId = "self";
+let viewingPlayerId = "self-0";
 let saveTimer = null;
 
 let gmNotes = [];
@@ -64,28 +63,21 @@ function attrRoll() {
   return ({2:-3,3:-3,4:-2,5:-2,6:-1,7:-1,8:0,9:0,10:1,11:1,12:2})[total];
 }
 
+function sanitizeFilename(name) {
+  return (name || "Jogador")
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9_-]+/g, "_");
+}
+
 function blankCharacter() {
   return {
-    name: "",
-    age: "",
-    past: "",
-    deformity: "",
-    physical: 0,
-    agility: 0,
-    will: 0,
-    blood: 1,
-    bloodMax: 1,
-    weaponRight: "",
-    weaponRightLoad: "",
-    weaponLeft: "",
-    weaponLeftLoad: "",
-    armor: "",
-    armorLoad: "",
-    traumas: Array(6).fill(""),
-    corruption: 0,
-    inventory: [],
-    wealth: 0,
-    notes: ""
+    name: "", age: "", past: "", deformity: "",
+    physical: 0, agility: 0, will: 0, blood: 1, bloodMax: 1,
+    weaponRight: "", weaponRightLoad: "", weaponLeft: "", weaponLeftLoad: "",
+    armor: "", armorLoad: "", traumas: Array(6).fill(""),
+    corruption: 0, inventory: [], wealth: 0, notes: ""
   };
 }
 
@@ -96,9 +88,7 @@ function normalizeCharacter(raw) {
   if (raw.bloodMax === undefined || raw.bloodMax === null || raw.bloodMax === "") {
     merged.bloodMax = Number(raw.blood) || base.bloodMax;
   }
-  if (raw.notes === undefined || raw.notes === null) {
-    merged.notes = "";
-  }
+  if (raw.notes === undefined || raw.notes === null) merged.notes = "";
   merged.traumas = Array.isArray(raw.traumas) ? raw.traumas.slice(0, 6) : Array(6).fill("");
   while (merged.traumas.length < 6) merged.traumas.push("");
   merged.inventory = Array.isArray(raw.inventory) ? raw.inventory : [];
@@ -193,7 +183,6 @@ function updateLoadSummary() {
     }
   }
 
-  // Exibe penalidade em vermelho na frente do botão d20
   $$("[data-penalty]").forEach(el => {
     if (excess > 0) {
       el.textContent = `-${formattedExcess}`;
@@ -234,9 +223,7 @@ function applyReadOnlyUI() {
   if (sheet) sheet.classList.toggle("readonly", ro);
 
   const backBar = $("#gmBackBar");
-  if (backBar) {
-  backBar.hidden = !(isGM && ro && onSheet);
-  }
+  if (backBar) backBar.hidden = !(isGM && ro && onSheet);
 
   const sheetActionsBar = $("#sheetActionsBar");
   if (sheetActionsBar) sheetActionsBar.hidden = ro || !onSheet;
@@ -260,9 +247,7 @@ function updateField(key, value) {
   if (key === "physical" || key === "weaponLeftLoad" || key === "weaponRightLoad" || key === "armorLoad") {
     updateLoadSummary();
   }
-  if (key === "name") {
-    updateGMPanel([]);
-  }
+  if (key === "name") updateGMPanel([]);
   scheduleSave();
 }
 
@@ -304,19 +289,6 @@ function renderTraumas() {
   });
 }
 
-function renderCorruptionDots() {
-  const dotsRoot = $("#corruptionDots");
-  if (!dotsRoot) return;
-  dotsRoot.innerHTML = "";
-  const stages = Math.floor(Number(character.corruption || 0) / 6);
-  for (let i = 1; i <= 6; i++) {
-    const dot = document.createElement("span");
-    dot.className = "corruption-dot" + (i <= stages ? " filled" : "");
-    dot.title = `Estágio ${i}`;
-    dotsRoot.append(dot);
-  }
-}
-
 function renderCorruption() {
   const root = $("#corruption");
   root.innerHTML = "";
@@ -337,9 +309,8 @@ function renderCorruption() {
     });
     root.append(b);
   }
-  const cv = $("#corruptionValue"); if (cv) cv.value = character.corruption;
-  $("#corruptionStatus").textContent = `${character.corruption} / 36`;
-  renderCorruptionDots();
+  const status = $("#corruptionStatus");
+  if (status) status.textContent = `${character.corruption} / 36`;
 }
 
 function renderInventory() {
@@ -357,7 +328,6 @@ function renderInventory() {
     name.value = item.name ?? "";
     name.placeholder = "Item da mochila";
     name.disabled = ro;
-    name.setAttribute("aria-label", `Item ${i + 1}`);
     name.addEventListener("input", () => {
       if (isReadOnly()) return;
       character.inventory[i].name = name.value;
@@ -367,7 +337,6 @@ function renderInventory() {
     load.value = item.load ?? "";
     load.placeholder = "Carga";
     load.disabled = ro;
-    load.setAttribute("aria-label", `Carga ${i + 1}`);
     load.addEventListener("input", () => {
       if (isReadOnly()) return;
       character.inventory[i].load = load.value;
@@ -422,9 +391,7 @@ async function loadCharacter() {
     let legacy = null;
     if (inOwlbear) {
       const meta = await OBR.player.getMetadata();
-      if (Array.isArray(meta?.[SLOTS_NAMESPACE]) && meta[SLOTS_NAMESPACE].length) {
-        slots = meta[SLOTS_NAMESPACE];
-      }
+      if (Array.isArray(meta?.[SLOTS_NAMESPACE]) && meta[SLOTS_NAMESPACE].length) slots = meta[SLOTS_NAMESPACE];
       if (meta?.[NAMESPACE]) legacy = meta[NAMESPACE];
     } else {
       const rawSlots = localStorage.getItem("demono-slots");
@@ -432,7 +399,6 @@ async function loadCharacter() {
       const raw = localStorage.getItem("demono-character");
       if (raw) legacy = JSON.parse(raw);
     }
-
     if (Array.isArray(slots) && slots.length) {
       mySlots = slots.slice(0, MAX_CHARACTER_SLOTS).map(normalizeCharacter);
     } else if (legacy) {
@@ -450,48 +416,15 @@ async function loadCharacter() {
 }
 
 function selectPlayerTab(playerId, party) {
-  if (isViewingSelf()) {
-    mySlots[activeSlotIndex] = character;
-  }
-
+  if (isViewingSelf()) mySlots[activeSlotIndex] = character;
   viewingPlayerId = playerId;
 
-  if (playerId === "players") {
-    applyReadOnlyUI();
-    renderPlayersList(party);
-    updateGMPanel(party);
-    return;
-  }
-  if (playerId === "gm-notes") {
-    applyReadOnlyUI();
-    renderGmNotes();
-    updateGMPanel(party);
-    return;
-  }
-  if (playerId === "shelter") {
-    applyReadOnlyUI();
-    renderShelter();
-    updateGMPanel(party);
-    return;
-  }
-  if (playerId === "consulta") {
-    applyReadOnlyUI();
-    renderConsulta();
-    updateGMPanel(party);
-    return;
-  }
-  if (playerId === "rolls") {
-    applyReadOnlyUI();
-    renderRolls();
-    updateGMPanel(party);
-    return;
-  }
-  if (playerId === "creatures") {
-    applyReadOnlyUI();
-    renderCreatures();
-    updateGMPanel(party);
-    return;
-  }
+  if (playerId === "players") { applyReadOnlyUI(); renderPlayersList(party); updateGMPanel(party); return; }
+  if (playerId === "gm-notes") { applyReadOnlyUI(); renderGmNotes(); updateGMPanel(party); return; }
+  if (playerId === "shelter") { applyReadOnlyUI(); renderShelter(); updateGMPanel(party); return; }
+  if (playerId === "consulta") { applyReadOnlyUI(); renderConsulta(); updateGMPanel(party); return; }
+  if (playerId === "rolls") { applyReadOnlyUI(); renderRolls(); updateGMPanel(party); return; }
+  if (playerId === "creatures") { applyReadOnlyUI(); renderCreatures(); updateGMPanel(party); return; }
 
   if (playerId === "self-0" || playerId === "self") {
     activeSlotIndex = 0;
@@ -552,73 +485,72 @@ function updateGMPanel(party) {
   }
 
   const createTab = (id, label, icon = "") => {
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.role = "tab";
-  btn.className = "gm-tab" + (viewingPlayerId === id ? " active" : "");
-  btn.setAttribute("aria-selected", viewingPlayerId === id ? "true" : "false");
-  if (icon) {
-    const iconEl = document.createElement("span");
-    iconEl.className = "gm-tab-icon";
-    iconEl.textContent = icon;
-    btn.append(iconEl);
-  }
-  btn.append(document.createTextNode(label));
-  btn.addEventListener("click", async () => {
-    if (id === viewingPlayerId) return;
-    if (inOwlbear) {
-      try {
-        const latestParty = await OBR.party.getPlayers();
-        selectPlayerTab(id, latestParty);
-        return;
-      } catch (e) {
-        console.error(e);
-      }
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.role = "tab";
+    btn.className = "gm-tab" + (viewingPlayerId === id ? " active" : "");
+    btn.setAttribute("aria-selected", viewingPlayerId === id ? "true" : "false");
+    if (icon) {
+      const iconEl = document.createElement("span");
+      iconEl.className = "gm-tab-icon";
+      iconEl.textContent = icon;
+      btn.append(iconEl);
     }
-    selectPlayerTab(id, party);
-  });
-  return btn;
-};
-
-tabsRoot.append(createTab("consulta", "Consulta", "★"));
-if (isGM) {
-  tabsRoot.append(createTab("gm-notes", "Arauto", "💀"));
-  tabsRoot.append(createTab("creatures", "Criaturas", "💀"));
-}
-tabsRoot.append(createTab("rolls", "Rolagens", "★"));
-
-if (!isGM) {
-  mySlots.forEach((slot, idx) => {
-    const tabId = `self-${idx}`;
-    const label = (slot?.name && slot.name.trim()) ? slot.name.trim() : `Ficha ${idx + 1}`;
-    tabsRoot.append(createTab(tabId, label, ""));
-  });
-  if (mySlots.length < MAX_CHARACTER_SLOTS) {
-    const addSlotBtn = document.createElement("button");
-    addSlotBtn.type = "button";
-    addSlotBtn.className = "gm-tab gm-tab-add";
-    addSlotBtn.textContent = "+ Ficha";
-    addSlotBtn.title = "Criar segunda ficha de personagem";
-    addSlotBtn.addEventListener("click", () => {
-      if (mySlots.length >= MAX_CHARACTER_SLOTS) return;
-      mySlots.push(blankCharacter());
-      activeSlotIndex = mySlots.length - 1;
-      viewingPlayerId = `self-${activeSlotIndex}`;
-      character = mySlots[activeSlotIndex];
-      saveCharacter();
-      render();
-      updateGMPanel(party);
+    btn.append(document.createTextNode(label));
+    btn.addEventListener("click", async () => {
+      if (id === viewingPlayerId) return;
+      if (inOwlbear) {
+        try {
+          const latestParty = await OBR.party.getPlayers();
+          selectPlayerTab(id, latestParty);
+          return;
+        } catch (e) { console.error(e); }
+      }
+      selectPlayerTab(id, party);
     });
-    tabsRoot.append(addSlotBtn);
+    return btn;
+  };
+
+  tabsRoot.append(createTab("consulta", "Consulta", "★"));
+  if (isGM) {
+    tabsRoot.append(createTab("gm-notes", "Arauto", "💀"));
+    tabsRoot.append(createTab("creatures", "Criaturas", "💀"));
   }
-}
+  tabsRoot.append(createTab("rolls", "Rolagens", "★"));
 
-if (isGM) {
-  tabsRoot.append(createTab("players", "Jogadores", ""));
-}
+  if (!isGM) {
+    mySlots.forEach((slot, idx) => {
+      const tabId = `self-${idx}`;
+      const label = (slot?.name && slot.name.trim()) ? slot.name.trim() : `Ficha ${idx + 1}`;
+      tabsRoot.append(createTab(tabId, label, ""));
+    });
+    if (mySlots.length < MAX_CHARACTER_SLOTS) {
+      const addSlotBtn = document.createElement("button");
+      addSlotBtn.type = "button";
+      addSlotBtn.className = "gm-tab gm-tab-add";
+      addSlotBtn.textContent = "+ Ficha";
+      addSlotBtn.title = "Criar segunda ficha de personagem";
+      addSlotBtn.addEventListener("click", () => {
+        if (mySlots.length >= MAX_CHARACTER_SLOTS) return;
+        mySlots.push(blankCharacter());
+        activeSlotIndex = mySlots.length - 1;
+        viewingPlayerId = `self-${activeSlotIndex}`;
+        character = mySlots[activeSlotIndex];
+        saveCharacter();
+        render();
+        updateGMPanel(party);
+      });
+      tabsRoot.append(addSlotBtn);
+    }
+  }
 
-// Aba Abrigo sempre por último, com ícone de casa
-tabsRoot.append(createTab("shelter", "Abrigo", "🏠︎"));
+  if (isGM) {
+    tabsRoot.append(createTab("players", "Jogadores", ""));
+  }
+
+  // Aba Abrigo sempre por último, com ícone de casa
+  tabsRoot.append(createTab("shelter", "Abrigo", "🏠"));
+}
 
 function renderPlayersList(party) {
   const list = $("#playersList");
@@ -698,6 +630,80 @@ if (deleteSlotBtn) {
   });
 }
 
+const saveAllPlayersBtn = $("#saveAllPlayersBtn");
+if (saveAllPlayersBtn) {
+  saveAllPlayersBtn.addEventListener("click", async () => {
+    if (!isGM) return;
+    let party = [];
+    if (inOwlbear) {
+      try { party = await OBR.party.getPlayers(); } catch (e) { console.error(e); }
+    }
+    const otherPlayers = (party || []).filter(p => p.id !== myPlayerId);
+    if (!otherPlayers.length) {
+      alert("Nenhum jogador conectado na sala.");
+      return;
+    }
+    otherPlayers.forEach(p => {
+      const slots = Array.isArray(p.metadata?.[SLOTS_NAMESPACE]) && p.metadata[SLOTS_NAMESPACE].length
+        ? p.metadata[SLOTS_NAMESPACE]
+        : (p.metadata?.[NAMESPACE] ? [p.metadata[NAMESPACE]] : [blankCharacter()]);
+      const safePlayerName = sanitizeFilename(p.name || "Jogador");
+      const payload = {
+        game: "DEMONO",
+        version: 4,
+        type: "player-sheets",
+        playerName: p.name || "Jogador",
+        slots: slots.map(normalizeCharacter)
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Demono-Personagens-${safePlayerName}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  });
+}
+
+const loadPlayerSheetsBtn = $("#loadPlayerSheetsBtn");
+const playerFileInput = $("#playerFileInput");
+if (loadPlayerSheetsBtn && playerFileInput) {
+  loadPlayerSheetsBtn.addEventListener("click", () => {
+    if (!isGM) return;
+    playerFileInput.click();
+  });
+  playerFileInput.addEventListener("change", e => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const data = JSON.parse(reader.result);
+        let loadedSlots = null;
+        if (Array.isArray(data?.slots) && data.slots.length) {
+          loadedSlots = data.slots.slice(0, MAX_CHARACTER_SLOTS).map(normalizeCharacter);
+        } else if (data?.character) {
+          loadedSlots = [normalizeCharacter(data.character)];
+        } else if (data && typeof data === "object") {
+          loadedSlots = [normalizeCharacter(data)];
+        }
+        if (!loadedSlots || !loadedSlots.length) throw new Error("Formato de arquivo inválido.");
+        const slotIdx = String(viewingPlayerId).includes("::")
+          ? Number(String(viewingPlayerId).split("::")[1]) || 0
+          : 0;
+        character = loadedSlots[slotIdx] || loadedSlots[0];
+        render();
+        alert("Ficha(s) carregada(s) na visualização do Mestre!");
+      } catch (err) {
+        alert("Erro ao carregar fichas: " + err.message);
+      }
+    };
+    reader.readAsText(file);
+  });
+}
+
 function generate() {
   if (isReadOnly()) return;
   if (character && (character.name || character.inventory.length) && !confirm("Gerar outro desgraçado vai substituir a ficha atual. Salve antes, se quiser guardá-lo. Continuar?")) {
@@ -725,9 +731,7 @@ async function exportCharacter() {
               ? p.metadata[SLOTS_NAMESPACE]
               : (p.metadata?.[NAMESPACE] ? [p.metadata[NAMESPACE]] : [])
           }));
-      } catch (e) {
-        console.error(e);
-      }
+      } catch (e) { console.error(e); }
     }
     const payload = {
       game: "DEMONO",
@@ -749,11 +753,7 @@ async function exportCharacter() {
     return;
   }
   if (!character) return;
-  const safeName = (character.name || "desgracado")
-    .trim()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-zA-Z0-9_-]+/g, "_");
+  const safeName = sanitizeFilename(character.name || "desgracado");
   const blob = new Blob([JSON.stringify({ game: "DEMONO", version: 2, character }, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -830,16 +830,6 @@ $("#addItem").addEventListener("click", () => {
   scheduleSave();
 });
 
-const corruptionInput = $("#corruptionValue");
-if (corruptionInput) {
-  corruptionInput.addEventListener("change", e => {
-    if (isReadOnly()) return;
-    character.corruption = Math.max(0, Math.min(36, Number(e.target.value) || 0));
-    renderCorruption();
-    scheduleSave();
-  });
-}
-
 if (OBR.isAvailable) {
   OBR.onReady(async () => {
     inOwlbear = true;
@@ -873,21 +863,15 @@ if (OBR.isAvailable) {
       OBR.room.onMetadataChange(meta => {
         if (typeof meta?.[CONSULTA_NAMESPACE] === "string") {
           consultaMarkdown = meta[CONSULTA_NAMESPACE];
-          if (viewingPlayerId === "consulta" && !consultaEditing) {
-            renderConsulta();
-          }
+          if (viewingPlayerId === "consulta" && !consultaEditing) renderConsulta();
         }
         if (Array.isArray(meta?.[ROLLS_NAMESPACE])) {
           rollHistory = meta[ROLLS_NAMESPACE];
-          if (viewingPlayerId === "rolls") {
-            renderRolls();
-          }
+          if (viewingPlayerId === "rolls") renderRolls();
         }
         if (meta?.[SHELTER_NAMESPACE]) {
           shelterState = normalizeShelter(meta[SHELTER_NAMESPACE]);
-          if (viewingPlayerId === "shelter") {
-            renderShelter();
-          }
+          if (viewingPlayerId === "shelter") renderShelter();
         }
       });
     }
@@ -901,26 +885,12 @@ if (OBR.isAvailable) {
   });
 }
 
-/* =========================================================
-   NOTAS DO ARAUTO (GM)
-   ========================================================= */
 function createGmNote() {
-  return {
-    id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
-    text: "",
-    width: "",
-    height: "140px"
-  };
+  return { id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())), text: "", width: "", height: "140px" };
 }
-
 function createGmFolder(name) {
-  return {
-    id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
-    name: name || "Nova pasta",
-    notes: [createGmNote()]
-  };
+  return { id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())), name: name || "Nova pasta", notes: [createGmNote()] };
 }
-
 function normalizeGmFolders(raw) {
   if (Array.isArray(raw)) {
     const legacyNotes = raw.length ? raw.map(n => ({
@@ -947,45 +917,25 @@ function normalizeGmFolders(raw) {
   }
   return [{ id: "default", name: "Geral", notes: [createGmNote()] }];
 }
-
 function getActiveGmFolder() {
   if (!gmFolders.length) gmFolders = [{ id: "default", name: "Geral", notes: [createGmNote()] }];
   let folder = gmFolders.find(f => f.id === activeGmFolderId);
-  if (!folder) {
-    folder = gmFolders[0];
-    activeGmFolderId = folder.id;
-  }
+  if (!folder) { folder = gmFolders[0]; activeGmFolderId = folder.id; }
   return folder;
 }
-
-function scheduleSaveGmNotes() {
-  clearTimeout(gmNotesSaveTimer);
-  gmNotesSaveTimer = setTimeout(saveGmNotes, 250);
-}
-
+function scheduleSaveGmNotes() { clearTimeout(gmNotesSaveTimer); gmNotesSaveTimer = setTimeout(saveGmNotes, 250); }
 async function saveGmNotes() {
   const payload = { folders: gmFolders, activeFolderId: activeGmFolderId };
   try {
-    if (inOwlbear) {
-      await OBR.player.setMetadata({ [GM_NOTES_NAMESPACE]: payload });
-    } else {
-      localStorage.setItem("demono-gm-notes", JSON.stringify(payload));
-    }
-  } catch (e) {
-    console.error(e);
-  }
+    if (inOwlbear) await OBR.player.setMetadata({ [GM_NOTES_NAMESPACE]: payload });
+    else localStorage.setItem("demono-gm-notes", JSON.stringify(payload));
+  } catch (e) { console.error(e); }
 }
-
 async function loadGmNotes() {
   try {
     let raw = null;
-    if (inOwlbear) {
-      const meta = await OBR.player.getMetadata();
-      raw = meta?.[GM_NOTES_NAMESPACE];
-    } else {
-      const s = localStorage.getItem("demono-gm-notes");
-      raw = s ? JSON.parse(s) : null;
-    }
+    if (inOwlbear) { const meta = await OBR.player.getMetadata(); raw = meta?.[GM_NOTES_NAMESPACE]; }
+    else { const s = localStorage.getItem("demono-gm-notes"); raw = s ? JSON.parse(s) : null; }
     gmFolders = normalizeGmFolders(raw);
     activeGmFolderId = (raw && typeof raw === "object" && raw.activeFolderId) ? raw.activeFolderId : gmFolders[0].id;
     gmNotes = getActiveGmFolder().notes;
@@ -996,7 +946,6 @@ async function loadGmNotes() {
     gmNotes = gmFolders[0].notes;
   }
 }
-
 function renderGmFoldersBar() {
   const root = $("#gmFoldersList");
   if (!root) return;
@@ -1005,48 +954,30 @@ function renderGmFoldersBar() {
   gmFolders.forEach(folder => {
     const tab = document.createElement("div");
     tab.className = "gm-folder-tab" + (folder.id === active.id ? " active" : "");
-    tab.addEventListener("click", () => {
-      activeGmFolderId = folder.id;
-      gmNotes = getActiveGmFolder().notes;
-      renderGmNotes();
-      scheduleSaveGmNotes();
-    });
+    tab.addEventListener("click", () => { activeGmFolderId = folder.id; gmNotes = getActiveGmFolder().notes; renderGmNotes(); scheduleSaveGmNotes(); });
     const nameSpan = document.createElement("span");
     nameSpan.textContent = folder.name;
     tab.append(nameSpan);
-
     const actions = document.createElement("span");
     actions.className = "gm-folder-actions";
     const renameBtn = document.createElement("button");
-    renameBtn.type = "button";
-    renameBtn.className = "gm-folder-icon-btn";
-    renameBtn.textContent = "✎";
-    renameBtn.title = "Renomear pasta";
+    renameBtn.type = "button"; renameBtn.className = "gm-folder-icon-btn"; renameBtn.textContent = "✎"; renameBtn.title = "Renomear pasta";
     renameBtn.addEventListener("click", e => {
       e.stopPropagation();
       const next = prompt("Nome da pasta:", folder.name);
-      if (next && next.trim()) {
-        folder.name = next.trim();
-        renderGmFoldersBar();
-        scheduleSaveGmNotes();
-      }
+      if (next && next.trim()) { folder.name = next.trim(); renderGmFoldersBar(); scheduleSaveGmNotes(); }
     });
     actions.append(renameBtn);
-
     if (gmFolders.length > 1) {
       const delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.className = "gm-folder-icon-btn del";
-      delBtn.textContent = "×";
-      delBtn.title = "Excluir pasta";
+      delBtn.type = "button"; delBtn.className = "gm-folder-icon-btn del"; delBtn.textContent = "×"; delBtn.title = "Excluir pasta";
       delBtn.addEventListener("click", e => {
         e.stopPropagation();
         if (!confirm(`Excluir a pasta "${folder.name}" e todas as suas notas?`)) return;
         gmFolders = gmFolders.filter(f => f.id !== folder.id);
         activeGmFolderId = gmFolders[0].id;
         gmNotes = getActiveGmFolder().notes;
-        renderGmNotes();
-        scheduleSaveGmNotes();
+        renderGmNotes(); scheduleSaveGmNotes();
       });
       actions.append(delBtn);
     }
@@ -1054,7 +985,6 @@ function renderGmFoldersBar() {
     root.append(tab);
   });
 }
-
 function renderGmNotes() {
   const board = $("#gmNotesBoard");
   if (!board) return;
@@ -1062,7 +992,6 @@ function renderGmNotes() {
   gmNotes = activeFolder.notes;
   renderGmFoldersBar();
   board.innerHTML = "";
-
   gmNotes.forEach(note => {
     const card = document.createElement("div");
     card.className = "gm-note-card";
@@ -1070,128 +999,76 @@ function renderGmNotes() {
     card.draggable = false;
     if (note.width) card.style.width = note.width;
     if (note.height) card.style.height = note.height;
-
     const header = document.createElement("div");
     header.className = "gm-note-header";
     header.title = "Arraste para reordenar";
-
     const dragHandle = document.createElement("span");
-    dragHandle.className = "gm-note-drag";
-    dragHandle.textContent = "⋮⋮";
-
+    dragHandle.className = "gm-note-drag"; dragHandle.textContent = "⋮⋮";
     const removeBtn = document.createElement("button");
-    removeBtn.type = "button";
-    removeBtn.className = "gm-note-remove";
-    removeBtn.textContent = "×";
-    removeBtn.title = "Remover nota";
-    removeBtn.setAttribute("aria-label", "Remover nota");
+    removeBtn.type = "button"; removeBtn.className = "gm-note-remove"; removeBtn.textContent = "×"; removeBtn.title = "Remover nota";
     removeBtn.addEventListener("click", () => {
       if (gmNotes.length > 1 && !confirm("Remover este campo de nota?")) return;
       const activeFolder = getActiveGmFolder();
       activeFolder.notes = activeFolder.notes.filter(n => n.id !== note.id);
       if (activeFolder.notes.length === 0) activeFolder.notes.push(createGmNote());
       gmNotes = activeFolder.notes;
-      renderGmNotes();
-      scheduleSaveGmNotes();
+      renderGmNotes(); scheduleSaveGmNotes();
     });
-
     header.append(dragHandle, removeBtn);
     header.addEventListener("mousedown", () => { card.draggable = true; });
     header.addEventListener("mouseup", () => { card.draggable = false; });
-
-    card.addEventListener("dragstart", e => {
-      draggedNoteId = note.id;
-      card.classList.add("dragging");
-      e.dataTransfer.effectAllowed = "move";
-      e.dataTransfer.setData("text/plain", note.id);
-    });
-    card.addEventListener("dragend", () => {
-      draggedNoteId = null;
-      card.draggable = false;
-      card.classList.remove("dragging");
-      $$("#gmNotesBoard .gm-note-card").forEach(el => el.classList.remove("drag-over"));
-    });
-    card.addEventListener("dragover", e => {
-      if (!draggedNoteId || draggedNoteId === note.id) return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = "move";
-      card.classList.add("drag-over");
-    });
+    card.addEventListener("dragstart", e => { draggedNoteId = note.id; card.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", note.id); });
+    card.addEventListener("dragend", () => { draggedNoteId = null; card.draggable = false; card.classList.remove("dragging"); $$("#gmNotesBoard .gm-note-card").forEach(el => el.classList.remove("drag-over")); });
+    card.addEventListener("dragover", e => { if (!draggedNoteId || draggedNoteId === note.id) return; e.preventDefault(); e.dataTransfer.dropEffect = "move"; card.classList.add("drag-over"); });
     card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
     card.addEventListener("drop", e => {
       if (!draggedNoteId || draggedNoteId === note.id) return;
-      e.preventDefault();
-      card.classList.remove("drag-over");
+      e.preventDefault(); card.classList.remove("drag-over");
       const fromIndex = gmNotes.findIndex(n => n.id === draggedNoteId);
       const toIndex = gmNotes.findIndex(n => n.id === note.id);
       if (fromIndex === -1 || toIndex === -1) return;
       const [moved] = gmNotes.splice(fromIndex, 1);
       gmNotes.splice(toIndex, 0, moved);
-      renderGmNotes();
-      scheduleSaveGmNotes();
+      renderGmNotes(); scheduleSaveGmNotes();
     });
-
     const textarea = document.createElement("textarea");
-    textarea.className = "gm-note-text";
-    textarea.value = note.text;
-    textarea.placeholder = "notas";
-    textarea.addEventListener("input", () => {
-      note.text = textarea.value;
-      scheduleSaveGmNotes();
-    });
-
+    textarea.className = "gm-note-text"; textarea.value = note.text; textarea.placeholder = "notas";
+    textarea.addEventListener("input", () => { note.text = textarea.value; scheduleSaveGmNotes(); });
     if (typeof ResizeObserver !== "undefined") {
       let initialized = false;
       const ro = new ResizeObserver(() => {
         if (!initialized) { initialized = true; return; }
-        const w = card.style.width;
-        const h = card.style.height;
-        if (w !== note.width || h !== note.height) {
-          note.width = w;
-          note.height = h;
-          scheduleSaveGmNotes();
+        if (card.style.width !== note.width || card.style.height !== note.height) {
+          note.width = card.style.width; note.height = card.style.height; scheduleSaveGmNotes();
         }
       });
       ro.observe(card);
     }
-
     card.append(header, textarea);
     board.append(card);
   });
 }
-
 const addGmFolderBtn = $("#addGmFolder");
 if (addGmFolderBtn) {
   addGmFolderBtn.addEventListener("click", () => {
     const name = prompt("Nome da nova pasta:", "Nova pasta");
     if (!name || !name.trim()) return;
     const folder = createGmFolder(name.trim());
-    gmFolders.push(folder);
-    activeGmFolderId = folder.id;
-    gmNotes = folder.notes;
-    renderGmNotes();
-    scheduleSaveGmNotes();
+    gmFolders.push(folder); activeGmFolderId = folder.id; gmNotes = folder.notes;
+    renderGmNotes(); scheduleSaveGmNotes();
   });
 }
-
 const addGmNoteBtn = $("#addGmNote");
 if (addGmNoteBtn) {
   addGmNoteBtn.addEventListener("click", () => {
     const activeFolder = getActiveGmFolder();
-    activeFolder.notes.push(createGmNote());
-    gmNotes = activeFolder.notes;
-    renderGmNotes();
-    scheduleSaveGmNotes();
+    activeFolder.notes.push(createGmNote()); gmNotes = activeFolder.notes;
+    renderGmNotes(); scheduleSaveGmNotes();
   });
 }
 
-/* =========================================================
-   ABRIGO (BAÚ FIXO + NOTAS COMPARTILHADAS DOS JOGADORES)
-   ========================================================= */
 function normalizeShelter(raw) {
-  const chest = Array.isArray(raw?.chest)
-    ? raw.chest.map(i => ({ name: i?.name ?? "", load: i?.load ?? "" }))
-    : [];
+  const chest = Array.isArray(raw?.chest) ? raw.chest.map(i => ({ name: i?.name ?? "", load: i?.load ?? "" })) : [];
   const folders = Array.isArray(raw?.folders)
     ? raw.folders.map(f => ({
         id: f?.id || String(Date.now() + Math.random()),
@@ -1206,260 +1083,133 @@ function normalizeShelter(raw) {
           : [createGmNote()]
       }))
     : [];
-  const activeFolderId = raw?.activeFolderId === "chest" || folders.some(f => f.id === raw?.activeFolderId)
-    ? raw.activeFolderId
-    : "chest";
+  const activeFolderId = raw?.activeFolderId === "chest" || folders.some(f => f.id === raw?.activeFolderId) ? raw.activeFolderId : "chest";
   return { chest, folders, activeFolderId };
 }
-
-function scheduleSaveShelter() {
-  clearTimeout(shelterSaveTimer);
-  shelterSaveTimer = setTimeout(saveShelter, 250);
-}
-
+function scheduleSaveShelter() { clearTimeout(shelterSaveTimer); shelterSaveTimer = setTimeout(saveShelter, 250); }
 async function saveShelter() {
   try {
-    if (inOwlbear && OBR.room?.setMetadata) {
-      await OBR.room.setMetadata({ [SHELTER_NAMESPACE]: shelterState });
-    } else {
-      localStorage.setItem("demono-shelter", JSON.stringify(shelterState));
-    }
-  } catch (e) {
-    console.error(e);
-  }
+    if (inOwlbear && OBR.room?.setMetadata) await OBR.room.setMetadata({ [SHELTER_NAMESPACE]: shelterState });
+    else localStorage.setItem("demono-shelter", JSON.stringify(shelterState));
+  } catch (e) { console.error(e); }
 }
-
 async function loadShelter() {
   try {
     let raw = null;
-    if (inOwlbear && OBR.room?.getMetadata) {
-      const meta = await OBR.room.getMetadata();
-      raw = meta?.[SHELTER_NAMESPACE];
-    } else {
-      const s = localStorage.getItem("demono-shelter");
-      raw = s ? JSON.parse(s) : null;
-    }
+    if (inOwlbear && OBR.room?.getMetadata) { const meta = await OBR.room.getMetadata(); raw = meta?.[SHELTER_NAMESPACE]; }
+    else { const s = localStorage.getItem("demono-shelter"); raw = s ? JSON.parse(s) : null; }
     shelterState = normalizeShelter(raw);
-  } catch (e) {
-    console.error(e);
-    shelterState = { chest: [], folders: [], activeFolderId: "chest" };
-  }
+  } catch (e) { console.error(e); shelterState = { chest: [], folders: [], activeFolderId: "chest" }; }
 }
-
 function updateChestLoadSummary() {
   const total = shelterState.chest.reduce((sum, item) => sum + parseLoadValue(item?.load), 0);
-  const formatted = Number.isInteger(total) ? total : Number(total.toFixed(1));
   const el = $("#chestLoadStatus");
-  if (el) el.textContent = `Carga: ${formatted}`;
+  if (el) el.textContent = `Carga: ${Number.isInteger(total) ? total : Number(total.toFixed(1))}`;
 }
-
 function renderShelterChest() {
   const root = $("#chestInventory");
   if (!root) return;
   root.innerHTML = "";
   shelterState.chest.forEach((item, i) => {
-    const row = document.createElement("div");
-    row.className = "item-row";
-    const num = document.createElement("span");
-    num.className = "item-number";
-    num.textContent = String(i + 1).padStart(2, "0");
-    const name = document.createElement("input");
-    name.value = item.name ?? "";
-    name.placeholder = "Item no baú";
-    name.setAttribute("aria-label", `Item do baú ${i + 1}`);
-    name.addEventListener("input", () => {
-      shelterState.chest[i].name = name.value;
-      scheduleSaveShelter();
-    });
-    const load = document.createElement("input");
-    load.value = item.load ?? "";
-    load.placeholder = "Carga";
-    load.setAttribute("aria-label", `Carga do item ${i + 1}`);
-    load.addEventListener("input", () => {
-      shelterState.chest[i].load = load.value;
-      updateChestLoadSummary();
-      scheduleSaveShelter();
-    });
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "remove";
-    remove.textContent = "×";
-    remove.title = "Remover item";
-    remove.addEventListener("click", () => {
-      shelterState.chest.splice(i, 1);
-      renderShelterChest();
-      updateChestLoadSummary();
-      scheduleSaveShelter();
-    });
+    const row = document.createElement("div"); row.className = "item-row";
+    const num = document.createElement("span"); num.className = "item-number"; num.textContent = String(i + 1).padStart(2, "0");
+    const name = document.createElement("input"); name.value = item.name ?? ""; name.placeholder = "Item no baú";
+    name.addEventListener("input", () => { shelterState.chest[i].name = name.value; scheduleSaveShelter(); });
+    const load = document.createElement("input"); load.value = item.load ?? ""; load.placeholder = "Carga";
+    load.addEventListener("input", () => { shelterState.chest[i].load = load.value; updateChestLoadSummary(); scheduleSaveShelter(); });
+    const remove = document.createElement("button"); remove.type = "button"; remove.className = "remove"; remove.textContent = "×"; remove.title = "Remover item";
+    remove.addEventListener("click", () => { shelterState.chest.splice(i, 1); renderShelterChest(); updateChestLoadSummary(); scheduleSaveShelter(); });
     row.append(num, name, load, remove);
     root.append(row);
   });
   updateChestLoadSummary();
 }
-
 function renderShelterFoldersBar() {
   const root = $("#shelterFoldersList");
   if (!root) return;
   root.innerHTML = "";
-
-  // Aba fixa: Baú
   const chestTab = document.createElement("div");
   chestTab.className = "gm-folder-tab" + (shelterState.activeFolderId === "chest" ? " active" : "");
   chestTab.textContent = "Baú";
-  chestTab.addEventListener("click", () => {
-    shelterState.activeFolderId = "chest";
-    renderShelter();
-  });
+  chestTab.addEventListener("click", () => { shelterState.activeFolderId = "chest"; renderShelter(); });
   root.append(chestTab);
-
-  // Pastas dinâmicas de notas
   shelterState.folders.forEach(folder => {
     const tab = document.createElement("div");
     tab.className = "gm-folder-tab" + (shelterState.activeFolderId === folder.id ? " active" : "");
-    tab.addEventListener("click", () => {
-      shelterState.activeFolderId = folder.id;
-      renderShelter();
-    });
-    const nameSpan = document.createElement("span");
-    nameSpan.textContent = folder.name;
-    tab.append(nameSpan);
-
-    const actions = document.createElement("span");
-    actions.className = "gm-folder-actions";
+    tab.addEventListener("click", () => { shelterState.activeFolderId = folder.id; renderShelter(); });
+    const nameSpan = document.createElement("span"); nameSpan.textContent = folder.name; tab.append(nameSpan);
+    const actions = document.createElement("span"); actions.className = "gm-folder-actions";
     const renameBtn = document.createElement("button");
-    renameBtn.type = "button";
-    renameBtn.className = "gm-folder-icon-btn";
-    renameBtn.textContent = "✎";
-    renameBtn.title = "Renomear pasta";
+    renameBtn.type = "button"; renameBtn.className = "gm-folder-icon-btn"; renameBtn.textContent = "✎"; renameBtn.title = "Renomear pasta";
     renameBtn.addEventListener("click", e => {
       e.stopPropagation();
       const next = prompt("Nome da pasta:", folder.name);
-      if (next && next.trim()) {
-        folder.name = next.trim();
-        renderShelterFoldersBar();
-        scheduleSaveShelter();
-      }
+      if (next && next.trim()) { folder.name = next.trim(); renderShelterFoldersBar(); scheduleSaveShelter(); }
     });
     const delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.className = "gm-folder-icon-btn del";
-    delBtn.textContent = "×";
-    delBtn.title = "Excluir pasta";
+    delBtn.type = "button"; delBtn.className = "gm-folder-icon-btn del"; delBtn.textContent = "×"; delBtn.title = "Excluir pasta";
     delBtn.addEventListener("click", e => {
       e.stopPropagation();
       if (!confirm(`Excluir a pasta "${folder.name}" e todas as suas notas?`)) return;
       shelterState.folders = shelterState.folders.filter(f => f.id !== folder.id);
       shelterState.activeFolderId = "chest";
-      renderShelter();
-      scheduleSaveShelter();
+      renderShelter(); scheduleSaveShelter();
     });
-    actions.append(renameBtn, delBtn);
-    tab.append(actions);
-    root.append(tab);
+    actions.append(renameBtn, delBtn); tab.append(actions); root.append(tab);
   });
 }
-
 function renderShelterNotes() {
   const board = $("#shelterNotesBoard");
   if (!board) return;
   const folder = shelterState.folders.find(f => f.id === shelterState.activeFolderId);
   if (!folder) return;
   board.innerHTML = "";
-
   folder.notes.forEach(note => {
     const card = document.createElement("div");
-    card.className = "gm-note-card";
-    card.dataset.noteId = note.id;
-    card.draggable = false;
+    card.className = "gm-note-card"; card.dataset.noteId = note.id; card.draggable = false;
     if (note.width) card.style.width = note.width;
     if (note.height) card.style.height = note.height;
-
-    const header = document.createElement("div");
-    header.className = "gm-note-header";
-    header.title = "Arraste para reordenar";
-
-    const dragHandle = document.createElement("span");
-    dragHandle.className = "gm-note-drag";
-    dragHandle.textContent = "⋮⋮";
-
-    const removeBtn = document.createElement("button");
-    removeBtn.type = "button";
-    removeBtn.className = "gm-note-remove";
-    removeBtn.textContent = "×";
-    removeBtn.title = "Remover nota";
+    const header = document.createElement("div"); header.className = "gm-note-header"; header.title = "Arraste para reordenar";
+    const dragHandle = document.createElement("span"); dragHandle.className = "gm-note-drag"; dragHandle.textContent = "⋮⋮";
+    const removeBtn = document.createElement("button"); removeBtn.type = "button"; removeBtn.className = "gm-note-remove"; removeBtn.textContent = "×"; removeBtn.title = "Remover nota";
     removeBtn.addEventListener("click", () => {
       if (folder.notes.length > 1 && !confirm("Remover este campo de nota?")) return;
       folder.notes = folder.notes.filter(n => n.id !== note.id);
       if (folder.notes.length === 0) folder.notes.push(createGmNote());
-      renderShelterNotes();
-      scheduleSaveShelter();
+      renderShelterNotes(); scheduleSaveShelter();
     });
-
     header.append(dragHandle, removeBtn);
     header.addEventListener("mousedown", () => { card.draggable = true; });
     header.addEventListener("mouseup", () => { card.draggable = false; });
-
-    card.addEventListener("dragstart", e => {
-      draggedShelterNoteId = note.id;
-      card.classList.add("dragging");
-      e.dataTransfer.effectAllowed = "move";
-      e.dataTransfer.setData("text/plain", note.id);
-    });
-    card.addEventListener("dragend", () => {
-      draggedShelterNoteId = null;
-      card.draggable = false;
-      card.classList.remove("dragging");
-      $$("#shelterNotesBoard .gm-note-card").forEach(el => el.classList.remove("drag-over"));
-    });
-    card.addEventListener("dragover", e => {
-      if (!draggedShelterNoteId || draggedShelterNoteId === note.id) return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = "move";
-      card.classList.add("drag-over");
-    });
+    card.addEventListener("dragstart", e => { draggedShelterNoteId = note.id; card.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", note.id); });
+    card.addEventListener("dragend", () => { draggedShelterNoteId = null; card.draggable = false; card.classList.remove("dragging"); $$("#shelterNotesBoard .gm-note-card").forEach(el => el.classList.remove("drag-over")); });
+    card.addEventListener("dragover", e => { if (!draggedShelterNoteId || draggedShelterNoteId === note.id) return; e.preventDefault(); e.dataTransfer.dropEffect = "move"; card.classList.add("drag-over"); });
     card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
     card.addEventListener("drop", e => {
       if (!draggedShelterNoteId || draggedShelterNoteId === note.id) return;
-      e.preventDefault();
-      card.classList.remove("drag-over");
+      e.preventDefault(); card.classList.remove("drag-over");
       const fromIndex = folder.notes.findIndex(n => n.id === draggedShelterNoteId);
       const toIndex = folder.notes.findIndex(n => n.id === note.id);
       if (fromIndex === -1 || toIndex === -1) return;
       const [moved] = folder.notes.splice(fromIndex, 1);
       folder.notes.splice(toIndex, 0, moved);
-      renderShelterNotes();
-      scheduleSaveShelter();
+      renderShelterNotes(); scheduleSaveShelter();
     });
-
-    const textarea = document.createElement("textarea");
-    textarea.className = "gm-note-text";
-    textarea.value = note.text;
-    textarea.placeholder = "notas do abrigo...";
-    textarea.addEventListener("input", () => {
-      note.text = textarea.value;
-      scheduleSaveShelter();
-    });
-
+    const textarea = document.createElement("textarea"); textarea.className = "gm-note-text"; textarea.value = note.text; textarea.placeholder = "notas do abrigo...";
+    textarea.addEventListener("input", () => { note.text = textarea.value; scheduleSaveShelter(); });
     if (typeof ResizeObserver !== "undefined") {
       let initialized = false;
       const ro = new ResizeObserver(() => {
         if (!initialized) { initialized = true; return; }
-        const w = card.style.width;
-        const h = card.style.height;
-        if (w !== note.width || h !== note.height) {
-          note.width = w;
-          note.height = h;
-          scheduleSaveShelter();
+        if (card.style.width !== note.width || card.style.height !== note.height) {
+          note.width = card.style.width; note.height = card.style.height; scheduleSaveShelter();
         }
       });
       ro.observe(card);
     }
-
-    card.append(header, textarea);
-    board.append(card);
+    card.append(header, textarea); board.append(card);
   });
 }
-
 function renderShelter() {
   renderShelterFoldersBar();
   const isChest = shelterState.activeFolderId === "chest";
@@ -1467,260 +1217,124 @@ function renderShelter() {
   const notesPanel = $("#shelterNotesPanel");
   if (chestPanel) chestPanel.hidden = !isChest;
   if (notesPanel) notesPanel.hidden = isChest;
-  if (isChest) {
-    renderShelterChest();
-  } else {
-    renderShelterNotes();
-  }
+  if (isChest) renderShelterChest();
+  else renderShelterNotes();
 }
-
 const addChestItemBtn = $("#addChestItem");
-if (addChestItemBtn) {
-  addChestItemBtn.addEventListener("click", () => {
-    shelterState.chest.push({ name: "", load: "" });
-    renderShelterChest();
-    scheduleSaveShelter();
-  });
-}
-
+if (addChestItemBtn) { addChestItemBtn.addEventListener("click", () => { shelterState.chest.push({ name: "", load: "" }); renderShelterChest(); scheduleSaveShelter(); }); }
 const addShelterFolderBtn = $("#addShelterFolder");
 if (addShelterFolderBtn) {
   addShelterFolderBtn.addEventListener("click", () => {
     const name = prompt("Nome da nova pasta:", "Nova pasta");
     if (!name || !name.trim()) return;
     const folder = createGmFolder(name.trim());
-    shelterState.folders.push(folder);
-    shelterState.activeFolderId = folder.id;
-    renderShelter();
-    scheduleSaveShelter();
+    shelterState.folders.push(folder); shelterState.activeFolderId = folder.id;
+    renderShelter(); scheduleSaveShelter();
   });
 }
-
 const addShelterNoteBtn = $("#addShelterNote");
 if (addShelterNoteBtn) {
   addShelterNoteBtn.addEventListener("click", () => {
     const folder = shelterState.folders.find(f => f.id === shelterState.activeFolderId);
     if (!folder) return;
-    folder.notes.push(createGmNote());
-    renderShelterNotes();
-    scheduleSaveShelter();
+    folder.notes.push(createGmNote()); renderShelterNotes(); scheduleSaveShelter();
   });
 }
 
-/* =========================================================
-   CONSULTA RÁPIDA
-   ========================================================= */
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function formatInlineMd(str) {
-  let s = escapeHtml(str);
-  s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-  s = s.replace(/\*(.+?)\*/g, "<em>$1</em>");
-  return s;
-}
-
+function escapeHtml(str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function formatInlineMd(str) { return escapeHtml(str).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>"); }
 function renderMarkdownLite(md) {
   const lines = String(md || "").split(/\r?\n/);
-  let html = "";
-  let inTable = false;
-
-  const closeTable = () => {
-    if (inTable) {
-      html += "</tbody></table>";
-      inTable = false;
-    }
-  };
-
+  let html = ""; let inTable = false;
+  const closeTable = () => { if (inTable) { html += "</tbody></table>"; inTable = false; } };
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i].trim();
-    if (!raw) {
-      closeTable();
-      continue;
-    }
+    if (!raw) { closeTable(); continue; }
     if (raw.startsWith("|") && raw.endsWith("|")) {
       const cells = raw.slice(1, -1).split("|").map(c => c.trim());
       if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
-      if (!inTable) {
-        inTable = true;
-        html += "<table><thead><tr>" + cells.map(c => `<th>${formatInlineMd(c)}</th>`).join("") + "</tr></thead><tbody>";
-      } else {
-        html += "<tr>" + cells.map(c => `<td>${formatInlineMd(c)}</td>`).join("") + "</tr>";
-      }
+      if (!inTable) { inTable = true; html += "<table><thead><tr>" + cells.map(c => `<th>${formatInlineMd(c)}</th>`).join("") + "</tr></thead><tbody>"; }
+      else { html += "<tr>" + cells.map(c => `<td>${formatInlineMd(c)}</td>`).join("") + "</tr>"; }
       continue;
     }
     closeTable();
-    if (raw.startsWith("# ")) {
-      html += `<h2>${formatInlineMd(raw.slice(2))}</h2>`;
-    } else if (raw.startsWith("## ")) {
-      html += `<h2>${formatInlineMd(raw.slice(3))}</h2>`;
-    } else {
-      html += `<p>${formatInlineMd(raw)}</p>`;
-    }
+    if (raw.startsWith("# ")) html += `<h2>${formatInlineMd(raw.slice(2))}</h2>`;
+    else if (raw.startsWith("## ")) html += `<h2>${formatInlineMd(raw.slice(3))}</h2>`;
+    else html += `<p>${formatInlineMd(raw)}</p>`;
   }
   closeTable();
   return html;
 }
-
 async function loadConsulta() {
   try {
     const localBackup = localStorage.getItem("demono-consulta");
     if (inOwlbear && OBR.room?.getMetadata) {
       const meta = await OBR.room.getMetadata();
       if (typeof meta?.[CONSULTA_NAMESPACE] === "string" && meta[CONSULTA_NAMESPACE].trim()) {
-        consultaMarkdown = meta[CONSULTA_NAMESPACE];
-        localStorage.setItem("demono-consulta", consultaMarkdown);
+        consultaMarkdown = meta[CONSULTA_NAMESPACE]; localStorage.setItem("demono-consulta", consultaMarkdown);
       } else if (localBackup && localBackup.trim()) {
         consultaMarkdown = localBackup;
-        if (isGM && OBR.room?.setMetadata) {
-          await OBR.room.setMetadata({ [CONSULTA_NAMESPACE]: consultaMarkdown });
-        }
+        if (isGM && OBR.room?.setMetadata) await OBR.room.setMetadata({ [CONSULTA_NAMESPACE]: consultaMarkdown });
       }
-    } else if (localBackup) {
-      consultaMarkdown = localBackup;
-    }
-  } catch (e) {
-    console.error(e);
-  }
+    } else if (localBackup) consultaMarkdown = localBackup;
+  } catch (e) { console.error(e); }
 }
-
 async function saveConsulta(text) {
   consultaMarkdown = text;
   try {
     localStorage.setItem("demono-consulta", consultaMarkdown);
-    if (inOwlbear && OBR.room?.setMetadata) {
-      await OBR.room.setMetadata({ [CONSULTA_NAMESPACE]: consultaMarkdown });
-    }
-  } catch (e) {
-    console.error(e);
-  }
+    if (inOwlbear && OBR.room?.setMetadata) await OBR.room.setMetadata({ [CONSULTA_NAMESPACE]: consultaMarkdown });
+  } catch (e) { console.error(e); }
 }
-
 function renderConsulta() {
-  const renderEl = $("#consultaRender");
-  const editorEl = $("#consultaEditor");
-  const gmControls = $("#consultaGmControls");
-  const roBadge = $("#consultaReadonlyBadge");
-  const editBtn = $("#consultaToggleEdit");
-  const saveBtn = $("#consultaSaveBtn");
-  const cancelBtn = $("#consultaCancelBtn");
-
+  const renderEl = $("#consultaRender"), editorEl = $("#consultaEditor"), gmControls = $("#consultaGmControls");
+  const roBadge = $("#consultaReadonlyBadge"), editBtn = $("#consultaToggleEdit"), saveBtn = $("#consultaSaveBtn"), cancelBtn = $("#consultaCancelBtn");
   if (!renderEl || !editorEl) return;
-
   if (gmControls) gmControls.hidden = !isGM;
   if (roBadge) roBadge.hidden = isGM;
-
   if (consultaEditing && isGM) {
-    renderEl.hidden = true;
-    editorEl.hidden = false;
-    editorEl.value = consultaMarkdown;
-    if (editBtn) editBtn.hidden = true;
-    if (saveBtn) saveBtn.hidden = false;
-    if (cancelBtn) cancelBtn.hidden = false;
+    renderEl.hidden = true; editorEl.hidden = false; editorEl.value = consultaMarkdown;
+    if (editBtn) editBtn.hidden = true; if (saveBtn) saveBtn.hidden = false; if (cancelBtn) cancelBtn.hidden = false;
   } else {
-    consultaEditing = false;
-    renderEl.hidden = false;
-    editorEl.hidden = true;
-    renderEl.innerHTML = renderMarkdownLite(consultaMarkdown);
-    if (editBtn) editBtn.hidden = !isGM;
-    if (saveBtn) saveBtn.hidden = true;
-    if (cancelBtn) cancelBtn.hidden = true;
+    consultaEditing = false; renderEl.hidden = false; editorEl.hidden = true; renderEl.innerHTML = renderMarkdownLite(consultaMarkdown);
+    if (editBtn) editBtn.hidden = !isGM; if (saveBtn) saveBtn.hidden = true; if (cancelBtn) cancelBtn.hidden = true;
   }
 }
+const consultaEditBtn = $("#consultaToggleEdit"), consultaSaveBtn = $("#consultaSaveBtn"), consultaCancelBtn = $("#consultaCancelBtn");
+if (consultaEditBtn) consultaEditBtn.addEventListener("click", () => { if (!isGM) return; consultaEditing = true; renderConsulta(); });
+if (consultaSaveBtn) consultaSaveBtn.addEventListener("click", async () => { if (!isGM) return; const editorEl = $("#consultaEditor"); await saveConsulta(editorEl ? editorEl.value : consultaMarkdown); consultaEditing = false; renderConsulta(); });
+if (consultaCancelBtn) consultaCancelBtn.addEventListener("click", () => { consultaEditing = false; renderConsulta(); });
 
-const consultaEditBtn = $("#consultaToggleEdit");
-const consultaSaveBtn = $("#consultaSaveBtn");
-const consultaCancelBtn = $("#consultaCancelBtn");
-if (consultaEditBtn) {
-  consultaEditBtn.addEventListener("click", () => {
-    if (!isGM) return;
-    consultaEditing = true;
-    renderConsulta();
-  });
-}
-if (consultaSaveBtn) {
-  consultaSaveBtn.addEventListener("click", async () => {
-    if (!isGM) return;
-    const editorEl = $("#consultaEditor");
-    await saveConsulta(editorEl ? editorEl.value : consultaMarkdown);
-    consultaEditing = false;
-    renderConsulta();
-  });
-}
-if (consultaCancelBtn) {
-  consultaCancelBtn.addEventListener("click", () => {
-    consultaEditing = false;
-    renderConsulta();
-  });
-}
-
-/* =========================================================
-   ROLAGENS
-   ========================================================= */
-const ATTR_NAMES = {
-  physical: "Físico",
-  agility: "Agilidade",
-  will: "Vontade"
-};
-
+const ATTR_NAMES = { physical: "Físico", agility: "Agilidade", will: "Vontade" };
 async function loadRolls() {
   try {
     if (inOwlbear && OBR.room?.getMetadata) {
       const meta = await OBR.room.getMetadata();
-      if (Array.isArray(meta?.[ROLLS_NAMESPACE])) {
-        rollHistory = meta[ROLLS_NAMESPACE];
-      }
+      if (Array.isArray(meta?.[ROLLS_NAMESPACE])) rollHistory = meta[ROLLS_NAMESPACE];
     } else {
       const raw = localStorage.getItem("demono-rolls");
       if (raw) rollHistory = JSON.parse(raw);
     }
-  } catch (e) {
-    console.error(e);
-  }
+  } catch (e) { console.error(e); }
 }
-
 async function saveRolls() {
   try {
-    if (inOwlbear && OBR.room?.setMetadata) {
-      await OBR.room.setMetadata({ [ROLLS_NAMESPACE]: rollHistory });
-    } else {
-      localStorage.setItem("demono-rolls", JSON.stringify(rollHistory));
-    }
-  } catch (e) {
-    console.error(e);
-  }
+    if (inOwlbear && OBR.room?.setMetadata) await OBR.room.setMetadata({ [ROLLS_NAMESPACE]: rollHistory });
+    else localStorage.setItem("demono-rolls", JSON.stringify(rollHistory));
+  } catch (e) { console.error(e); }
 }
-
 function getCurrentCharacterName() {
   if (isGM) return "Arauto do Caos";
   const active = isViewingSelf() ? character : mySlots[activeSlotIndex];
   return (active?.name && active.name.trim()) ? active.name.trim() : "Desgraçado";
 }
-
 function formatTime(ts) {
-  try {
-    return new Date(ts).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  } catch {
-    return "";
-  }
+  try { return new Date(ts).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); } catch { return ""; }
 }
-
 function showDiceOverlay({ label, sides, finalDie, detail, isDamage }) {
-  const overlay = $("#diceOverlay");
-  const labelEl = $("#diceOverlayLabel");
-  const shapeEl = $("#diceOverlayShape");
-  const valueEl = $("#diceOverlayValue");
-  const detailEl = $("#diceOverlayDetail");
+  const overlay = $("#diceOverlay"), labelEl = $("#diceOverlayLabel"), shapeEl = $("#diceOverlayShape"), valueEl = $("#diceOverlayValue"), detailEl = $("#diceOverlayDetail");
   if (!overlay || !shapeEl || !valueEl) return;
-
-  clearInterval(diceAnimTimer);
-  clearTimeout(diceHideTimer);
-
+  clearInterval(diceAnimTimer); clearTimeout(diceHideTimer);
   if (labelEl) labelEl.textContent = label;
   if (detailEl) detailEl.textContent = "Rolando...";
   shapeEl.classList.remove("rolling", "landed", "damage");
@@ -1728,44 +1342,28 @@ function showDiceOverlay({ label, sides, finalDie, detail, isDamage }) {
   void shapeEl.offsetWidth;
   shapeEl.classList.add("rolling");
   overlay.hidden = false;
-
   let ticks = 0;
-  const maxTicks = 10;
   diceAnimTimer = setInterval(() => {
     ticks++;
     valueEl.textContent = String(die(sides));
-    if (ticks >= maxTicks) {
+    if (ticks >= 10) {
       clearInterval(diceAnimTimer);
       valueEl.textContent = String(finalDie);
-      shapeEl.classList.remove("rolling");
-      void shapeEl.offsetWidth;
-      shapeEl.classList.add("landed");
+      shapeEl.classList.remove("rolling"); void shapeEl.offsetWidth; shapeEl.classList.add("landed");
       if (detailEl) detailEl.textContent = detail;
     }
   }, 55);
-
-  diceHideTimer = setTimeout(() => {
-    overlay.hidden = true;
-  }, 3200);
+  diceHideTimer = setTimeout(() => { overlay.hidden = true; }, 3200);
 }
-
 async function recordRoll({ kind, formula, total, isDamage }) {
   const entry = {
     id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
-    character: getCurrentCharacterName(),
-    kind,
-    formula,
-    total,
-    isDamage: Boolean(isDamage),
-    time: Date.now()
+    character: getCurrentCharacterName(), kind, formula, total, isDamage: Boolean(isDamage), time: Date.now()
   };
   rollHistory = [entry, ...rollHistory].slice(0, MAX_ROLL_HISTORY);
-  if (viewingPlayerId === "rolls") {
-    renderRolls();
-  }
+  if (viewingPlayerId === "rolls") renderRolls();
   await saveRolls();
 }
-
 function rollAttribute(attrKey) {
   if (isReadOnly() || !character) return;
   const mod = Number(character[attrKey]) || 0;
@@ -1779,554 +1377,162 @@ function rollAttribute(attrKey) {
   const penPart = penalty > 0 ? ` - ${fmtPen} (carga)` : "";
   const formula = `d20 (${rolled}) ${sign} ${Math.abs(mod)}${penPart} = ${fmtTotal}`;
   const label = `${getCurrentCharacterName()} — ${ATTR_NAMES[attrKey] || attrKey}`;
-
   showDiceOverlay({ label, sides: 20, finalDie: rolled, detail: formula, isDamage: false });
   recordRoll({ kind: ATTR_NAMES[attrKey] || attrKey, formula, total, isDamage: false });
 }
-
 function rollDamage(sides, hand) {
   if (isReadOnly() || !character) return;
   const rolled = die(sides);
   const formula = `d${sides} = ${rolled}`;
   const kind = `Dano — ${hand}`;
-  const label = `${getCurrentCharacterName()} — ${kind}`;
-
-  showDiceOverlay({ label, sides, finalDie: rolled, detail: formula, isDamage: true });
+  showDiceOverlay({ label: `${getCurrentCharacterName()} — ${kind}`, sides, finalDie: rolled, detail: formula, isDamage: true });
   recordRoll({ kind, formula, total: rolled, isDamage: true });
 }
-
 function renderRolls() {
-  const list = $("#rollsList");
-  const clearBtn = $("#clearRollsBtn");
+  const list = $("#rollsList"), clearBtn = $("#clearRollsBtn");
   if (!list) return;
   const gmDirect = $("#gmDirectDice");
-  if (gmDirect) {
-    gmDirect.hidden = !isGM;
-    gmDirect.querySelectorAll("button").forEach(btn => { btn.disabled = !isGM; });
-  }
+  if (gmDirect) { gmDirect.hidden = !isGM; gmDirect.querySelectorAll("button").forEach(btn => { btn.disabled = !isGM; }); }
   if (clearBtn) clearBtn.hidden = !isGM || rollHistory.length === 0;
-
-  if (!rollHistory.length) {
-    list.innerHTML = `<div class="rolls-empty">Nenhuma rolagem registrada ainda.</div>`;
-    return;
-  }
-
+  if (!rollHistory.length) { list.innerHTML = `<div class="rolls-empty">Nenhuma rolagem registrada ainda.</div>`; return; }
   list.innerHTML = "";
   rollHistory.forEach(item => {
-    const row = document.createElement("div");
-    row.className = "roll-entry" + (item.isDamage ? " damage" : "");
-
-    const meta = document.createElement("div");
-    meta.className = "roll-meta";
-
-    const charEl = document.createElement("span");
-    charEl.className = "roll-character";
-    charEl.textContent = item.character || "Desgraçado";
-
-    const kindEl = document.createElement("span");
-    kindEl.className = "roll-kind";
-    kindEl.textContent = item.kind || "Rolagem";
-
-    const timeEl = document.createElement("span");
-    timeEl.className = "roll-time";
-    timeEl.textContent = formatTime(item.time);
-
+    const row = document.createElement("div"); row.className = "roll-entry" + (item.isDamage ? " damage" : "");
+    const meta = document.createElement("div"); meta.className = "roll-meta";
+    const charEl = document.createElement("span"); charEl.className = "roll-character"; charEl.textContent = item.character || "Desgraçado";
+    const kindEl = document.createElement("span"); kindEl.className = "roll-kind"; kindEl.textContent = item.kind || "Rolagem";
+    const timeEl = document.createElement("span"); timeEl.className = "roll-time"; timeEl.textContent = formatTime(item.time);
     meta.append(charEl, kindEl, timeEl);
-
-    const formulaEl = document.createElement("div");
-    formulaEl.className = "roll-formula";
-    formulaEl.textContent = item.formula || "";
-
-    const totalEl = document.createElement("div");
-    totalEl.className = "roll-total";
-    totalEl.textContent = String(item.total ?? "");
-
-    row.append(meta, formulaEl, totalEl);
-    list.append(row);
+    const formulaEl = document.createElement("div"); formulaEl.className = "roll-formula"; formulaEl.textContent = item.formula || "";
+    const totalEl = document.createElement("div"); totalEl.className = "roll-total"; totalEl.textContent = String(item.total ?? "");
+    row.append(meta, formulaEl, totalEl); list.append(row);
   });
 }
-
-$$("[data-roll-attr]").forEach(btn => {
-  btn.addEventListener("click", () => rollAttribute(btn.dataset.rollAttr));
-});
-
-$$("[data-roll-dmg]").forEach(btn => {
-  btn.addEventListener("click", () => rollDamage(Number(btn.dataset.rollDmg), btn.dataset.hand || "Dano"));
-});
-
-function rollDirectDie(sides) {
+$$("[data-roll-attr]").forEach(btn => btn.addEventListener("click", () => rollAttribute(btn.dataset.rollAttr)));
+$$("[data-roll-dmg]").forEach(btn => btn.addEventListener("click", () => rollDamage(Number(btn.dataset.rollDmg), btn.dataset.hand || "Dano")));
+$$("[data-roll-direct]").forEach(btn => btn.addEventListener("click", () => {
+  const sides = Number(btn.dataset.rollDirect);
   const rolled = die(sides);
   const formula = `d${sides} = ${rolled}`;
-  const kind = `Rolagem direta (d${sides})`;
-  const label = `Arauto do Caos — d${sides}`;
-
-  showDiceOverlay({ label, sides, finalDie: rolled, detail: formula, isDamage: false });
-  recordRoll({ kind, formula, total: rolled, isDamage: false });
-}
-
-$$("[data-roll-direct]").forEach(btn => {
-  btn.addEventListener("click", () => rollDirectDie(Number(btn.dataset.rollDirect)));
+  showDiceOverlay({ label: `Arauto do Caos — d${sides}`, sides, finalDie: rolled, detail: formula, isDamage: false });
+  recordRoll({ kind: `Rolagem direta (d${sides})`, formula, total: rolled, isDamage: false });
+}));
+const diceOverlayEl = $("#diceOverlay");
+if (diceOverlayEl) diceOverlayEl.addEventListener("click", () => { clearInterval(diceAnimTimer); clearTimeout(diceHideTimer); diceOverlayEl.hidden = true; });
+const clearRollsBtn = $("#clearRollsBtn");
+if (clearRollsBtn) clearRollsBtn.addEventListener("click", async () => {
+  if (!isGM || !confirm("Limpar todo o histórico público de rolagens?")) return;
+  rollHistory = []; renderRolls(); await saveRolls();
 });
 
-const diceOverlayEl = $("#diceOverlay");
-if (diceOverlayEl) {
-  diceOverlayEl.addEventListener("click", () => {
-    clearInterval(diceAnimTimer);
-    clearTimeout(diceHideTimer);
-    diceOverlayEl.hidden = true;
-  });
-}
-
-const clearRollsBtn = $("#clearRollsBtn");
-if (clearRollsBtn) {
-  clearRollsBtn.addEventListener("click", async () => {
-    if (!isGM) return;
-    if (!confirm("Limpar todo o histórico público de rolagens?")) return;
-    rollHistory = [];
-    renderRolls();
-    await saveRolls();
-  });
-}
-
-/* =========================================================
-   CRIATURAS (GM)
-   ========================================================= */
-function createCreatureAttack() {
-  return {
-    id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
-    name: ""
-  };
-}
-
-function createCreature() {
-  return {
-    id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
-    name: "",
-    nd: "",
-    blood: "",
-    bloodMax: "",
-    attacks: [createCreatureAttack()],
-    description: "",
-    collapsed: false
-  };
-}
-
+function createCreatureAttack() { return { id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())), name: "" }; }
+function createCreature() { return { id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())), name: "", nd: "", blood: "", bloodMax: "", attacks: [createCreatureAttack()], description: "", collapsed: false }; }
 function normalizeCreatures(raw) {
-  if (!raw || typeof raw !== "object") {
-    return { hideRolls: false, items: [] };
-  }
+  if (!raw || typeof raw !== "object") return { hideRolls: false, items: [] };
   const items = Array.isArray(raw.items) ? raw.items.map(c => ({
     id: c?.id || String(Date.now() + Math.random()),
     name: typeof c?.name === "string" ? c.name : "",
-    nd: c?.nd ?? "",
-    blood: c?.blood ?? "",
-    bloodMax: c?.bloodMax ?? "",
-    attacks: Array.isArray(c?.attacks) && c.attacks.length
-      ? c.attacks.map(a => ({
-          id: a?.id || String(Date.now() + Math.random()),
-          name: typeof a?.name === "string" ? a.name : ""
-        }))
-      : [createCreatureAttack()],
+    nd: c?.nd ?? "", blood: c?.blood ?? "", bloodMax: c?.bloodMax ?? "",
+    attacks: Array.isArray(c?.attacks) && c.attacks.length ? c.attacks.map(a => ({ id: a?.id || String(Date.now() + Math.random()), name: typeof a?.name === "string" ? a.name : "" })) : [createCreatureAttack()],
     description: typeof c?.description === "string" ? c.description : "",
     collapsed: Boolean(c?.collapsed)
   })) : [];
   return { hideRolls: Boolean(raw.hideRolls), items };
 }
-
-function scheduleSaveCreatures() {
-  clearTimeout(creaturesSaveTimer);
-  creaturesSaveTimer = setTimeout(saveCreatures, 250);
-}
-
+function scheduleSaveCreatures() { clearTimeout(creaturesSaveTimer); creaturesSaveTimer = setTimeout(saveCreatures, 250); }
 async function saveCreatures() {
   try {
-    if (inOwlbear) {
-      await OBR.player.setMetadata({ [CREATURES_NAMESPACE]: creaturesState });
-    } else {
-      localStorage.setItem("demono-creatures", JSON.stringify(creaturesState));
-    }
-  } catch (e) {
-    console.error(e);
-  }
+    if (inOwlbear) await OBR.player.setMetadata({ [CREATURES_NAMESPACE]: creaturesState });
+    else localStorage.setItem("demono-creatures", JSON.stringify(creaturesState));
+  } catch (e) { console.error(e); }
 }
-
 async function loadCreatures() {
   try {
-    if (inOwlbear) {
-      const meta = await OBR.player.getMetadata();
-      creaturesState = normalizeCreatures(meta?.[CREATURES_NAMESPACE]);
-    } else {
-      const raw = localStorage.getItem("demono-creatures");
-      creaturesState = normalizeCreatures(raw ? JSON.parse(raw) : null);
-    }
-  } catch (e) {
-    console.error(e);
-    creaturesState = { hideRolls: false, items: [] };
-  }
+    if (inOwlbear) { const meta = await OBR.player.getMetadata(); creaturesState = normalizeCreatures(meta?.[CREATURES_NAMESPACE]); }
+    else { const raw = localStorage.getItem("demono-creatures"); creaturesState = normalizeCreatures(raw ? JSON.parse(raw) : null); }
+  } catch (e) { console.error(e); creaturesState = { hideRolls: false, items: [] }; }
 }
-
 function rollCreatureAttack(creature, attack, sides) {
   const rolled = die(sides);
   const creatureName = (creature.name && creature.name.trim()) ? creature.name.trim() : "Criatura";
   const attackName = (attack.name && attack.name.trim()) ? attack.name.trim() : "Ataque";
   const formula = `d${sides} = ${rolled}`;
-  const kind = `Criatura — ${attackName}`;
-  const hiddenLabel = creaturesState.hideRolls ? " (Oculta)" : "";
-
-  showDiceOverlay({
-    label: `${creatureName} — ${attackName}${hiddenLabel}`,
-    sides,
-    finalDie: rolled,
-    detail: formula,
-    isDamage: true
-  });
-
-  if (!creaturesState.hideRolls) {
-    recordRoll({ kind, formula, total: rolled, isDamage: true });
-  }
+  showDiceOverlay({ label: `${creatureName} — ${attackName}${creaturesState.hideRolls ? " (Oculta)" : ""}`, sides, finalDie: rolled, detail: formula, isDamage: true });
+  if (!creaturesState.hideRolls) recordRoll({ kind: `Criatura — ${attackName}`, formula, total: rolled, isDamage: true });
 }
-
 function renderCreatures() {
-  const list = $("#creaturesList");
-  const toggle = $("#hideCreatureRollsToggle");
+  const list = $("#creaturesList"), toggle = $("#hideCreatureRollsToggle");
   if (toggle) toggle.checked = Boolean(creaturesState.hideRolls);
   if (!list) return;
-
   list.innerHTML = "";
-  if (!creaturesState.items.length) {
-    list.innerHTML = `<div class="creatures-empty">Nenhuma criatura cadastrada. Clique em "+ Nova criatura" para começar.</div>`;
-    return;
-  }
-
+  if (!creaturesState.items.length) { list.innerHTML = `<div class="creatures-empty">Nenhuma criatura cadastrada. Clique em "+ Nova criatura" para começar.</div>`; return; }
   creaturesState.items.forEach((creature, cIdx) => {
-    const card = document.createElement("div");
-    card.className = "creature-card" + (creature.collapsed ? " collapsed" : "");
-
-    const header = document.createElement("div");
-    header.className = "creature-header";
-
-    const orderBtns = document.createElement("div");
-    orderBtns.className = "creature-order-btns";
-    const upBtn = document.createElement("button");
-    upBtn.type = "button";
-    upBtn.className = "creature-icon-btn";
-    upBtn.textContent = "▲";
-    upBtn.title = "Mover para cima";
-    upBtn.disabled = cIdx === 0;
-    upBtn.addEventListener("click", () => {
-      if (cIdx === 0) return;
-      const arr = creaturesState.items;
-      [arr[cIdx - 1], arr[cIdx]] = [arr[cIdx], arr[cIdx - 1]];
-      renderCreatures();
-      scheduleSaveCreatures();
-    });
-    const downBtn = document.createElement("button");
-    downBtn.type = "button";
-    downBtn.className = "creature-icon-btn";
-    downBtn.textContent = "▼";
-    downBtn.title = "Mover para baixo";
-    downBtn.disabled = cIdx === creaturesState.items.length - 1;
-    downBtn.addEventListener("click", () => {
-      const arr = creaturesState.items;
-      if (cIdx >= arr.length - 1) return;
-      [arr[cIdx + 1], arr[cIdx]] = [arr[cIdx], arr[cIdx + 1]];
-      renderCreatures();
-      scheduleSaveCreatures();
-    });
+    const card = document.createElement("div"); card.className = "creature-card" + (creature.collapsed ? " collapsed" : "");
+    const header = document.createElement("div"); header.className = "creature-header";
+    const orderBtns = document.createElement("div"); orderBtns.className = "creature-order-btns";
+    const upBtn = document.createElement("button"); upBtn.type = "button"; upBtn.className = "creature-icon-btn"; upBtn.textContent = "▲"; upBtn.disabled = cIdx === 0;
+    upBtn.addEventListener("click", () => { if (cIdx === 0) return; const arr = creaturesState.items; [arr[cIdx - 1], arr[cIdx]] = [arr[cIdx], arr[cIdx - 1]]; renderCreatures(); scheduleSaveCreatures(); });
+    const downBtn = document.createElement("button"); downBtn.type = "button"; downBtn.className = "creature-icon-btn"; downBtn.textContent = "▼"; downBtn.disabled = cIdx === creaturesState.items.length - 1;
+    downBtn.addEventListener("click", () => { const arr = creaturesState.items; if (cIdx >= arr.length - 1) return; [arr[cIdx + 1], arr[cIdx]] = [arr[cIdx], arr[cIdx + 1]]; renderCreatures(); scheduleSaveCreatures(); });
     orderBtns.append(upBtn, downBtn);
-
-    const nameInput = document.createElement("input");
-    nameInput.type = "text";
-    nameInput.placeholder = "Nome da criatura";
-    nameInput.setAttribute("aria-label", "Nome da criatura");
-    nameInput.value = creature.name;
-    nameInput.addEventListener("input", () => {
-      creature.name = nameInput.value;
-      scheduleSaveCreatures();
-    });
-
-    const headerActions = document.createElement("div");
-    headerActions.className = "creature-header-actions";
-
-    const collapseBtn = document.createElement("button");
-    collapseBtn.type = "button";
-    collapseBtn.className = "creature-collapse-btn";
-    collapseBtn.textContent = creature.collapsed ? "+" : "−";
-    collapseBtn.title = creature.collapsed ? "Expandir criatura" : "Recolher criatura";
-    collapseBtn.addEventListener("click", () => {
-      creature.collapsed = !creature.collapsed;
-      renderCreatures();
-      scheduleSaveCreatures();
-    });
-
-    const removeBtn = document.createElement("button");
-    removeBtn.type = "button";
-    removeBtn.className = "creature-remove-btn";
-    removeBtn.textContent = "×";
-    removeBtn.title = "Remover criatura";
-    removeBtn.addEventListener("click", () => {
-      if (!confirm("Remover esta criatura?")) return;
-      creaturesState.items = creaturesState.items.filter(c => c.id !== creature.id);
-      renderCreatures();
-      scheduleSaveCreatures();
-    });
-
+    const nameInput = document.createElement("input"); nameInput.type = "text"; nameInput.placeholder = "Nome da criatura"; nameInput.value = creature.name;
+    nameInput.addEventListener("input", () => { creature.name = nameInput.value; scheduleSaveCreatures(); });
+    const headerActions = document.createElement("div"); headerActions.className = "creature-header-actions";
+    const collapseBtn = document.createElement("button"); collapseBtn.type = "button"; collapseBtn.className = "creature-collapse-btn"; collapseBtn.textContent = creature.collapsed ? "+" : "−";
+    collapseBtn.addEventListener("click", () => { creature.collapsed = !creature.collapsed; renderCreatures(); scheduleSaveCreatures(); });
+    const removeBtn = document.createElement("button"); removeBtn.type = "button"; removeBtn.className = "creature-remove-btn"; removeBtn.textContent = "×";
+    removeBtn.addEventListener("click", () => { if (!confirm("Remover esta criatura?")) return; creaturesState.items = creaturesState.items.filter(c => c.id !== creature.id); renderCreatures(); scheduleSaveCreatures(); });
     headerActions.append(collapseBtn, removeBtn);
     header.append(orderBtns, nameInput, headerActions);
-
-    const body = document.createElement("div");
-    body.className = "creature-body";
-
-    const statsRow = document.createElement("div");
-    statsRow.className = "creature-stats-row";
-
-    const ndWrap = document.createElement("div");
-    ndWrap.className = "creature-inline-stat";
-    const ndLabel = document.createElement("span");
-    ndLabel.className = "creature-inline-label";
-    ndLabel.textContent = "ND";
-    const ndInput = document.createElement("input");
-    ndInput.type = "number";
-    ndInput.className = "creature-nd-input";
-    ndInput.placeholder = "0";
-    ndInput.setAttribute("aria-label", "ND");
-    ndInput.value = creature.nd;
-    ndInput.addEventListener("input", () => {
-      creature.nd = ndInput.value;
-      scheduleSaveCreatures();
-    });
+    const body = document.createElement("div"); body.className = "creature-body";
+    const statsRow = document.createElement("div"); statsRow.className = "creature-stats-row";
+    const ndWrap = document.createElement("div"); ndWrap.className = "creature-inline-stat";
+    const ndLabel = document.createElement("span"); ndLabel.className = "creature-inline-label"; ndLabel.textContent = "ND";
+    const ndInput = document.createElement("input"); ndInput.type = "number"; ndInput.className = "creature-nd-input"; ndInput.placeholder = "0"; ndInput.value = creature.nd;
+    ndInput.addEventListener("input", () => { creature.nd = ndInput.value; scheduleSaveCreatures(); });
     ndWrap.append(ndLabel, ndInput);
-
-    const bloodWrapStat = document.createElement("div");
-    bloodWrapStat.className = "creature-inline-stat";
-    const bloodLabel = document.createElement("span");
-    bloodLabel.className = "creature-inline-label";
-    bloodLabel.textContent = "Sangue";
-    const bloodWrap = document.createElement("div");
-    bloodWrap.className = "creature-blood-inputs";
-    const bloodCur = document.createElement("input");
-    bloodCur.type = "number";
-    bloodCur.min = "0";
-    bloodCur.placeholder = "0";
-    bloodCur.setAttribute("aria-label", "Sangue atual");
-    bloodCur.value = creature.blood;
-    bloodCur.addEventListener("input", () => {
-      creature.blood = bloodCur.value;
-      scheduleSaveCreatures();
-    });
-    const slash = document.createElement("span");
-    slash.className = "blood-slash";
-    slash.textContent = "/";
-    const bloodMax = document.createElement("input");
-    bloodMax.type = "number";
-    bloodMax.min = "0";
-    bloodMax.placeholder = "0";
-    bloodMax.setAttribute("aria-label", "Sangue máximo");
-    bloodMax.value = creature.bloodMax;
-    bloodMax.addEventListener("input", () => {
-      creature.bloodMax = bloodMax.value;
-      scheduleSaveCreatures();
-    });
-    bloodWrap.append(bloodCur, slash, bloodMax);
-    bloodWrapStat.append(bloodLabel, bloodWrap);
-
+    const bloodWrapStat = document.createElement("div"); bloodWrapStat.className = "creature-inline-stat";
+    const bloodLabel = document.createElement("span"); bloodLabel.className = "creature-inline-label"; bloodLabel.textContent = "Sangue";
+    const bloodWrap = document.createElement("div"); bloodWrap.className = "creature-blood-inputs";
+    const bloodCur = document.createElement("input"); bloodCur.type = "number"; bloodCur.min = "0"; bloodCur.placeholder = "0"; bloodCur.value = creature.blood;
+    bloodCur.addEventListener("input", () => { creature.blood = bloodCur.value; scheduleSaveCreatures(); });
+    const slash = document.createElement("span"); slash.className = "blood-slash"; slash.textContent = "/";
+    const bloodMax = document.createElement("input"); bloodMax.type = "number"; bloodMax.min = "0"; bloodMax.placeholder = "0"; bloodMax.value = creature.bloodMax;
+    bloodMax.addEventListener("input", () => { creature.bloodMax = bloodMax.value; scheduleSaveCreatures(); });
+    bloodWrap.append(bloodCur, slash, bloodMax); bloodWrapStat.append(bloodLabel, bloodWrap);
     statsRow.append(ndWrap, bloodWrapStat);
-
-    const attacksBlock = document.createElement("div");
-    attacksBlock.className = "creature-attacks-block";
-
+    const attacksBlock = document.createElement("div"); attacksBlock.className = "creature-attacks-block";
     creature.attacks.forEach((attack, idx) => {
-      const aRow = document.createElement("div");
-      aRow.className = "creature-attack-row";
-
-      const numEl = document.createElement("span");
-      numEl.className = "creature-attack-num";
-      numEl.textContent = String(idx + 1).padStart(2, "0");
-
-      const aInput = document.createElement("input");
-      aInput.type = "text";
-      aInput.placeholder = `Ataque ${idx + 1}`;
-      aInput.value = attack.name;
-      aInput.addEventListener("input", () => {
-        attack.name = aInput.value;
-        scheduleSaveCreatures();
-      });
-
-      const diceGroup = document.createElement("div");
-      diceGroup.className = "creature-attack-dice";
+      const aRow = document.createElement("div"); aRow.className = "creature-attack-row";
+      const numEl = document.createElement("span"); numEl.className = "creature-attack-num"; numEl.textContent = String(idx + 1).padStart(2, "0");
+      const aInput = document.createElement("input"); aInput.type = "text"; aInput.placeholder = `Ataque ${idx + 1}`; aInput.value = attack.name;
+      aInput.addEventListener("input", () => { attack.name = aInput.value; scheduleSaveCreatures(); });
+      const diceGroup = document.createElement("div"); diceGroup.className = "creature-attack-dice";
       [2, 4, 6, 8, 10, 12, 20].forEach(sides => {
-        const dBtn = document.createElement("button");
-        dBtn.type = "button";
-        dBtn.className = "dice-btn dmg-btn";
-        dBtn.textContent = `d${sides}`;
-        dBtn.title = `Rolar d${sides} (${attack.name || "Ataque " + (idx + 1)})`;
+        const dBtn = document.createElement("button"); dBtn.type = "button"; dBtn.className = "dice-btn dmg-btn"; dBtn.textContent = `d${sides}`;
         dBtn.addEventListener("click", () => rollCreatureAttack(creature, attack, sides));
         diceGroup.append(dBtn);
       });
-
       aRow.append(numEl, aInput, diceGroup);
-
       if (creature.attacks.length > 1) {
-        const aRemove = document.createElement("button");
-        aRemove.type = "button";
-        aRemove.className = "creature-attack-remove";
-        aRemove.textContent = "×";
-        aRemove.title = "Remover ataque";
-        aRemove.addEventListener("click", () => {
-          creature.attacks = creature.attacks.filter(a => a.id !== attack.id);
-          renderCreatures();
-          scheduleSaveCreatures();
-        });
+        const aRemove = document.createElement("button"); aRemove.type = "button"; aRemove.className = "creature-attack-remove"; aRemove.textContent = "×";
+        aRemove.addEventListener("click", () => { creature.attacks = creature.attacks.filter(a => a.id !== attack.id); renderCreatures(); scheduleSaveCreatures(); });
         aRow.append(aRemove);
       }
-
       attacksBlock.append(aRow);
     });
-
-    const addAttackRow = document.createElement("div");
-    addAttackRow.className = "creature-add-attack-row";
-    const addAttackBtn = document.createElement("button");
-    addAttackBtn.type = "button";
-    addAttackBtn.className = "small-button";
-    addAttackBtn.textContent = "+ Adicionar ataque";
-    addAttackBtn.addEventListener("click", () => {
-      creature.attacks.push(createCreatureAttack());
-      renderCreatures();
-      scheduleSaveCreatures();
-    });
-    addAttackRow.append(addAttackBtn);
-    attacksBlock.append(addAttackRow);
-
-    const descArea = document.createElement("textarea");
-    descArea.className = "creature-desc-area";
-    descArea.rows = 2;
-    descArea.placeholder = "Comportamento, habilidades, notas...";
-    descArea.setAttribute("aria-label", "Descrição da criatura");
-    descArea.value = creature.description;
-    descArea.addEventListener("input", () => {
-      creature.description = descArea.value;
-      scheduleSaveCreatures();
-    });
-
+    const addAttackRow = document.createElement("div"); addAttackRow.className = "creature-add-attack-row";
+    const addAttackBtn = document.createElement("button"); addAttackBtn.type = "button"; addAttackBtn.className = "small-button"; addAttackBtn.textContent = "+ Adicionar ataque";
+    addAttackBtn.addEventListener("click", () => { creature.attacks.push(createCreatureAttack()); renderCreatures(); scheduleSaveCreatures(); });
+    addAttackRow.append(addAttackBtn); attacksBlock.append(addAttackRow);
+    const descArea = document.createElement("textarea"); descArea.className = "creature-desc-area"; descArea.rows = 2; descArea.placeholder = "Comportamento, habilidades, notas..."; descArea.value = creature.description;
+    descArea.addEventListener("input", () => { creature.description = descArea.value; scheduleSaveCreatures(); });
     body.append(statsRow, attacksBlock, descArea);
     card.append(header, body);
     list.append(card);
   });
 }
-
 const addCreatureBtn = $("#addCreatureBtn");
-if (addCreatureBtn) {
-  addCreatureBtn.addEventListener("click", () => {
-    creaturesState.items.push(createCreature());
-    renderCreatures();
-    scheduleSaveCreatures();
-  });
-}
-
+if (addCreatureBtn) addCreatureBtn.addEventListener("click", () => { creaturesState.items.push(createCreature()); renderCreatures(); scheduleSaveCreatures(); });
 const hideCreatureRollsToggle = $("#hideCreatureRollsToggle");
-if (hideCreatureRollsToggle) {
-  hideCreatureRollsToggle.addEventListener("change", () => {
-    creaturesState.hideRolls = hideCreatureRollsToggle.checked;
-    scheduleSaveCreatures();
-  });
-}
-
-function sanitizeFilename(name) {
-  return (name || "Jogador")
-    .trim()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-zA-Z0-9_-]+/g, "_");
-}
-
-const saveAllPlayersBtn = $("#saveAllPlayersBtn");
-if (saveAllPlayersBtn) {
-  saveAllPlayersBtn.addEventListener("click", async () => {
-    if (!isGM) return;
-    let party = [];
-    if (inOwlbear) {
-      try {
-        party = await OBR.party.getPlayers();
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    const otherPlayers = (party || []).filter(p => p.id !== myPlayerId);
-    if (!otherPlayers.length) {
-      alert("Nenhum jogador conectado na sala.");
-      return;
-    }
-
-    otherPlayers.forEach(p => {
-      const slots = Array.isArray(p.metadata?.[SLOTS_NAMESPACE]) && p.metadata[SLOTS_NAMESPACE].length
-        ? p.metadata[SLOTS_NAMESPACE]
-        : (p.metadata?.[NAMESPACE] ? [p.metadata[NAMESPACE]] : [blankCharacter()]);
-
-      const safePlayerName = sanitizeFilename(p.name || "Jogador");
-      const payload = {
-        game: "DEMONO",
-        version: 4,
-        type: "player-sheets",
-        playerName: p.name || "Jogador",
-        slots: slots.map(normalizeCharacter)
-      };
-
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Demono-Personagens-${safePlayerName}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-  });
-}
-
-const loadPlayerSheetsBtn = $("#loadPlayerSheetsBtn");
-const playerFileInput = $("#playerFileInput");
-
-if (loadPlayerSheetsBtn && playerFileInput) {
-  loadPlayerSheetsBtn.addEventListener("click", () => {
-    if (!isGM) return;
-    playerFileInput.click();
-  });
-
-  playerFileInput.addEventListener("change", e => {
-    const file = e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        const data = JSON.parse(reader.result);
-        let loadedSlots = null;
-
-        if (Array.isArray(data?.slots) && data.slots.length) {
-          loadedSlots = data.slots.slice(0, MAX_CHARACTER_SLOTS).map(normalizeCharacter);
-        } else if (data?.character) {
-          loadedSlots = [normalizeCharacter(data.character)];
-        } else if (data && typeof data === "object") {
-          loadedSlots = [normalizeCharacter(data)];
-        }
-
-        if (!loadedSlots || !loadedSlots.length) {
-          throw new Error("Formato de arquivo inválido.");
-        }
-
-        // Atualiza a ficha exibida atualmente na tela do Mestre
-        const slotIdx = String(viewingPlayerId).includes("::")
-          ? Number(String(viewingPlayerId).split("::")[1]) || 0
-          : 0;
-        const nextChar = loadedSlots[slotIdx] || loadedSlots[0];
-        character = nextChar;
-        render();
-
-        alert("Ficha(s) carregada(s) na visualização do Mestre!");
-      } catch (err) {
-        alert("Erro ao carregar fichas: " + err.message);
-      }
-    };
-    reader.readAsText(file);
-  });
-}
+if (hideCreatureRollsToggle) hideCreatureRollsToggle.addEventListener("change", () => { creaturesState.hideRolls = hideCreatureRollsToggle.checked; scheduleSaveCreatures(); });
