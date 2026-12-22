@@ -30,12 +30,16 @@
 
     <section class="sheet">
       <div id="gmBackBar" class="gm-back-bar" hidden>
-        <button id="gmBackToPlayers" type="button" class="small-button">← Voltar para Jogadores</button>
+        <div class="gm-back-left">
+          <button id="gmBackToPlayers" type="button" class="small-button">← Voltar para Jogadores</button>
+          <button id="loadPlayerSheetsBtn" type="button" class="small-button">Carregar fichas</button>
+          <input id="playerFileInput" type="file" accept="application/json,.json" hidden>
+        </div>
         <span id="gmViewingInfo" class="gm-viewing-info"></span>
       </div>
 
       <div id="sheetActionsBar" class="sheet-actions-bar">
-        <button id="generate" type="button" class="small-button primary">Gerar desgraçado</button>
+        <button id="generate" type="button" class="small-button primary">Gerar um desgraçado</button>
         <button id="deleteSlotBtn" type="button" class="small-button danger-outline" hidden>Excluir ficha</button>
       </div>
 
@@ -52,26 +56,29 @@
 
         <div class="attributes-area">
           <div class="attribute">
-            <b>Físico</b>
-            <div class="attr-controls">
-              <input data-field="physical" type="number" placeholder="0" aria-label="Físico">
-              <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="physical" title="Rolar d20 + Físico" aria-label="Rolar d20 + Físico">d20</button>
-            </div>
+          <b>Físico</b>
+          <div class="attr-controls">
+            <input data-field="physical" type="number" placeholder="0" aria-label="Físico">
+            <span class="attr-penalty" data-penalty hidden></span>
+            <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="physical" title="Rolar d20 + Físico" aria-label="Rolar d20 + Físico">d20</button>
           </div>
-          <div class="attribute">
-            <b>Agilidade</b>
-            <div class="attr-controls">
-              <input data-field="agility" type="number" placeholder="0" aria-label="Agilidade">
-              <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="agility" title="Rolar d20 + Agilidade" aria-label="Rolar d20 + Agilidade">d20</button>
-            </div>
+        </div>
+        <div class="attribute">
+          <b>Agilidade</b>
+          <div class="attr-controls">
+            <input data-field="agility" type="number" placeholder="0" aria-label="Agilidade">
+            <span class="attr-penalty" data-penalty hidden></span>
+            <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="agility" title="Rolar d20 + Agilidade" aria-label="Rolar d20 + Agilidade">d20</button>
           </div>
-          <div class="attribute">
-            <b>Vontade</b>
-            <div class="attr-controls">
-              <input data-field="will" type="number" placeholder="0" aria-label="Vontade">
-              <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="will" title="Rolar d20 + Vontade" aria-label="Rolar d20 + Vontade">d20</button>
-            </div>
+        </div>
+        <div class="attribute">
+          <b>Vontade</b>
+          <div class="attr-controls">
+            <input data-field="will" type="number" placeholder="0" aria-label="Vontade">
+            <span class="attr-penalty" data-penalty hidden></span>
+            <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="will" title="Rolar d20 + Vontade" aria-label="Rolar d20 + Vontade">d20</button>
           </div>
+        </div>
           <div class="attribute blood-attribute">
             <b>Sangue</b>
             <div class="blood-inputs">
@@ -165,6 +172,7 @@
     <section id="playersView" class="players-view" hidden aria-label="Fichas dos Jogadores">
       <div class="players-toolbar">
         <span class="players-title">Jogadores</span>
+        <button id="saveAllPlayersBtn" type="button" class="small-button primary">Salvar fichas</button>
       </div>
       <div id="playersList" class="players-list"></div>
     </section>
