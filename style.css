@@ -180,7 +180,7 @@ input:focus, select:focus, textarea:focus {
   color: #ff4d4d;
   font-weight: bold;
   min-width: 24px;
-  text-align: right;
+  text-align: left;
   white-space: nowrap;
 }
 .attr-penalty[hidden] { display: none; }
