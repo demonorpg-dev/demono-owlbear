@@ -231,9 +231,10 @@ input:focus, select:focus, textarea:focus {
 
 .inventory { display: grid; gap: 0; }
 .item-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) 72px 28px; gap: 6px; align-items: center; margin-bottom: 5px; }
+.chest-item-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) 28px; gap: 6px; align-items: center; margin-bottom: 5px; }
 .item-number { font: 11px 'Special Elite', monospace; color: var(--yellow); text-align: center; }
-.item-row input { padding: 5px 7px; font-size: 14px; }
-.item-row .remove { padding: 4px 0; color: #ff7777; font-family: 'Special Elite', monospace; font-size: 14px; }
+.item-row input, .chest-item-row input { padding: 5px 7px; font-size: 14px; }
+.item-row .remove, .chest-item-row .remove { padding: 4px 0; color: #ff7777; font-family: 'Special Elite', monospace; font-size: 14px; }
 
 .inventory-footer { display: flex; align-items: center; justify-content: flex-start; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #3e3e3e; }
 .small-button { padding: 5px 12px; font-size: 14px; }
@@ -265,7 +266,6 @@ input:focus, select:focus, textarea:focus {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
   gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #3e3e3e;
 }
-.gm-back-left { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .gm-viewing-info { font: 12px 'Special Elite', monospace; color: var(--yellow); }
 
 .players-view { padding-top: 12px; }

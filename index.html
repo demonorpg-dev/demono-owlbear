@@ -30,11 +30,6 @@
 
     <section class="sheet">
       <div id="gmBackBar" class="gm-back-bar" hidden>
-        <div class="gm-back-left">
-          <button id="gmBackToPlayers" type="button" class="small-button">← Voltar para Jogadores</button>
-          <button id="loadPlayerSheetsBtn" type="button" class="small-button">Carregar fichas</button>
-          <input id="playerFileInput" type="file" accept="application/json,.json" hidden>
-        </div>
         <span id="gmViewingInfo" class="gm-viewing-info"></span>
       </div>
 
@@ -186,8 +181,11 @@
         <div class="backpack-header">
           <div class="backpack-title-group">
             <h2>Baú</h2>
-            <span id="chestLoadStatus" class="load-status">Carga: 0</span>
           </div>
+          <label class="wealth-header">
+            <span class="wealth-label">Ouro</span>
+            <input id="chestGoldInput" type="number" min="0" value="0" aria-label="Ouro do Baú">
+          </label>
         </div>
         <div id="chestInventory" class="inventory"></div>
         <div class="inventory-footer">

@@ -36,7 +36,7 @@ let activeGmFolderId = "default";
 let gmNotesSaveTimer = null;
 let draggedNoteId = null;
 
-let shelterState = { chest: [], folders: [], activeFolderId: "chest" };
+let shelterState = { chest: [], chestGold: 0, folders: [], activeFolderId: "chest" };
 let shelterSaveTimer = null;
 let draggedShelterNoteId = null;
 
@@ -548,7 +548,6 @@ function updateGMPanel(party) {
     tabsRoot.append(createTab("players", "Jogadores", ""));
   }
 
-  // Aba Abrigo sempre por último, com ícone de casa
   tabsRoot.append(createTab("shelter", "Abrigo", "🏠︎"));
 }
 
@@ -600,20 +599,6 @@ function renderPlayersList(party) {
   });
 }
 
-const gmBackToPlayersBtn = $("#gmBackToPlayers");
-if (gmBackToPlayersBtn) {
-  gmBackToPlayersBtn.addEventListener("click", async () => {
-    if (inOwlbear) {
-      try {
-        const latestParty = await OBR.party.getPlayers();
-        selectPlayerTab("players", latestParty);
-        return;
-      } catch (e) { console.error(e); }
-    }
-    selectPlayerTab("players", []);
-  });
-}
-
 const deleteSlotBtn = $("#deleteSlotBtn");
 if (deleteSlotBtn) {
   deleteSlotBtn.addEventListener("click", () => {
@@ -648,59 +633,24 @@ if (saveAllPlayersBtn) {
         ? p.metadata[SLOTS_NAMESPACE]
         : (p.metadata?.[NAMESPACE] ? [p.metadata[NAMESPACE]] : [blankCharacter()]);
       const safePlayerName = sanitizeFilename(p.name || "Jogador");
-      const payload = {
-        game: "DEMONO",
-        version: 4,
-        type: "player-sheets",
-        playerName: p.name || "Jogador",
-        slots: slots.map(normalizeCharacter)
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Demono-Personagens-${safePlayerName}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-  });
-}
 
-const loadPlayerSheetsBtn = $("#loadPlayerSheetsBtn");
-const playerFileInput = $("#playerFileInput");
-if (loadPlayerSheetsBtn && playerFileInput) {
-  loadPlayerSheetsBtn.addEventListener("click", () => {
-    if (!isGM) return;
-    playerFileInput.click();
-  });
-  playerFileInput.addEventListener("change", e => {
-    const file = e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        const data = JSON.parse(reader.result);
-        let loadedSlots = null;
-        if (Array.isArray(data?.slots) && data.slots.length) {
-          loadedSlots = data.slots.slice(0, MAX_CHARACTER_SLOTS).map(normalizeCharacter);
-        } else if (data?.character) {
-          loadedSlots = [normalizeCharacter(data.character)];
-        } else if (data && typeof data === "object") {
-          loadedSlots = [normalizeCharacter(data)];
-        }
-        if (!loadedSlots || !loadedSlots.length) throw new Error("Formato de arquivo inválido.");
-        const slotIdx = String(viewingPlayerId).includes("::")
-          ? Number(String(viewingPlayerId).split("::")[1]) || 0
-          : 0;
-        character = loadedSlots[slotIdx] || loadedSlots[0];
-        render();
-        alert("Ficha(s) carregada(s) na visualização do Mestre!");
-      } catch (err) {
-        alert("Erro ao carregar fichas: " + err.message);
-      }
-    };
-    reader.readAsText(file);
+      slots.forEach((slotData, idx) => {
+        const normalized = normalizeCharacter(slotData);
+        const safeCharName = sanitizeFilename(normalized.name || `Ficha_${idx + 1}`);
+        const payload = {
+          game: "DEMONO",
+          version: 4,
+          character: normalized
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Demono-Personagem-${safePlayerName}-${safeCharName}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    });
   });
 }
 
@@ -1068,7 +1018,8 @@ if (addGmNoteBtn) {
 }
 
 function normalizeShelter(raw) {
-  const chest = Array.isArray(raw?.chest) ? raw.chest.map(i => ({ name: i?.name ?? "", load: i?.load ?? "" })) : [];
+  const chest = Array.isArray(raw?.chest) ? raw.chest.map(i => ({ name: i?.name ?? "" })) : [];
+  const chestGold = Number(raw?.chestGold) || 0;
   const folders = Array.isArray(raw?.folders)
     ? raw.folders.map(f => ({
         id: f?.id || String(Date.now() + Math.random()),
@@ -1084,7 +1035,7 @@ function normalizeShelter(raw) {
       }))
     : [];
   const activeFolderId = raw?.activeFolderId === "chest" || folders.some(f => f.id === raw?.activeFolderId) ? raw.activeFolderId : "chest";
-  return { chest, folders, activeFolderId };
+  return { chest, chestGold, folders, activeFolderId };
 }
 function scheduleSaveShelter() { clearTimeout(shelterSaveTimer); shelterSaveTimer = setTimeout(saveShelter, 250); }
 async function saveShelter() {
@@ -1099,31 +1050,51 @@ async function loadShelter() {
     if (inOwlbear && OBR.room?.getMetadata) { const meta = await OBR.room.getMetadata(); raw = meta?.[SHELTER_NAMESPACE]; }
     else { const s = localStorage.getItem("demono-shelter"); raw = s ? JSON.parse(s) : null; }
     shelterState = normalizeShelter(raw);
-  } catch (e) { console.error(e); shelterState = { chest: [], folders: [], activeFolderId: "chest" }; }
-}
-function updateChestLoadSummary() {
-  const total = shelterState.chest.reduce((sum, item) => sum + parseLoadValue(item?.load), 0);
-  const el = $("#chestLoadStatus");
-  if (el) el.textContent = `Carga: ${Number.isInteger(total) ? total : Number(total.toFixed(1))}`;
+  } catch (e) { console.error(e); shelterState = { chest: [], chestGold: 0, folders: [], activeFolderId: "chest" }; }
 }
 function renderShelterChest() {
+  const goldInput = $("#chestGoldInput");
+  if (goldInput) goldInput.value = shelterState.chestGold ?? 0;
+
   const root = $("#chestInventory");
   if (!root) return;
   root.innerHTML = "";
   shelterState.chest.forEach((item, i) => {
-    const row = document.createElement("div"); row.className = "item-row";
-    const num = document.createElement("span"); num.className = "item-number"; num.textContent = String(i + 1).padStart(2, "0");
-    const name = document.createElement("input"); name.value = item.name ?? ""; name.placeholder = "Item no baú";
-    name.addEventListener("input", () => { shelterState.chest[i].name = name.value; scheduleSaveShelter(); });
-    const load = document.createElement("input"); load.value = item.load ?? ""; load.placeholder = "Carga";
-    load.addEventListener("input", () => { shelterState.chest[i].load = load.value; updateChestLoadSummary(); scheduleSaveShelter(); });
-    const remove = document.createElement("button"); remove.type = "button"; remove.className = "remove"; remove.textContent = "×"; remove.title = "Remover item";
-    remove.addEventListener("click", () => { shelterState.chest.splice(i, 1); renderShelterChest(); updateChestLoadSummary(); scheduleSaveShelter(); });
-    row.append(num, name, load, remove);
+    const row = document.createElement("div");
+    row.className = "chest-item-row";
+    const num = document.createElement("span");
+    num.className = "item-number";
+    num.textContent = String(i + 1).padStart(2, "0");
+    const name = document.createElement("input");
+    name.value = item.name ?? "";
+    name.placeholder = "Item no baú";
+    name.addEventListener("input", () => {
+      shelterState.chest[i].name = name.value;
+      scheduleSaveShelter();
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove";
+    remove.textContent = "×";
+    remove.title = "Remover item";
+    remove.addEventListener("click", () => {
+      shelterState.chest.splice(i, 1);
+      renderShelterChest();
+      scheduleSaveShelter();
+    });
+    row.append(num, name, remove);
     root.append(row);
   });
-  updateChestLoadSummary();
 }
+
+const chestGoldInput = $("#chestGoldInput");
+if (chestGoldInput) {
+  chestGoldInput.addEventListener("input", () => {
+    shelterState.chestGold = Math.max(0, Number(chestGoldInput.value) || 0);
+    scheduleSaveShelter();
+  });
+}
+
 function renderShelterFoldersBar() {
   const root = $("#shelterFoldersList");
   if (!root) return;
@@ -1221,7 +1192,7 @@ function renderShelter() {
   else renderShelterNotes();
 }
 const addChestItemBtn = $("#addChestItem");
-if (addChestItemBtn) { addChestItemBtn.addEventListener("click", () => { shelterState.chest.push({ name: "", load: "" }); renderShelterChest(); scheduleSaveShelter(); }); }
+if (addChestItemBtn) { addChestItemBtn.addEventListener("click", () => { shelterState.chest.push({ name: "" }); renderShelterChest(); scheduleSaveShelter(); }); }
 const addShelterFolderBtn = $("#addShelterFolder");
 if (addShelterFolderBtn) {
   addShelterFolderBtn.addEventListener("click", () => {
