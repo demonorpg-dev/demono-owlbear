@@ -19,6 +19,7 @@
       <nav class="toolbar" aria-label="Ações da ficha">
         <button id="export" type="button">Salvar</button>
         <button id="import" type="button">Carregar</button>
+        <button id="restoreGmSessionBtn" type="button" hidden title="Restaurar o último backup local de Consulta, Arauto, Criaturas, Abrigo e Listas">Restaurar Sessão</button>
         <input id="fileInput" type="file" accept="application/json,.json" hidden>
       </nav>
     </header>
@@ -34,7 +35,10 @@
       </div>
 
       <div id="sheetActionsBar" class="sheet-actions-bar">
-        <button id="generate" type="button" class="small-button primary">Gerar um desgraçado</button>
+        <div class="sheet-actions-left">
+          <button id="generate" type="button" class="small-button primary">Sortear um desgraçado</button>
+          <button id="restoreBackupBtn" type="button" class="small-button" title="Restaurar a última ficha salva neste navegador" hidden>Recuperar seu desgraçado</button>
+        </div>
         <button id="deleteSlotBtn" type="button" class="small-button danger-outline" hidden>Excluir ficha</button>
       </div>
 
@@ -74,8 +78,8 @@
               <span class="attr-penalty" data-penalty hidden></span>
             </div>
           </div>
-          <div class="attribute blood-attribute">
-            <b>Sangue</b>
+          <div class="attribute blood-attribute" id="bloodAttribute">
+            <b>Sangue <span id="bloodDeadIcon" class="blood-dead-icon" hidden title="Morto / Sangue zerado">☠</span></b>
             <div class="blood-inputs">
               <input data-field="blood" type="number" min="0" aria-label="Sangue atual">
               <span class="blood-slash">/</span>
@@ -95,7 +99,10 @@
         <div id="corruption" class="corruption" aria-label="Trilha de 36 marcas de corrupção"></div>
 
         <div class="traumas-block">
-          <h2>Traumas</h2>
+          <div class="traumas-header">
+            <h2>Traumas</h2>
+            <button id="rollTraumaBtn" type="button" class="small-button" title="Sortear um trauma aleatório da tabela">Gerar trauma</button>
+          </div>
           <div id="traumas" class="traumas"></div>
         </div>
       </section>
@@ -208,7 +215,31 @@
       </div>
       <div class="gm-notes-toolbar">
         <button id="addGmNote" type="button" class="gm-note-add" title="Adicionar nota" aria-label="Adicionar nota">+</button>
+        <button id="toggleTablesEditorBtn" type="button" class="small-button">Listas de sorteio</button>
         <span class="gm-notes-hint">Arraste pela barra superior para reordenar • Redimensione pelo canto inferior direito</span>
+      </div>
+      <div id="gmTablesPanel" class="gm-tables-panel" hidden>
+        <p class="gm-tables-hint">Um item por linha. Usado em "Sortear um desgraçado" e "Gerar trauma".</p>
+        <label class="gm-table-label">
+          <span>Armas iniciais</span>
+          <textarea id="tableWeaponsInput" rows="5"></textarea>
+        </label>
+        <label class="gm-table-label">
+          <span>Armaduras iniciais</span>
+          <textarea id="tableArmorsInput" rows="5"></textarea>
+        </label>
+        <label class="gm-table-label">
+          <span>Equipamentos iniciais</span>
+          <textarea id="tableEquipmentInput" rows="5"></textarea>
+        </label>
+        <label class="gm-table-label">
+          <span>Traumas da Corrupção</span>
+          <textarea id="tableTraumasInput" rows="6"></textarea>
+        </label>
+        <div class="gm-tables-actions">
+          <button id="saveTablesBtn" type="button" class="small-button primary">Salvar listas</button>
+          <button id="resetTablesBtn" type="button" class="small-button">Restaurar padrão</button>
+        </div>
       </div>
       <div id="gmNotesBoard" class="gm-notes-board"></div>
     </section>
@@ -222,6 +253,9 @@
           <button id="consultaCancelBtn" type="button" class="small-button" hidden>Cancelar</button>
         </div>
         <span id="consultaReadonlyBadge" class="gm-view-badge" hidden>Somente leitura</span>
+      </div>
+      <div id="consultaSearchBar" class="consulta-search-bar">
+        <input id="consultaSearchInput" type="search" placeholder="Buscar na consulta (ex.: adaga, besta, feitiçaria...)" aria-label="Buscar na consulta rápida">
       </div>
       <div id="consultaRender" class="consulta-content"></div>
       <textarea id="consultaEditor" class="consulta-editor" hidden aria-label="Editor da Consulta Rápida"></textarea>

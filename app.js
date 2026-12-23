@@ -7,16 +7,53 @@ const SHELTER_NAMESPACE = "com.demono.character-sheet/shelter";
 const CONSULTA_NAMESPACE = "com.demono.character-sheet/consulta";
 const ROLLS_NAMESPACE = "com.demono.character-sheet/rolls";
 const CREATURES_NAMESPACE = "com.demono.character-sheet/creatures";
+const TABLES_NAMESPACE = "com.demono.character-sheet/tables";
+const GM_SESSION_BACKUP_KEY = "demono-gm-session-backup";
 const MAX_ROLL_HISTORY = 50;
 const MAX_CHARACTER_SLOTS = 2;
 
 const names = ["Adalberto","Agnaldo","Agnes","Alarico","Aldegundes","Alma","Amalberga","Amaranta","Ambrose","Anselmo","Aparício","Ariadne","Arquibaldo","Astolfo","Azeneth","Aziel","Balduíno","Basílio","Belisanda","Belisária","Benvindo","Bonifácio","Brígida","Carolaine","Cassandra","Celestino","Celsina","Dandara","Domiciano","Eleutério","Eliseu","Endelísia","Erminilda","Esmeralda","Eufrozina","Eulógio","Eustáquio","Eustóquia","Evaristo","Ezequiel","Filomela","Firmino","Flaviano","Florência","Florenciano","Floriano","Galdina","Gertrudes","Godelinda","Godofredo","Gonçalo","Graciana","Graciolinda","Heráclio","Herenilda","Hermengarda","Hermínio","Hilário","Idalina","Ildefonsa","Iracema","Isidoro","Ismael","Isolda","Lázaro","Lélio","Leocádia","Liberato","Marigold","Maximiliano","Melisande","Melquíades","Nadine","Narciso","Olegário","Orfeu","Ozilda","Petronila","Querubina","Quintiliano","Salomé","Serafina","Severina","Sidônia","Simão","Teobaldo","Teodoro","Teodósia","Teófilo","Timoteo","Ubaldo","Ubalina","Udalinda","Ulpiano","Valdemar","Valdina","Viridiana","Vitalina","Waldemiro","Zenaida"];
 const pasts = ["Adestrador(a) de Animais","Pedreiro","Artista de rua","Batedor(a) de carteira","Caçador(a) de ratos","Cartomante","Coveiro(a)","Cozinheiro(a)","Curandeiro(a)","Cata-bosta","Fazendeiro(a)","Ferreiro(a)","Coureiro","Herbalista","Lenhador(a)","Mendigo(a)","Mineiro(a)","Pastor(a) de animais","Pescador(a)","Tocheiro(a)"];
 const deformities = ["Nascido sem orelhas","Língua dividida como serpente","Olhos de tamanhos diferentes","Grande cicatriz aparente","Cicatrizes de queimaduras cobrindo partes do corpo","Cheiro estranho e ruim","Pele marcada de tatuagens","Manchas vermelhas no pescoço e rosto","Pele pálida, aparência cadavérica","Sobrancelha grossa única","Excesso de pelo","Pequena cauda","Grandes verrugas","Dedos extras nas mãos e pés","Dedos a menos numa mão","Pele de textura escamosa","Olho de vidro","Pequena corcunda","Nariz muito grande e curvo","Dedos fundidos nas mãos"];
-const weapons = [
-  "Adaga d4 (1) (Corpo a corpo / Arremesso)","Porrete d4 (1) (Corpo a corpo)","Espada Curta d4 (1) (Corpo a corpo)","Adaga d4 (1) (Corpo a corpo / Arremesso)","Porrete d4 (1) (Corpo a corpo)","Espada Curta d4 (1) (Corpo a corpo)","Foice d4 (1) (Corpo a corpo)","Cajado d4 (1) (Corpo a corpo)","Funda d4 (1) (Corpo a corpo)","Lança d6 (1) (Corpo a corpo / Arremesso)","Espada Longa d6 (1) (Corpo a corpo)","Maça d6 (1) (Corpo a corpo)","Lança d6 (1) (Corpo a corpo / Arremesso)","Espada Longa d6 (1) (Corpo a corpo)","Maça d6 (1) (Corpo a corpo)","Machado d6 (1) (Corpo a corpo)","Mangual d6 (1) (Corpo a corpo)","Arco Longo d6 (1) (Duas mãos, projétil)","Besta d8 (2) (Duas mãos, lento, projétil, recarregar)","Machado de Guerra d8 (2) (Corpo a corpo, pesado, duas mãos)"];
-const armors = ["Sem armadura","Sem armadura","Sem armadura","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro batido +2 (1) (-1 Agilidade)","Couro batido +2 (1) (-1 Agilidade)","Couro batido +2 (1) (-1 Agilidade)","Placa de metal +3 (2) (-2 Agilidade) (Pesada, barulhenta, aparar)","Escudo Madeira +1 (1)","Escudo Madeira +1 (1)","Escudo Madeira +1 (1)"];
-const equipment = ["Algemas (1)","Ânfora de óleo (500ml, 6h) (1)","Artefato de Feitiçaria (1 feitiço) (1)","Bastão de madeira (3 metros) (1)","Corda (15m) (1)","Curativos (kit básico, 1 ferimento grave) (1)","Escada (3m, corda com degraus de ripa) (2)","Espelho (pequeno, feito de aço) (1)","Estrepes (10 un, dano d4) (1)","Ferramentas de chaveiro (1)","Gancho de escalada (2)","Giz (-)","Graxa (gordura, 1 colher, 20g) (1)","Lampião a óleo (1)","Martelo (pequeno) (1)","Pé de Cabra (1)","Pederneira (pedra e aço) (1)","Pinos de ferro (12 un) (1)","Saco (capacidade 5 itens) (1)","Tochas (5 un, 1h) (1)"];
+
+const DEFAULT_WEAPONS = [
+  "Adaga d4 (1) (Corpo a corpo / Arremesso)","Porrete d4 (1) (Corpo a corpo)","Espada Curta d4 (1) (Corpo a corpo)","Adaga d4 (1) (Corpo a corpo / Arremesso)","Porrete d4 (1) (Corpo a corpo)","Espada Curta d4 (1) (Corpo a corpo)","Foice d4 (1) (Corpo a corpo)","Cajado d4 (1) (Corpo a corpo)","Funda d4 (1) (Corpo a corpo)","Lança d6 (1) (Corpo a corpo / Arremesso)","Espada Longa d6 (1) (Corpo a corpo)","Maça d6 (1) (Corpo a corpo)","Lança d6 (1) (Corpo a corpo / Arremesso)","Espada Longa d6 (1) (Corpo a corpo)","Maça d6 (1) (Corpo a corpo)","Machado d6 (1) (Corpo a corpo)","Mangual d6 (1) (Corpo a corpo)","Arco Longo d6 (1) (Duas mãos, projétil)","Besta d8 (2) (Duas mãos, lento, projétil, recarregar)","Machado de Guerra d8 (2) (Corpo a corpo, pesado, duas mãos)"
+];
+const DEFAULT_ARMORS = [
+  "Sem armadura","Sem armadura","Sem armadura","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro batido +2 (1) (-1 Agilidade)","Couro batido +2 (1) (-1 Agilidade)","Couro batido +2 (1) (-1 Agilidade)","Placa de metal +3 (2) (-2 Agilidade) (Pesada, barulhenta, aparar)","Escudo Madeira +1 (1)","Escudo Madeira +1 (1)","Escudo Madeira +1 (1)"
+];
+const DEFAULT_EQUIPMENT = [
+  "Algemas (1)","Ânfora de óleo (500ml, 6h) (1)","Artefato de Feitiçaria (1 feitiço) (1)","Bastão de madeira (3 metros) (1)","Corda (15m) (1)","Curativos (kit básico, 1 ferimento grave) (1)","Escada (3m, corda com degraus de ripa) (2)","Espelho (pequeno, feito de aço) (1)","Estrepes (10 un, dano d4) (1)","Ferramentas de chaveiro (1)","Gancho de escalada (2)","Giz (-)","Graxa (gordura, 1 colher, 20g) (1)","Lampião a óleo (1)","Martelo (pequeno) (1)","Pé de Cabra (1)","Pederneira (pedra e aço) (1)","Pinos de ferro (12 un) (1)","Saco (capacidade 5 itens) (1)","Tochas (5 un, 1h) (1)"
+];
+const DEFAULT_TRAUMAS = [
+  "Paranoia da Escuridão: certeza de ser observado fora da luz; recusa ficar por último.",
+  "Sussurros do Selo: ouve voz debaixo da terra pedindo para abrir a porta.",
+  "Aversão ao Silêncio: não suporta silêncio absoluto; precisa fazer barulho para não entrar em pânico.",
+  "Tremor nas Mãos: -1 em testes que exijam firmeza fina ou mira.",
+  "Insônia do Afogado: sente que está sufocando em água fria e lama ao tentar dormir.",
+  "Fúria Súbita: reage com violência desproporcional quando ferido ou contrariado.",
+  "Fascínio pela Podridão: curiosidade doentia por cadáveres e feridas abertas.",
+  "Vazio Emocional: perde a capacidade de sentir empatia, luto ou alegria.",
+  "Culpa de Sangue: acredita ser responsável por todas as mortes recentes do grupo.",
+  "Fobia de Água Parada: pânico paralisante ao entrar em lagos, poças ou canais.",
+  "Olhar Fixo: esquece de piscar e encara pessoas ou paredes vazias.",
+  "Compulsão de Contar: precisa contar passos, degraus, ossos ou marcas antes de agir.",
+  "Sombra Desconfiada: convencido de que a própria sombra ou reflexo age contra ele.",
+  "Fome Irreal: nunca se sente saciado; mastiga couro, madeira ou come às escondidas.",
+  "Desprezo pela Luz: luz forte o irrita; prefere agir na penumbra.",
+  "Memória Fragmentada: esquece nomes de aliados ou do passado após horrores.",
+  "Riso Histérico: ri descontroladamente em momentos de desespero extremo.",
+  "Voto de Ruína: aceita a morte como inevitável (-1 em testes de fuga).",
+  "Crença no Vazio: venera a ruína e repete 'a carne é fraca' sem perceber.",
+  "Fenda na Mente: alucinações vívidas, sinos na cabeça e feridas que não existem."
+];
+
+let customTables = {
+  weapons: [...DEFAULT_WEAPONS],
+  armors: [...DEFAULT_ARMORS],
+  equipment: [...DEFAULT_EQUIPMENT],
+  traumas: [...DEFAULT_TRAUMAS]
+};
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -42,6 +79,7 @@ let draggedShelterNoteId = null;
 
 let consultaMarkdown = "# **Consulta Rápida**\n\n# **1. Atributos e Testes**\n\n**D20 + Atributo ≥ Nível de Desafio (ND)**\n\n**Físico:** Golpear, resistir, carregar, sobreviver\n\n**Agilidade:** Esquivar, correr, mirar, escapar\n\n**Vontade:** Feitiçaria, resistir à loucura, intimidar\n\n| | Nível de Desafio (ND) |\n| :--- | :--- |\n| 6 | Ridículo |\n| 9 | Fácil |\n| 12 | Normal |\n| 15 | Perigoso |\n| 18+ | Mortal |\n\n# **2. Feitiçaria**\n\nPersonagem deve segurar o artefato, gastar 1pt sangue e concentrar por 1 turno.\n\nPode usar mais Pontos de Sangue para potencializar o feitiço, aumentando o efeito ou ganhando bônus de +1 no teste por sangue gasto.\n\nEm caso de falha, o feitiço não funciona e gera algum tipo de catástrofe. O personagem também ganha 1 pt corrupção.\n\nExiste 1 chance em 6 de receber 1 pt de corrupção a cada ritual.\n\n# **3. Tabela de Armas**\n\n| Arma | Dano | Carga | Característica | Valor |\n| :--- | :--- | :--- | :--- | :--- |\n| Desarmado | d2 | - | - | - |\n| Adaga, Porrete, Espada Curta, Foice, Cajado, Funda etc | d4 | 1 | Corpo a corpo / Arremesso | 5 |\n| Lança, Espada Longa, Maça, Machado, Mangual, etc | d6 | 1 | Corpo a corpo / Arremesso | 10 |\n| Alabarda, Martelo de Guerra, Machado de Guerra, Espada Larga, etc | d8 | 2 | Corpo a corpo, pesado, duas mãos | 20 |\n| Arco Longo | d6 | 1 | Duas mãos, projétil | 20 |\n| Besta (1 turno para recarregar) | d8 | 2 | Duas mãos, lento, projétil, recarregar | 30 |\n| 20 Flechas | | 1 | Munição | 10 |\n| 10 Virotes | | 1 | Munição | 10 |\n\n*Armas improvisadas causam dano d4.*\n\n# **4. Tabela de Armaduras**\n\n| Armadura | Proteção | Carga | Característica | Valor |\n| :--- | :--- | :--- | :--- | :--- |\n| Sem armadura | - | - | - | - |\n| Arm. Peles | +1 | 1 | - | 10 |\n| Arm. Couraça | +2 | 2 | - | 20 |\n| Arm. com Placas Metal | +3, -1 Agilidade | 3 | Pesada, barulhenta | 40 |\n| Escudo Madeira | +1 | 1 | Aparar | 10 |\n\n*Pode usar escudo para absorver todo o dano de um ataque, mas ele irá quebrar.*\n\n# **5. Equipamentos de exploração**\n\n| Equipamento | Carga | Valor |\n| :--- | :--- | :--- |\n| Algemas | 1 | 10 |\n| Ânfora de óleo (500ml, 6h) | 1 | 5 |\n| Artefato de Feitiçaria (1 feitiço) | 1 | 25 |\n| Bastão de madeira (3 metros) | 1 | 5 |\n| Corda (15m) | 1 | 5 |\n| Curativos (kit básico, 1 ferimento grave) | 1 | 5 |\n| Espelho (pequeno, feito de aço) | 1 | 5 |\n| Estrepes (10 un, dano d4) | 1 | 5 |\n| Ferramentas de chaveiro | 1 | 25 |\n| Gancho de escalada | 2 | 10 |\n| Giz | - | 1 |\n| Graxa (gordura, 1 colher, 20g) | 1 | 1 |\n| Lampião a óleo | 1 | 10 |\n| Martelo (pequeno) | 1 | 10 |\n| Mochila (capacidade 16 itens) | - | 5 |\n| Pé de Cabra | 1 | 10 |\n| Pederneira (pedra e aço) | 1 | 1 |\n| Pinos de ferro (12 un) | 1 | 10 |\n| Saco (capacidade 5 itens) | 1 | 5 |\n| Tochas (5 un, 1h) | 1 | 5 |\n| Ração de viagem (1 dia, para 1 pessoa) | 1 | 1 |\n| Escada (3m, corda com degraus de ripa) | 2 | 10 |";
 let consultaEditing = false;
+let consultaSearchTerm = "";
 let rollHistory = [];
 let diceAnimTimer = null;
 let diceHideTimer = null;
@@ -69,6 +107,61 @@ function sanitizeFilename(name) {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-zA-Z0-9_-]+/g, "_");
+}
+
+function normalizeTables(raw) {
+  const toList = (arr, fallback) => {
+    if (!Array.isArray(arr)) return [...fallback];
+    const cleaned = arr.map(x => String(x || "").trim()).filter(Boolean);
+    return cleaned.length ? cleaned : [...fallback];
+  };
+  return {
+    weapons: toList(raw?.weapons, DEFAULT_WEAPONS),
+    armors: toList(raw?.armors, DEFAULT_ARMORS),
+    equipment: toList(raw?.equipment, DEFAULT_EQUIPMENT),
+    traumas: toList(raw?.traumas, DEFAULT_TRAUMAS)
+  };
+}
+
+async function loadTables() {
+  try {
+    let raw = null;
+    if (inOwlbear && OBR.room?.getMetadata) {
+      const meta = await OBR.room.getMetadata();
+      raw = meta?.[TABLES_NAMESPACE];
+    } else {
+      const s = localStorage.getItem("demono-tables");
+      raw = s ? JSON.parse(s) : null;
+    }
+    customTables = normalizeTables(raw);
+  } catch (e) {
+    console.error(e);
+    customTables = normalizeTables(null);
+  }
+  populateTablesEditor();
+}
+
+async function saveTables() {
+  try {
+    saveGmSessionBackup();
+    localStorage.setItem("demono-tables", JSON.stringify(customTables));
+    if (inOwlbear && OBR.room?.setMetadata) {
+      await OBR.room.setMetadata({ [TABLES_NAMESPACE]: customTables });
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function populateTablesEditor() {
+  const w = $("#tableWeaponsInput");
+  const a = $("#tableArmorsInput");
+  const eq = $("#tableEquipmentInput");
+  const tr = $("#tableTraumasInput");
+  if (w) w.value = customTables.weapons.join("\n");
+  if (a) a.value = customTables.armors.join("\n");
+  if (eq) eq.value = customTables.equipment.join("\n");
+  if (tr) tr.value = customTables.traumas.join("\n");
 }
 
 function blankCharacter() {
@@ -108,13 +201,14 @@ function generatedCharacter() {
   c.will = attrRoll();
   c.blood = die(6);
   c.bloodMax = c.blood;
-  c.weaponRight = pick(weapons);
-  c.armor = pick(armors);
+  c.weaponRight = pick(customTables.weapons.length ? customTables.weapons : DEFAULT_WEAPONS);
+  c.armor = pick(customTables.armors.length ? customTables.armors : DEFAULT_ARMORS);
+  const eqList = customTables.equipment.length ? customTables.equipment : DEFAULT_EQUIPMENT;
   c.inventory = [
     { name: "Ração de viagem (3 dias, para 1 pessoa)", load: "" },
     { name: "Tocha (3 un, 1h)", load: "" },
     ...Array.from({ length: 4 }, () => {
-      const v = pick(equipment);
+      const v = pick(eqList);
       return { name: v, load: (v.match(/\((\d+)\)$/) || [])[1] || (v.includes("(-)") ? "-" : "") };
     })
   ];
@@ -159,6 +253,15 @@ function getEncumbranceMessage(excess) {
   return "Sobrecarga pesada. Personagem não consegue andar.";
 }
 
+function updateBloodIndicator() {
+  const bloodAttr = $("#bloodAttribute");
+  const deadIcon = $("#bloodDeadIcon");
+  if (!bloodAttr || !character) return;
+  const isDead = Number(character.blood) <= 0;
+  bloodAttr.classList.toggle("blood-dead", isDead);
+  if (deadIcon) deadIcon.hidden = !isDead;
+}
+
 function updateLoadSummary() {
   if (!character) return;
   const { totalLoad, maxLoad, excess } = getLoadMetrics(character);
@@ -192,6 +295,41 @@ function updateLoadSummary() {
       el.hidden = true;
     }
   });
+}
+
+function hasLocalBackup() {
+  try {
+    return Boolean(localStorage.getItem("demono-character-backup"));
+  } catch {
+    return false;
+  }
+}
+
+function hasGmSessionBackup() {
+  try {
+    return Boolean(localStorage.getItem(GM_SESSION_BACKUP_KEY));
+  } catch {
+    return false;
+  }
+}
+
+function saveGmSessionBackup() {
+  if (!isGM) return;
+  try {
+    const payload = {
+      savedAt: Date.now(),
+      gmNotes: { folders: gmFolders, activeFolderId: activeGmFolderId },
+      creatures: creaturesState,
+      consulta: consultaMarkdown,
+      shelter: shelterState,
+      tables: customTables
+    };
+    localStorage.setItem(GM_SESSION_BACKUP_KEY, JSON.stringify(payload));
+    const btn = $("#restoreGmSessionBtn");
+    if (btn) btn.hidden = false;
+  } catch (e) {
+    console.error(e);
+  }
 }
 
 function applyReadOnlyUI() {
@@ -228,6 +366,12 @@ function applyReadOnlyUI() {
   const sheetActionsBar = $("#sheetActionsBar");
   if (sheetActionsBar) sheetActionsBar.hidden = ro || !onSheet;
 
+  const restoreBtn = $("#restoreBackupBtn");
+  if (restoreBtn) restoreBtn.hidden = ro || !onSheet || !hasLocalBackup();
+
+  const restoreGmBtn = $("#restoreGmSessionBtn");
+  if (restoreGmBtn) restoreGmBtn.hidden = !isGM || !hasGmSessionBackup();
+
   const deleteSlotBtn = $("#deleteSlotBtn");
   if (deleteSlotBtn) deleteSlotBtn.hidden = ro || !onSheet || mySlots.length <= 1;
 
@@ -237,6 +381,7 @@ function applyReadOnlyUI() {
   $$("[data-field]").forEach(el => { el.disabled = ro; });
   $$(".sheet .dice-btn").forEach(el => { el.disabled = ro; });
   const genBtn = $("#generate"); if (genBtn) genBtn.disabled = ro;
+  const rollTraumaBtn = $("#rollTraumaBtn"); if (rollTraumaBtn) rollTraumaBtn.disabled = ro;
   const impBtn = $("#import"); if (impBtn) impBtn.disabled = isGM ? false : ro;
   const addBtn = $("#addItem"); if (addBtn) addBtn.disabled = ro;
 }
@@ -246,6 +391,9 @@ function updateField(key, value) {
   character[key] = value;
   if (key === "physical" || key === "weaponLeftLoad" || key === "weaponRightLoad" || key === "armorLoad") {
     updateLoadSummary();
+  }
+  if (key === "blood") {
+    updateBloodIndicator();
   }
   if (key === "name") updateGMPanel([]);
   scheduleSave();
@@ -261,6 +409,7 @@ function render() {
   renderCorruption();
   renderInventory();
   updateLoadSummary();
+  updateBloodIndicator();
   applyReadOnlyUI();
 }
 
@@ -286,6 +435,35 @@ function renderTraumas() {
     });
     row.append(n, input);
     root.append(row);
+  });
+}
+
+function rollRandomTrauma() {
+  if (isReadOnly() || !character) return;
+  const list = customTables.traumas.length ? customTables.traumas : DEFAULT_TRAUMAS;
+  const idx = die(list.length) - 1;
+  const traumaText = list[idx];
+  const emptyIndex = character.traumas.findIndex(t => !String(t || "").trim());
+  if (emptyIndex !== -1) {
+    character.traumas[emptyIndex] = traumaText;
+    renderTraumas();
+    scheduleSave();
+  }
+  const detail = emptyIndex !== -1
+    ? `${traumaText} (salvo no espaço ${String(emptyIndex + 1).padStart(2, "0")})`
+    : `${traumaText} (todos os 6 espaços estão preenchidos)`;
+  showDiceOverlay({
+    label: `${getCurrentCharacterName()} — Trauma`,
+    sides: list.length,
+    finalDie: idx + 1,
+    detail,
+    isDamage: true
+  });
+  recordRoll({
+    kind: "Trauma da Corrupção",
+    formula: `d${list.length} (${idx + 1}) — ${traumaText}`,
+    total: idx + 1,
+    isDamage: true
   });
 }
 
@@ -371,14 +549,18 @@ async function saveCharacter() {
   if (!character || isReadOnly()) return;
   mySlots[activeSlotIndex] = character;
   try {
+    localStorage.setItem("demono-character-backup", JSON.stringify(character));
+    localStorage.setItem("demono-character", JSON.stringify(mySlots[0]));
+    localStorage.setItem("demono-slots", JSON.stringify(mySlots));
     if (inOwlbear) {
       await OBR.player.setMetadata({
         [NAMESPACE]: mySlots[0],
         [SLOTS_NAMESPACE]: mySlots
       });
-    } else {
-      localStorage.setItem("demono-character", JSON.stringify(mySlots[0]));
-      localStorage.setItem("demono-slots", JSON.stringify(mySlots));
+    }
+    const restoreBtn = $("#restoreBackupBtn");
+    if (restoreBtn && !isReadOnly() && viewingPlayerId.startsWith("self")) {
+      restoreBtn.hidden = !hasLocalBackup();
     }
   } catch (e) {
     console.error(e);
@@ -615,6 +797,79 @@ if (deleteSlotBtn) {
   });
 }
 
+const restoreBackupBtn = $("#restoreBackupBtn");
+if (restoreBackupBtn) {
+  restoreBackupBtn.addEventListener("click", () => {
+    if (isReadOnly()) return;
+    try {
+      const raw = localStorage.getItem("demono-character-backup");
+      if (!raw) {
+        alert("Nenhum backup local encontrado.");
+        return;
+      }
+      if (!confirm("Restaurar o último backup local e substituir a ficha atual?")) return;
+      character = normalizeCharacter(JSON.parse(raw));
+      mySlots[activeSlotIndex] = character;
+      render();
+      saveCharacter();
+      updateGMPanel([]);
+    } catch (e) {
+      alert("Não foi possível restaurar o backup: " + e.message);
+    }
+  });
+}
+
+const restoreGmSessionBtn = $("#restoreGmSessionBtn");
+if (restoreGmSessionBtn) {
+  restoreGmSessionBtn.addEventListener("click", async () => {
+    if (!isGM) return;
+    try {
+      const raw = localStorage.getItem(GM_SESSION_BACKUP_KEY);
+      if (!raw) {
+        alert("Nenhum backup local da sessão do mestre foi encontrado.");
+        return;
+      }
+      const data = JSON.parse(raw);
+      const when = data.savedAt ? new Date(data.savedAt).toLocaleString("pt-BR") : "";
+      const msg = when
+        ? `Restaurar o backup local da sessão de ${when}?\nIsso substituirá Consulta, Arauto, Criaturas, Abrigo e Listas de Sorteio.`
+        : "Restaurar o último backup local da sessão do mestre?";
+      if (!confirm(msg)) return;
+
+      if (data.gmNotes) {
+        gmFolders = normalizeGmFolders(data.gmNotes);
+        activeGmFolderId = data.gmNotes.activeFolderId || gmFolders[0].id;
+        gmNotes = getActiveGmFolder().notes;
+        await saveGmNotes();
+      }
+      if (data.creatures) {
+        creaturesState = normalizeCreatures(data.creatures);
+        await saveCreatures();
+      }
+      if (typeof data.consulta === "string") {
+        consultaMarkdown = data.consulta;
+        await saveConsulta(consultaMarkdown);
+      }
+      if (data.shelter) {
+        shelterState = normalizeShelter(data.shelter);
+        await saveShelter();
+      }
+      if (data.tables) {
+        customTables = normalizeTables(data.tables);
+        populateTablesEditor();
+        await saveTables();
+      }
+
+      if (viewingPlayerId === "gm-notes") renderGmNotes();
+      if (viewingPlayerId === "creatures") renderCreatures();
+      if (viewingPlayerId === "consulta") renderConsulta();
+      if (viewingPlayerId === "shelter") renderShelter();
+    } catch (e) {
+      alert("Não foi possível restaurar a sessão: " + e.message);
+    }
+  });
+}
+
 const saveAllPlayersBtn = $("#saveAllPlayersBtn");
 if (saveAllPlayersBtn) {
   saveAllPlayersBtn.addEventListener("click", async () => {
@@ -656,7 +911,7 @@ if (saveAllPlayersBtn) {
 
 function generate() {
   if (isReadOnly()) return;
-  if (character && (character.name || character.inventory.length) && !confirm("Gerar outro desgraçado vai substituir a ficha atual. Salve antes, se quiser guardá-lo. Continuar?")) {
+  if (character && (character.name || character.inventory.length) && !confirm("Sortear outro desgraçado vai substituir a ficha atual. Salve antes, se quiser guardá-lo. Continuar?")) {
     return;
   }
   character = generatedCharacter();
@@ -685,12 +940,13 @@ async function exportCharacter() {
     }
     const payload = {
       game: "DEMONO",
-      version: 4,
+      version: 5,
       type: "gm-archive",
       gmNotes: { folders: gmFolders, activeFolderId: activeGmFolderId },
       creatures: creaturesState,
       consulta: consultaMarkdown,
       shelter: shelterState,
+      tables: customTables,
       players: playersData
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -719,7 +975,7 @@ function importCharacter(file) {
     try {
       const data = JSON.parse(reader.result);
       if (isGM && data?.type === "gm-archive") {
-        if (!confirm("Importar o Arquivo do Mestre e substituir Arauto, Criaturas, Consulta e Abrigo (Baú)?")) return;
+        if (!confirm("Importar o Arquivo do Mestre e substituir Arauto, Criaturas, Consulta, Listas de Sorteio e Abrigo (Baú)?")) return;
         gmFolders = normalizeGmFolders(data.gmNotes);
         activeGmFolderId = gmFolders[0].id;
         gmNotes = gmFolders[0].notes;
@@ -731,6 +987,11 @@ function importCharacter(file) {
         if (data.shelter) {
           shelterState = normalizeShelter(data.shelter);
           await saveShelter();
+        }
+        if (data.tables) {
+          customTables = normalizeTables(data.tables);
+          populateTablesEditor();
+          await saveTables();
         }
         await saveGmNotes();
         await saveCreatures();
@@ -763,6 +1024,8 @@ $$("[data-field]").forEach(el => {
 });
 
 $("#generate").addEventListener("click", generate);
+const rollTraumaBtn = $("#rollTraumaBtn");
+if (rollTraumaBtn) rollTraumaBtn.addEventListener("click", rollRandomTrauma);
 $("#export").addEventListener("click", exportCharacter);
 $("#import").addEventListener("click", () => {
   if (!isGM && isReadOnly()) return;
@@ -790,6 +1053,7 @@ if (OBR.isAvailable) {
     await loadShelter();
     await loadConsulta();
     await loadRolls();
+    await loadTables();
 
     if (isGM) {
       await loadGmNotes();
@@ -823,11 +1087,15 @@ if (OBR.isAvailable) {
           shelterState = normalizeShelter(meta[SHELTER_NAMESPACE]);
           if (viewingPlayerId === "shelter") renderShelter();
         }
+        if (meta?.[TABLES_NAMESPACE]) {
+          customTables = normalizeTables(meta[TABLES_NAMESPACE]);
+          populateTablesEditor();
+        }
       });
     }
   });
 } else {
-  Promise.all([loadShelter(), loadConsulta(), loadRolls()]).then(() => {
+  Promise.all([loadShelter(), loadConsulta(), loadRolls(), loadTables()]).then(() => {
     loadCharacter();
     viewingPlayerId = "self-0";
     updateGMPanel([]);
@@ -877,6 +1145,7 @@ function scheduleSaveGmNotes() { clearTimeout(gmNotesSaveTimer); gmNotesSaveTime
 async function saveGmNotes() {
   const payload = { folders: gmFolders, activeFolderId: activeGmFolderId };
   try {
+    saveGmSessionBackup();
     if (inOwlbear) await OBR.player.setMetadata({ [GM_NOTES_NAMESPACE]: payload });
     else localStorage.setItem("demono-gm-notes", JSON.stringify(payload));
   } catch (e) { console.error(e); }
@@ -1017,6 +1286,43 @@ if (addGmNoteBtn) {
   });
 }
 
+const toggleTablesEditorBtn = $("#toggleTablesEditorBtn");
+const gmTablesPanel = $("#gmTablesPanel");
+if (toggleTablesEditorBtn && gmTablesPanel) {
+  toggleTablesEditorBtn.addEventListener("click", () => {
+    gmTablesPanel.hidden = !gmTablesPanel.hidden;
+    if (!gmTablesPanel.hidden) populateTablesEditor();
+  });
+}
+const saveTablesBtn = $("#saveTablesBtn");
+if (saveTablesBtn) {
+  saveTablesBtn.addEventListener("click", async () => {
+    const splitLines = (id, fallback) => {
+      const el = $(id);
+      const lines = (el ? el.value : "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      return lines.length ? lines : [...fallback];
+    };
+    customTables = {
+      weapons: splitLines("#tableWeaponsInput", DEFAULT_WEAPONS),
+      armors: splitLines("#tableArmorsInput", DEFAULT_ARMORS),
+      equipment: splitLines("#tableEquipmentInput", DEFAULT_EQUIPMENT),
+      traumas: splitLines("#tableTraumasInput", DEFAULT_TRAUMAS)
+    };
+    await saveTables();
+    populateTablesEditor();
+    if (gmTablesPanel) gmTablesPanel.hidden = true;
+  });
+}
+const resetTablesBtn = $("#resetTablesBtn");
+if (resetTablesBtn) {
+  resetTablesBtn.addEventListener("click", async () => {
+    if (!confirm("Restaurar todas as listas de sorteio para o padrão?")) return;
+    customTables = normalizeTables(null);
+    populateTablesEditor();
+    await saveTables();
+  });
+}
+
 function normalizeShelter(raw) {
   const chest = Array.isArray(raw?.chest) ? raw.chest.map(i => ({ name: i?.name ?? "" })) : [];
   const chestGold = Number(raw?.chestGold) || 0;
@@ -1040,6 +1346,7 @@ function normalizeShelter(raw) {
 function scheduleSaveShelter() { clearTimeout(shelterSaveTimer); shelterSaveTimer = setTimeout(saveShelter, 250); }
 async function saveShelter() {
   try {
+    saveGmSessionBackup();
     if (inOwlbear && OBR.room?.setMetadata) await OBR.room.setMetadata({ [SHELTER_NAMESPACE]: shelterState });
     else localStorage.setItem("demono-shelter", JSON.stringify(shelterState));
   } catch (e) { console.error(e); }
@@ -1236,6 +1543,68 @@ function renderMarkdownLite(md) {
   closeTable();
   return html;
 }
+function applyConsultaFilter() {
+  const renderEl = $("#consultaRender");
+  if (!renderEl) return;
+  const q = consultaSearchTerm.trim().toLowerCase();
+  const clearHighlights = () => {
+    renderEl.querySelectorAll("mark.consulta-hit").forEach(m => {
+      m.replaceWith(document.createTextNode(m.textContent));
+    });
+    renderEl.normalize();
+  };
+  clearHighlights();
+
+  if (!q) {
+    renderEl.querySelectorAll("p, tr, h2, table").forEach(el => { el.hidden = false; });
+    return;
+  }
+
+  renderEl.querySelectorAll("p").forEach(p => {
+    p.hidden = !p.textContent.toLowerCase().includes(q);
+  });
+
+  renderEl.querySelectorAll("table").forEach(table => {
+    let anyVisible = false;
+    table.querySelectorAll("tbody tr").forEach(tr => {
+      const match = tr.textContent.toLowerCase().includes(q);
+      tr.hidden = !match;
+      if (match) anyVisible = true;
+    });
+    table.hidden = !anyVisible;
+  });
+
+  renderEl.querySelectorAll("h2").forEach(h => {
+    h.hidden = !h.textContent.toLowerCase().includes(q);
+  });
+
+  const walker = document.createTreeWalker(renderEl, NodeFilter.SHOW_TEXT, null);
+  const textNodes = [];
+  let node;
+  while ((node = walker.nextNode())) {
+    if (node.parentElement && !node.parentElement.closest("[hidden]") && node.nodeValue.toLowerCase().includes(q)) {
+      textNodes.push(node);
+    }
+  }
+  textNodes.forEach(t => {
+    const val = t.nodeValue;
+    const lower = val.toLowerCase();
+    const frag = document.createDocumentFragment();
+    let idx = 0;
+    let found;
+    while ((found = lower.indexOf(q, idx)) !== -1) {
+      if (found > idx) frag.append(document.createTextNode(val.slice(idx, found)));
+      const mark = document.createElement("mark");
+      mark.className = "consulta-hit";
+      mark.textContent = val.slice(found, found + q.length);
+      frag.append(mark);
+      idx = found + q.length;
+    }
+    if (idx < val.length) frag.append(document.createTextNode(val.slice(idx)));
+    t.replaceWith(frag);
+  });
+}
+
 async function loadConsulta() {
   try {
     const localBackup = localStorage.getItem("demono-consulta");
@@ -1253,6 +1622,7 @@ async function loadConsulta() {
 async function saveConsulta(text) {
   consultaMarkdown = text;
   try {
+    saveGmSessionBackup();
     localStorage.setItem("demono-consulta", consultaMarkdown);
     if (inOwlbear && OBR.room?.setMetadata) await OBR.room.setMetadata({ [CONSULTA_NAMESPACE]: consultaMarkdown });
   } catch (e) { console.error(e); }
@@ -1260,16 +1630,28 @@ async function saveConsulta(text) {
 function renderConsulta() {
   const renderEl = $("#consultaRender"), editorEl = $("#consultaEditor"), gmControls = $("#consultaGmControls");
   const roBadge = $("#consultaReadonlyBadge"), editBtn = $("#consultaToggleEdit"), saveBtn = $("#consultaSaveBtn"), cancelBtn = $("#consultaCancelBtn");
+  const searchBar = $("#consultaSearchBar");
   if (!renderEl || !editorEl) return;
   if (gmControls) gmControls.hidden = !isGM;
   if (roBadge) roBadge.hidden = isGM;
   if (consultaEditing && isGM) {
     renderEl.hidden = true; editorEl.hidden = false; editorEl.value = consultaMarkdown;
+    if (searchBar) searchBar.hidden = true;
     if (editBtn) editBtn.hidden = true; if (saveBtn) saveBtn.hidden = false; if (cancelBtn) cancelBtn.hidden = false;
   } else {
-    consultaEditing = false; renderEl.hidden = false; editorEl.hidden = true; renderEl.innerHTML = renderMarkdownLite(consultaMarkdown);
+    consultaEditing = false; renderEl.hidden = false; editorEl.hidden = true;
+    if (searchBar) searchBar.hidden = false;
+    renderEl.innerHTML = renderMarkdownLite(consultaMarkdown);
+    applyConsultaFilter();
     if (editBtn) editBtn.hidden = !isGM; if (saveBtn) saveBtn.hidden = true; if (cancelBtn) cancelBtn.hidden = true;
   }
+}
+const consultaSearchInput = $("#consultaSearchInput");
+if (consultaSearchInput) {
+  consultaSearchInput.addEventListener("input", () => {
+    consultaSearchTerm = consultaSearchInput.value;
+    applyConsultaFilter();
+  });
 }
 const consultaEditBtn = $("#consultaToggleEdit"), consultaSaveBtn = $("#consultaSaveBtn"), consultaCancelBtn = $("#consultaCancelBtn");
 if (consultaEditBtn) consultaEditBtn.addEventListener("click", () => { if (!isGM) return; consultaEditing = true; renderConsulta(); });
@@ -1413,6 +1795,7 @@ function normalizeCreatures(raw) {
 function scheduleSaveCreatures() { clearTimeout(creaturesSaveTimer); creaturesSaveTimer = setTimeout(saveCreatures, 250); }
 async function saveCreatures() {
   try {
+    saveGmSessionBackup();
     if (inOwlbear) await OBR.player.setMetadata({ [CREATURES_NAMESPACE]: creaturesState });
     else localStorage.setItem("demono-creatures", JSON.stringify(creaturesState));
   } catch (e) { console.error(e); }
