@@ -1103,20 +1103,214 @@ if (OBR.isAvailable) {
   });
 }
 
-function createGmNote() {
-  return { id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())), text: "", width: "", height: "140px" };
+// ===== Helpers para notas com formatação (T / B / I) e colunas automáticas =====
+function normalizeNoteCols(val) {
+  const n = Number(val);
+  return (n === 4 || n === 6 || n === 12) ? n : 6;
 }
+
+function escapeHtmlBasic(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatNoteInitialContent(note) {
+  if (typeof note.html === "string" && note.html.trim()) return note.html;
+  const plain = typeof note.text === "string" ? note.text : "";
+  return escapeHtmlBasic(plain).replace(/\r?\n/g, "<br>");
+}
+
+function createGmNote() {
+  return {
+    id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
+    text: "",
+    html: "",
+    cols: 6,
+    height: "160px"
+  };
+}
+
+function normalizeNoteItem(n) {
+  return {
+    id: n?.id || String(Date.now() + Math.random()),
+    text: typeof n?.text === "string" ? n.text : "",
+    html: typeof n?.html === "string" ? n.html : "",
+    cols: normalizeNoteCols(n?.cols),
+    height: typeof n?.height === "string" && n.height ? n.height : "160px"
+  };
+}
+
+function buildNoteCard({ note, listRef, onRemove, onReorder, onSave, placeholder, boardSelector }) {
+  const card = document.createElement("div");
+  const cols = normalizeNoteCols(note.cols);
+  card.className = `gm-note-card col-${cols}`;
+  card.dataset.noteId = note.id;
+  card.draggable = false;
+  if (note.height) card.style.height = note.height;
+
+  const header = document.createElement("div");
+  header.className = "gm-note-header";
+  header.title = "Arraste pela barra superior para reordenar";
+
+  const dragHandle = document.createElement("span");
+  dragHandle.className = "gm-note-drag";
+  dragHandle.textContent = "⋮⋮";
+
+  const tools = document.createElement("div");
+  tools.className = "gm-note-tools";
+
+  const editor = document.createElement("div");
+  editor.className = "gm-note-editor";
+  editor.contentEditable = "true";
+  editor.dataset.placeholder = placeholder;
+  editor.innerHTML = formatNoteInitialContent(note);
+
+  const execFormat = (cmd, value = null) => {
+    editor.focus();
+    document.execCommand(cmd, false, value);
+    note.html = editor.innerHTML;
+    note.text = editor.innerText;
+    onSave();
+  };
+
+  const makeFmtBtn = (label, title, onClick) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "gm-note-tool-btn";
+    btn.textContent = label;
+    btn.title = title;
+    btn.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      onClick();
+    });
+    return btn;
+  };
+
+  const btnTitle = makeFmtBtn("T", "Título (alternar H3 / normal)", () => {
+    const current = document.queryCommandValue("formatBlock");
+    if (String(current).toLowerCase().includes("h3")) {
+      execFormat("formatBlock", "P");
+    } else {
+      execFormat("formatBlock", "H3");
+    }
+  });
+  const btnBold = makeFmtBtn("B", "Negrito", () => execFormat("bold"));
+  const btnItalic = makeFmtBtn("I", "Itálico", () => execFormat("italic"));
+
+  const sep = document.createElement("span");
+  sep.className = "gm-note-tool-sep";
+
+  const colButtons = [];
+  const makeColBtn = (colValue, label, title) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "gm-note-tool-btn" + (cols === colValue ? " active" : "");
+    btn.textContent = label;
+    btn.title = title;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      note.cols = colValue;
+      card.classList.remove("col-4", "col-6", "col-12");
+      card.classList.add(`col-${colValue}`);
+      colButtons.forEach(({ val, el }) => el.classList.toggle("active", val === colValue));
+      onSave();
+    });
+    colButtons.push({ val: colValue, el: btn });
+    return btn;
+  };
+
+  tools.append(
+    btnTitle, btnBold, btnItalic, sep,
+    makeColBtn(4, "1/3", "Largura: 1/3 da linha"),
+    makeColBtn(6, "1/2", "Largura: 1/2 da linha"),
+    makeColBtn(12, "100%", "Largura: linha inteira")
+  );
+
+  const removeBtn = document.createElement("button");
+  removeBtn.type = "button";
+  removeBtn.className = "gm-note-remove";
+  removeBtn.textContent = "×";
+  removeBtn.title = "Remover nota";
+  removeBtn.addEventListener("click", onRemove);
+
+  header.append(dragHandle, tools, removeBtn);
+
+  // Arrastar apenas pela barra/alça superior
+  dragHandle.addEventListener("mousedown", () => { card.draggable = true; });
+  dragHandle.addEventListener("mouseup", () => { card.draggable = false; });
+
+  card.addEventListener("dragstart", (e) => {
+    onReorder.setDragged(note.id);
+    card.classList.add("dragging");
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", note.id);
+  });
+  card.addEventListener("dragend", () => {
+    onReorder.setDragged(null);
+    card.draggable = false;
+    card.classList.remove("dragging");
+    $$(boardSelector + " .gm-note-card").forEach(el => el.classList.remove("drag-over"));
+  });
+  card.addEventListener("dragover", (e) => {
+    const dragged = onReorder.getDragged();
+    if (!dragged || dragged === note.id) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    card.classList.add("drag-over");
+  });
+  card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+  card.addEventListener("drop", (e) => {
+    const dragged = onReorder.getDragged();
+    if (!dragged || dragged === note.id) return;
+    e.preventDefault();
+    card.classList.remove("drag-over");
+    const fromIndex = listRef.findIndex(n => n.id === dragged);
+    const toIndex = listRef.findIndex(n => n.id === note.id);
+    if (fromIndex === -1 || toIndex === -1) return;
+    const [moved] = listRef.splice(fromIndex, 1);
+    listRef.splice(toIndex, 0, moved);
+    onReorder.rerender();
+    onSave();
+  });
+
+  // Cola apenas texto puro para proteger a estética do Demono
+  editor.addEventListener("paste", (e) => {
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData).getData("text/plain");
+    document.execCommand("insertText", false, text);
+  });
+
+  editor.addEventListener("input", () => {
+    note.html = editor.innerHTML;
+    note.text = editor.innerText;
+    onSave();
+  });
+
+  if (typeof ResizeObserver !== "undefined") {
+    let initialized = false;
+    const ro = new ResizeObserver(() => {
+      if (!initialized) { initialized = true; return; }
+      if (card.style.height && card.style.height !== note.height) {
+        note.height = card.style.height;
+        onSave();
+      }
+    });
+    ro.observe(card);
+  }
+
+  card.append(header, editor);
+  return card;
+}
+
 function createGmFolder(name) {
   return { id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())), name: name || "Nova pasta", notes: [createGmNote()] };
 }
 function normalizeGmFolders(raw) {
   if (Array.isArray(raw)) {
-    const legacyNotes = raw.length ? raw.map(n => ({
-      id: n?.id || String(Date.now() + Math.random()),
-      text: typeof n?.text === "string" ? n.text : "",
-      width: typeof n?.width === "string" ? n.width : "",
-      height: typeof n?.height === "string" ? n.height : "140px"
-    })) : [createGmNote()];
+    const legacyNotes = raw.length ? raw.map(normalizeNoteItem) : [createGmNote()];
     return [{ id: "default", name: "Geral", notes: legacyNotes }];
   }
   if (raw && typeof raw === "object" && Array.isArray(raw.folders) && raw.folders.length) {
@@ -1124,12 +1318,7 @@ function normalizeGmFolders(raw) {
       id: f?.id || String(Date.now() + Math.random()),
       name: typeof f?.name === "string" && f.name.trim() ? f.name.trim() : "Pasta",
       notes: Array.isArray(f?.notes) && f.notes.length
-        ? f.notes.map(n => ({
-            id: n?.id || String(Date.now() + Math.random()),
-            text: typeof n?.text === "string" ? n.text : "",
-            width: typeof n?.width === "string" ? n.width : "",
-            height: typeof n?.height === "string" ? n.height : "140px"
-          }))
+        ? f.notes.map(normalizeNoteItem)
         : [createGmNote()]
     }));
   }
@@ -1212,58 +1401,27 @@ function renderGmNotes() {
   renderGmFoldersBar();
   board.innerHTML = "";
   gmNotes.forEach(note => {
-    const card = document.createElement("div");
-    card.className = "gm-note-card";
-    card.dataset.noteId = note.id;
-    card.draggable = false;
-    if (note.width) card.style.width = note.width;
-    if (note.height) card.style.height = note.height;
-    const header = document.createElement("div");
-    header.className = "gm-note-header";
-    header.title = "Arraste para reordenar";
-    const dragHandle = document.createElement("span");
-    dragHandle.className = "gm-note-drag"; dragHandle.textContent = "⋮⋮";
-    const removeBtn = document.createElement("button");
-    removeBtn.type = "button"; removeBtn.className = "gm-note-remove"; removeBtn.textContent = "×"; removeBtn.title = "Remover nota";
-    removeBtn.addEventListener("click", () => {
-      if (gmNotes.length > 1 && !confirm("Remover este campo de nota?")) return;
-      const activeFolder = getActiveGmFolder();
-      activeFolder.notes = activeFolder.notes.filter(n => n.id !== note.id);
-      if (activeFolder.notes.length === 0) activeFolder.notes.push(createGmNote());
-      gmNotes = activeFolder.notes;
-      renderGmNotes(); scheduleSaveGmNotes();
+    const card = buildNoteCard({
+      note,
+      listRef: gmNotes,
+      placeholder: "notas do arauto...",
+      boardSelector: "#gmNotesBoard",
+      onSave: scheduleSaveGmNotes,
+      onRemove: () => {
+        if (gmNotes.length > 1 && !confirm("Remover este campo de nota?")) return;
+        const folder = getActiveGmFolder();
+        folder.notes = folder.notes.filter(n => n.id !== note.id);
+        if (folder.notes.length === 0) folder.notes.push(createGmNote());
+        gmNotes = folder.notes;
+        renderGmNotes();
+        scheduleSaveGmNotes();
+      },
+      onReorder: {
+        getDragged: () => draggedNoteId,
+        setDragged: (id) => { draggedNoteId = id; },
+        rerender: renderGmNotes
+      }
     });
-    header.append(dragHandle, removeBtn);
-    header.addEventListener("mousedown", () => { card.draggable = true; });
-    header.addEventListener("mouseup", () => { card.draggable = false; });
-    card.addEventListener("dragstart", e => { draggedNoteId = note.id; card.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", note.id); });
-    card.addEventListener("dragend", () => { draggedNoteId = null; card.draggable = false; card.classList.remove("dragging"); $$("#gmNotesBoard .gm-note-card").forEach(el => el.classList.remove("drag-over")); });
-    card.addEventListener("dragover", e => { if (!draggedNoteId || draggedNoteId === note.id) return; e.preventDefault(); e.dataTransfer.dropEffect = "move"; card.classList.add("drag-over"); });
-    card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
-    card.addEventListener("drop", e => {
-      if (!draggedNoteId || draggedNoteId === note.id) return;
-      e.preventDefault(); card.classList.remove("drag-over");
-      const fromIndex = gmNotes.findIndex(n => n.id === draggedNoteId);
-      const toIndex = gmNotes.findIndex(n => n.id === note.id);
-      if (fromIndex === -1 || toIndex === -1) return;
-      const [moved] = gmNotes.splice(fromIndex, 1);
-      gmNotes.splice(toIndex, 0, moved);
-      renderGmNotes(); scheduleSaveGmNotes();
-    });
-    const textarea = document.createElement("textarea");
-    textarea.className = "gm-note-text"; textarea.value = note.text; textarea.placeholder = "notas";
-    textarea.addEventListener("input", () => { note.text = textarea.value; scheduleSaveGmNotes(); });
-    if (typeof ResizeObserver !== "undefined") {
-      let initialized = false;
-      const ro = new ResizeObserver(() => {
-        if (!initialized) { initialized = true; return; }
-        if (card.style.width !== note.width || card.style.height !== note.height) {
-          note.width = card.style.width; note.height = card.style.height; scheduleSaveGmNotes();
-        }
-      });
-      ro.observe(card);
-    }
-    card.append(header, textarea);
     board.append(card);
   });
 }
@@ -1331,12 +1489,7 @@ function normalizeShelter(raw) {
         id: f?.id || String(Date.now() + Math.random()),
         name: typeof f?.name === "string" && f.name.trim() ? f.name.trim() : "Nota",
         notes: Array.isArray(f?.notes) && f.notes.length
-          ? f.notes.map(n => ({
-              id: n?.id || String(Date.now() + Math.random()),
-              text: typeof n?.text === "string" ? n.text : "",
-              width: typeof n?.width === "string" ? n.width : "",
-              height: typeof n?.height === "string" ? n.height : "140px"
-            }))
+          ? f.notes.map(normalizeNoteItem)
           : [createGmNote()]
       }))
     : [];
@@ -1443,49 +1596,26 @@ function renderShelterNotes() {
   if (!folder) return;
   board.innerHTML = "";
   folder.notes.forEach(note => {
-    const card = document.createElement("div");
-    card.className = "gm-note-card"; card.dataset.noteId = note.id; card.draggable = false;
-    if (note.width) card.style.width = note.width;
-    if (note.height) card.style.height = note.height;
-    const header = document.createElement("div"); header.className = "gm-note-header"; header.title = "Arraste para reordenar";
-    const dragHandle = document.createElement("span"); dragHandle.className = "gm-note-drag"; dragHandle.textContent = "⋮⋮";
-    const removeBtn = document.createElement("button"); removeBtn.type = "button"; removeBtn.className = "gm-note-remove"; removeBtn.textContent = "×"; removeBtn.title = "Remover nota";
-    removeBtn.addEventListener("click", () => {
-      if (folder.notes.length > 1 && !confirm("Remover este campo de nota?")) return;
-      folder.notes = folder.notes.filter(n => n.id !== note.id);
-      if (folder.notes.length === 0) folder.notes.push(createGmNote());
-      renderShelterNotes(); scheduleSaveShelter();
+    const card = buildNoteCard({
+      note,
+      listRef: folder.notes,
+      placeholder: "notas do abrigo...",
+      boardSelector: "#shelterNotesBoard",
+      onSave: scheduleSaveShelter,
+      onRemove: () => {
+        if (folder.notes.length > 1 && !confirm("Remover este campo de nota?")) return;
+        folder.notes = folder.notes.filter(n => n.id !== note.id);
+        if (folder.notes.length === 0) folder.notes.push(createGmNote());
+        renderShelterNotes();
+        scheduleSaveShelter();
+      },
+      onReorder: {
+        getDragged: () => draggedShelterNoteId,
+        setDragged: (id) => { draggedShelterNoteId = id; },
+        rerender: renderShelterNotes
+      }
     });
-    header.append(dragHandle, removeBtn);
-    header.addEventListener("mousedown", () => { card.draggable = true; });
-    header.addEventListener("mouseup", () => { card.draggable = false; });
-    card.addEventListener("dragstart", e => { draggedShelterNoteId = note.id; card.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", note.id); });
-    card.addEventListener("dragend", () => { draggedShelterNoteId = null; card.draggable = false; card.classList.remove("dragging"); $$("#shelterNotesBoard .gm-note-card").forEach(el => el.classList.remove("drag-over")); });
-    card.addEventListener("dragover", e => { if (!draggedShelterNoteId || draggedShelterNoteId === note.id) return; e.preventDefault(); e.dataTransfer.dropEffect = "move"; card.classList.add("drag-over"); });
-    card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
-    card.addEventListener("drop", e => {
-      if (!draggedShelterNoteId || draggedShelterNoteId === note.id) return;
-      e.preventDefault(); card.classList.remove("drag-over");
-      const fromIndex = folder.notes.findIndex(n => n.id === draggedShelterNoteId);
-      const toIndex = folder.notes.findIndex(n => n.id === note.id);
-      if (fromIndex === -1 || toIndex === -1) return;
-      const [moved] = folder.notes.splice(fromIndex, 1);
-      folder.notes.splice(toIndex, 0, moved);
-      renderShelterNotes(); scheduleSaveShelter();
-    });
-    const textarea = document.createElement("textarea"); textarea.className = "gm-note-text"; textarea.value = note.text; textarea.placeholder = "notas do abrigo...";
-    textarea.addEventListener("input", () => { note.text = textarea.value; scheduleSaveShelter(); });
-    if (typeof ResizeObserver !== "undefined") {
-      let initialized = false;
-      const ro = new ResizeObserver(() => {
-        if (!initialized) { initialized = true; return; }
-        if (card.style.width !== note.width || card.style.height !== note.height) {
-          note.width = card.style.width; note.height = card.style.height; scheduleSaveShelter();
-        }
-      });
-      ro.observe(card);
-    }
-    card.append(header, textarea); board.append(card);
+    board.append(card);
   });
 }
 function renderShelter() {

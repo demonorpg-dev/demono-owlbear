@@ -511,3 +511,105 @@ input:focus, select:focus, textarea:focus {
   .traumas { grid-template-columns: 1fr; }
   .corruption-controls { margin-left: 0; }
 }
+
+/* ===== Notas com grade responsiva (colunas estilo Bootstrap) + formatação ===== */
+.gm-notes-board {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.gm-note-card {
+  width: 100% !important;
+  min-width: 0;
+  resize: vertical;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  grid-column: span 6;
+}
+
+.gm-note-card.col-4 { grid-column: span 4; }
+.gm-note-card.col-6 { grid-column: span 6; }
+.gm-note-card.col-12 { grid-column: span 12; }
+
+@media (max-width: 720px) {
+  .gm-note-card.col-4,
+  .gm-note-card.col-6,
+  .gm-note-card.col-12 {
+    grid-column: span 12;
+  }
+}
+
+.gm-note-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.gm-note-tool-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: inherit;
+  font-size: 11px;
+  line-height: 1;
+  padding: 3px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.gm-note-tool-btn:hover {
+  border-color: currentColor;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.gm-note-tool-btn.active {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: currentColor;
+  font-weight: 700;
+}
+
+.gm-note-tool-sep {
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 0 2px;
+}
+
+.gm-note-editor {
+  flex: 1 1 auto;
+  min-height: 100px;
+  padding: 10px;
+  outline: none;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  color: inherit;
+  background: transparent;
+}
+
+.gm-note-editor:empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.gm-note-editor h3 {
+  margin: 6px 0 4px;
+  font-size: 1.12em;
+  line-height: 1.25;
+}
+
+.gm-note-editor b,
+.gm-note-editor strong {
+  font-weight: 700;
+}
+
+.gm-note-editor i,
+.gm-note-editor em {
+  font-style: italic;
+}
