@@ -3,18 +3,19 @@
 /* ===== VARIÁVEIS E BASE ===== */
 :root {
   --bg: #050505;
-  --surface: #0f0f0f;
-  --surface-2: #171717;
-  --surface-3: #202020;
-  --border: rgba(255, 255, 255, 0.14);
-  --border-strong: rgba(255, 255, 255, 0.28);
+  --surface: #0d0d0d;
+  --surface-2: #151515;
+  --surface-3: #1e1e1e;
+  --border: rgba(255, 255, 255, 0.16);
+  --border-strong: rgba(255, 255, 255, 0.34);
   --text: #eae4d9;
   --text-muted: rgba(234, 228, 217, 0.65);
-  --accent: #b83232;
-  --accent-hover: #d13b3b;
-  --danger: #e05252;
+  --accent: #d4af37;
+  --accent-hover: #e6c34e;
+  --danger: #c83232;
+  --danger-hover: #e03e3e;
   --gold: #d4af37;
-  --radius: 6px;
+  --control-h: 34px;
   --font-title: "Pirata One", serif;
   --font-body: "EB Garamond", Georgia, serif;
 }
@@ -56,6 +57,7 @@ h1, h2, h3,
 .consulta-title,
 .rolls-title,
 .creatures-title,
+.dungeon-title,
 .gm-tab,
 .gm-note-editor h3 {
   font-family: var(--font-title);
@@ -65,8 +67,9 @@ h1, h2, h3,
 }
 
 h1 {
-  font-size: 1.9rem;
+  font-size: 2rem;
   line-height: 1;
+  color: var(--accent);
 }
 
 h2 {
@@ -74,37 +77,53 @@ h2 {
   color: var(--text);
 }
 
+/* ===== INPUTS E BOTÕES: CANTOS RETOS E ALTURA PADRONIZADA ===== */
 input, textarea, select, button {
   font-family: var(--font-body);
   font-size: 15px;
   color: var(--text);
+  border-radius: 0;
 }
 
 input, textarea, select {
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 6px 8px;
+  padding: 0 8px;
+  min-height: var(--control-h);
   outline: none;
   transition: border-color 0.15s ease;
 }
 
+textarea {
+  padding: 8px;
+  min-height: 76px;
+}
+
+input[type="checkbox"] {
+  min-height: auto;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
 input:focus, textarea:focus, select:focus {
-  border-color: var(--border-strong);
+  border-color: var(--accent);
 }
 
 input:disabled, textarea:disabled, select:disabled {
-  opacity: 0.65;
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
 button {
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 6px 10px;
+  padding: 0 12px;
+  min-height: var(--control-h);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 button:hover:not(:disabled) {
@@ -118,14 +137,17 @@ button:disabled {
 }
 
 .small-button {
-  padding: 4px 10px;
+  padding: 0 10px;
   font-size: 14px;
+  min-height: var(--control-h);
 }
 
+/* Ação principal = AMARELO */
 .small-button.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: #0b0b0b;
+  font-weight: 700;
 }
 
 .small-button.primary:hover:not(:disabled) {
@@ -135,25 +157,25 @@ button:disabled {
 
 .small-button.danger-outline {
   background: transparent;
-  border-color: rgba(224, 82, 82, 0.55);
+  border-color: rgba(200, 50, 50, 0.7);
   color: #f49999;
 }
 
 .small-button.danger-outline:hover:not(:disabled) {
-  background: rgba(224, 82, 82, 0.15);
+  background: rgba(200, 50, 50, 0.16);
   border-color: var(--danger);
 }
 
-/* ===== LAYOUT PRINCIPAL ===== */
+/* ===== LAYOUT PRINCIPAL (sem bordas em blocos de conteúdo) ===== */
 .app {
   position: relative;
   z-index: 1;
   max-width: 780px;
   margin: 0 auto;
-  padding: 12px 14px 32px;
+  padding: 12px 14px 36px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .masthead {
@@ -163,7 +185,7 @@ button:disabled {
   flex-wrap: wrap;
   gap: 10px;
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .brand-row {
@@ -176,7 +198,6 @@ button:disabled {
   width: 34px;
   height: 34px;
   object-fit: contain;
-  border-radius: 4px;
 }
 
 .toolbar {
@@ -193,8 +214,8 @@ button:disabled {
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--border);
   padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .gm-tabs {
@@ -209,9 +230,9 @@ button:disabled {
   align-items: center;
   gap: 5px;
   background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 5px 10px;
+  border: 1px solid transparent;
+  padding: 0 10px;
+  min-height: var(--control-h);
   font-size: 1rem;
   color: var(--text-muted);
 }
@@ -219,29 +240,27 @@ button:disabled {
 .gm-tab:hover:not(:disabled) {
   color: var(--text);
   background: rgba(255, 255, 255, 0.05);
+  border-color: transparent;
 }
 
 .gm-tab.active {
-  background: var(--surface-3);
-  border-color: var(--border-strong);
-  color: var(--text);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0b0b0b;
 }
 
 .gm-tab-add {
-  border-style: dashed;
+  border-bottom: 1px dashed var(--border-strong);
 }
 
 .gm-tab-icon {
   font-family: sans-serif;
   font-size: 0.9em;
-  opacity: 0.85;
 }
 
 .gm-view-badge {
   font-size: 12px;
   padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
   color: var(--text-muted);
 }
 
@@ -249,23 +268,21 @@ button:disabled {
 .sheet {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .sheet-section {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 12px;
+  background: transparent;
+  border: none;
+  padding: 8px 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .gm-back-bar {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  background: var(--surface);
   padding: 6px 10px;
   font-size: 14px;
   color: var(--text-muted);
@@ -290,15 +307,14 @@ button:disabled {
 .top-grid {
   display: grid;
   grid-template-columns: 1.25fr 1fr;
-  gap: 12px;
+  gap: 18px;
 }
 
 .identity-area,
 .attributes-area {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 12px;
+  background: transparent;
+  border: none;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -311,7 +327,7 @@ button:disabled {
 }
 
 .attributes-area {
-  justify-content: space-between;
+  justify-content: flex-start;
 }
 
 .attribute {
@@ -333,17 +349,19 @@ button:disabled {
 }
 
 .attr-controls input {
-  width: 58px;
+  width: 60px;
   text-align: center;
 }
 
 .attr-penalty {
   font-size: 12px;
   font-weight: 700;
-  color: #f88;
-  border: 1px solid #c44;
-  border-radius: 4px;
-  padding: 1px 5px;
+  color: #ff8e8e;
+  background: rgba(200, 50, 50, 0.18);
+  padding: 0 6px;
+  min-height: var(--control-h);
+  display: inline-flex;
+  align-items: center;
 }
 
 .blood-attribute.blood-dead b {
@@ -362,7 +380,7 @@ button:disabled {
 }
 
 .blood-inputs input {
-  width: 54px;
+  width: 56px;
   text-align: center;
 }
 
@@ -370,26 +388,45 @@ button:disabled {
   opacity: 0.6;
 }
 
-/* Botões de Dados */
-.dice-btn {
-  padding: 3px 7px;
-  font-size: 12px;
-  font-weight: 600;
-  border: 1px solid var(--border-strong);
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 4px;
+.gear-rd-input {
+  width: 60px;
+  text-align: center;
 }
 
-.dice-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.14);
+/* Botões de Dados: atributos amarelos, dano/ataque vermelhos */
+.dice-btn {
+  padding: 0 9px;
+  min-height: var(--control-h);
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+}
+
+.attr-roll-btn {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.attr-roll-btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: #0b0b0b;
 }
 
 .dmg-btn {
-  padding: 2px 6px;
-  font-size: 11px;
+  padding: 0 7px;
+  font-size: 12px;
+  border-color: rgba(200, 50, 50, 0.65);
+  color: #ff9c9c;
 }
 
-/* Corrupção e Traumas */
+.dmg-btn:hover:not(:disabled) {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+/* Corrupção em BOLINHAS em linha (amarelo, e a cada 6 = vermelho) */
 .corruption-header,
 .traumas-header {
   display: flex;
@@ -404,58 +441,71 @@ button:disabled {
 }
 
 .corruption {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 .corruption button {
-  height: 24px;
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
   padding: 0;
-  border-radius: 3px;
+  border-radius: 50%;
   background: var(--surface-2);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
 }
 
 .corruption button.milestone {
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: rgba(200, 50, 50, 0.85);
 }
 
 .corruption button.marked {
   background: var(--accent);
-  border-color: var(--accent-hover);
+  border-color: var(--accent);
 }
 
+.corruption button.milestone.marked {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+/* Traumas em UMA ÚNICA COLUNA com campo multilinha */
 .traumas-block {
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin-top: 6px;
   padding-top: 10px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .traumas {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 6px;
 }
 
 .trauma-row {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .trauma-row span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
-  min-width: 18px;
+  min-width: 20px;
+  padding-top: 8px;
 }
 
-.trauma-row input {
+.trauma-row textarea {
   flex: 1 1 auto;
   min-width: 0;
+  min-height: 52px;
+  resize: vertical;
+  line-height: 1.35;
 }
 
 /* Equipamentos */
@@ -496,12 +546,6 @@ button:disabled {
   text-align: center;
 }
 
-.gear-rd-input {
-  width: 56px;
-  text-align: center;
-  flex: 0 0 56px;
-}
-
 .damage-dice {
   display: flex;
   align-items: center;
@@ -528,14 +572,13 @@ button:disabled {
 .load-status {
   font-size: 13px;
   padding: 2px 8px;
-  border-radius: 4px;
-  border: 1px solid var(--border);
   color: var(--text-muted);
+  background: var(--surface);
 }
 
 .load-status.overloaded {
-  border-color: var(--danger);
-  color: #f88;
+  color: #ff9494;
+  background: rgba(200, 50, 50, 0.16);
 }
 
 .wealth-header {
@@ -557,10 +600,8 @@ button:disabled {
 
 .encumbrance-alert {
   font-size: 13px;
-  color: #f88;
-  border: 1px solid rgba(224, 82, 82, 0.45);
-  background: rgba(224, 82, 82, 0.1);
-  border-radius: 4px;
+  color: #ff9494;
+  background: rgba(200, 50, 50, 0.12);
   padding: 6px 10px;
 }
 
@@ -599,42 +640,40 @@ button:disabled {
 }
 
 .move-item-btn {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   color: inherit;
   font-size: 12px;
-  padding: 4px 7px;
-  border-radius: 4px;
+  padding: 0 8px;
+  min-height: var(--control-h);
   cursor: pointer;
   white-space: nowrap;
   flex: 0 0 auto;
 }
 
 .move-item-btn:hover:not(:disabled) {
-  border-color: currentColor;
-  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .chest-target-select {
   flex: 0 0 auto;
-  max-width: 110px;
-  padding: 3px 4px;
-  font-size: 12px;
+  max-width: 120px;
+  font-size: 13px;
 }
 
 .remove {
   background: transparent;
   border: 1px solid transparent;
   color: var(--text-muted);
-  padding: 2px 7px;
+  padding: 0 8px;
+  min-height: var(--control-h);
   font-size: 16px;
-  line-height: 1;
 }
 
 .remove:hover:not(:disabled) {
   color: var(--danger);
-  border-color: rgba(224, 82, 82, 0.4);
-  background: rgba(224, 82, 82, 0.1);
+  background: rgba(200, 50, 50, 0.12);
 }
 
 .inventory-footer {
@@ -646,6 +685,155 @@ button:disabled {
   width: 100%;
   resize: vertical;
   min-height: 90px;
+}
+
+/* ===== ABA MASMORRA ===== */
+.dungeon-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dungeon-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dungeon-title {
+  font-size: 1.4rem;
+  color: var(--accent);
+}
+
+.dungeon-turn-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dungeon-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.dungeon-stat-block {
+  background: var(--surface);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dungeon-stat-block.alert-yellow {
+  background: rgba(212, 175, 55, 0.14);
+}
+
+.dungeon-stat-block.alert-red {
+  background: rgba(200, 50, 50, 0.2);
+}
+
+.dungeon-stat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.dungeon-stat-value {
+  font-family: var(--font-title);
+  font-size: 1.65rem;
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.dungeon-stat-block.alert-red .dungeon-stat-value {
+  color: #ff8c8c;
+}
+
+.dungeon-stat-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.dungeon-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dungeon-alert-item {
+  padding: 8px 12px;
+  background: rgba(212, 175, 55, 0.16);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dungeon-alert-item.danger {
+  background: rgba(200, 50, 50, 0.22);
+  color: #ff9c9c;
+}
+
+.dungeon-march-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dungeon-march-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dungeon-march-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dungeon-march-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dungeon-march-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dungeon-march-pos {
+  font-family: var(--font-title);
+  font-size: 1.2rem;
+  color: var(--accent);
+  min-width: 24px;
+  text-align: center;
+}
+
+.dungeon-march-row input {
+  flex: 1 1 auto;
+  min-width: 100px;
+}
+
+.dungeon-march-note {
+  max-width: 190px;
+}
+
+.dungeon-march-empty {
+  padding: 14px;
+  color: var(--text-muted);
+  background: var(--surface);
+  text-align: center;
 }
 
 /* ===== ABA JOGADORES ===== */
@@ -669,39 +857,31 @@ button:disabled {
 .players-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .players-empty {
   padding: 18px;
   text-align: center;
   color: var(--text-muted);
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
+  background: var(--surface);
 }
 
-.player-card-btn {
+.player-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
-  text-align: left;
   padding: 12px;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  width: 100%;
-}
-
-.player-card-btn:hover {
-  background: var(--surface-2);
-  border-color: var(--border-strong);
 }
 
 .player-card-info {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  flex: 1 1 220px;
 }
 
 .player-card-char {
@@ -717,28 +897,75 @@ button:disabled {
 .player-card-stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin-top: 6px;
   font-size: 13px;
-  opacity: 0.9;
 }
 
 .player-stat-pill {
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 4px;
   padding: 2px 6px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--surface-2);
+  color: var(--text);
 }
 
 .player-stat-pill.penalty {
-  border-color: #c44;
-  color: #f88;
+  background: rgba(200, 50, 50, 0.2);
+  color: #ff9494;
 }
 
-.player-card-open {
+.player-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Modal de histórico de compras */
+.purchase-modal {
+  min-width: 300px;
+  max-width: 520px;
+  width: 92vw;
+  text-align: left;
+  align-items: stretch;
+  cursor: default;
+}
+
+.purchase-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 8px;
+}
+
+.purchase-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.purchase-history-row {
+  background: var(--surface-2);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.purchase-history-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
   font-size: 13px;
   color: var(--text-muted);
-  white-space: nowrap;
+}
+
+.purchase-history-desc {
+  font-size: 14px;
+  color: var(--text);
 }
 
 /* ===== NOTAS (ARAUTO & ABRIGO) ===== */
@@ -767,19 +994,18 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 0 10px;
+  min-height: var(--control-h);
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 4px;
   cursor: pointer;
   font-size: 14px;
   color: var(--text-muted);
 }
 
 .gm-folder-tab.active {
-  background: var(--surface-3);
-  border-color: var(--border-strong);
-  color: var(--text);
+  background: var(--accent);
+  color: #0b0b0b;
+  font-weight: 700;
 }
 
 .gm-folder-actions {
@@ -791,25 +1017,20 @@ button:disabled {
 .gm-folder-icon-btn {
   background: transparent;
   border: none;
+  min-height: auto;
   padding: 0 3px;
   font-size: 12px;
-  color: var(--text-muted);
+  color: inherit;
 }
 
 .gm-folder-icon-btn:hover {
-  color: var(--text);
   background: transparent;
-}
-
-.gm-folder-icon-btn.del:hover {
-  color: var(--danger);
+  opacity: 0.75;
 }
 
 .shelter-chest-panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 12px;
+  background: transparent;
+  padding: 6px 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -823,11 +1044,9 @@ button:disabled {
 }
 
 .gm-note-add {
-  width: 30px;
-  height: 30px;
+  width: var(--control-h);
   padding: 0;
   font-size: 18px;
-  line-height: 1;
 }
 
 .gm-notes-hint {
@@ -851,8 +1070,7 @@ button:disabled {
   display: flex;
   flex-direction: column;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: none;
 }
 
 .gm-note-card.dragging {
@@ -860,7 +1078,7 @@ button:disabled {
 }
 
 .gm-note-card.drag-over {
-  border-color: var(--gold);
+  outline: 1px dashed var(--accent);
 }
 
 .gm-note-header {
@@ -868,9 +1086,8 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 5px 8px;
+  padding: 4px 8px;
   background: var(--surface-2);
-  border-bottom: 1px solid var(--border);
 }
 
 .gm-note-drag {
@@ -891,24 +1108,24 @@ button:disabled {
 
 .gm-note-tool-btn {
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   color: inherit;
   font-size: 12px;
-  line-height: 1;
-  padding: 3px 6px;
-  border-radius: 4px;
+  min-height: 24px;
+  padding: 0 7px;
   cursor: pointer;
 }
 
 .gm-note-tool-btn:hover {
-  border-color: currentColor;
-  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .gm-note-remove {
   background: transparent;
   border: none;
   color: var(--text-muted);
+  min-height: 24px;
   padding: 0 5px;
   font-size: 16px;
 }
@@ -930,6 +1147,11 @@ button:disabled {
   line-height: 1.45;
   color: inherit;
   background: transparent;
+  border: 1px solid var(--border);
+}
+
+.gm-note-editor:focus {
+  border-color: var(--accent);
 }
 
 .gm-note-editor:empty::before {
@@ -944,21 +1166,18 @@ button:disabled {
   line-height: 1.25;
 }
 
-.gm-note-editor b,
-.gm-note-editor strong {
-  font-weight: 700;
+.gm-note-editor ul {
+  margin: 6px 0;
+  padding-left: 20px;
 }
 
-.gm-note-editor i,
-.gm-note-editor em {
-  font-style: italic;
+.gm-note-editor li {
+  margin: 2px 0;
 }
 
 /* Painel de Listas / Catálogo */
 .gm-tables-panel {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -1020,8 +1239,6 @@ button:disabled {
 
 .consulta-content {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
   padding: 14px;
   overflow-x: auto;
 }
@@ -1029,7 +1246,8 @@ button:disabled {
 .consulta-content h2 {
   margin: 14px 0 6px;
   padding-bottom: 4px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--accent);
 }
 
 .consulta-content h2:first-child {
@@ -1049,7 +1267,7 @@ button:disabled {
 
 .consulta-content th,
 .consulta-content td {
-  border: 1px solid var(--border);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   padding: 6px 8px;
   text-align: left;
 }
@@ -1071,7 +1289,6 @@ mark.consulta-hit {
   background: rgba(212, 175, 55, 0.35);
   color: #fff;
   padding: 0 2px;
-  border-radius: 2px;
 }
 
 /* ===== HISTÓRICO DE ROLAGENS ===== */
@@ -1117,8 +1334,7 @@ mark.consulta-hit {
   padding: 18px;
   text-align: center;
   color: var(--text-muted);
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .roll-entry {
@@ -1128,13 +1344,11 @@ mark.consulta-hit {
   gap: 2px 12px;
   padding: 8px 12px;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--border-strong);
-  border-radius: var(--radius);
+  border-left: 3px solid var(--accent);
 }
 
 .roll-entry.damage {
-  border-left-color: var(--accent);
+  border-left-color: var(--danger);
 }
 
 .roll-meta {
@@ -1173,6 +1387,11 @@ mark.consulta-hit {
   font-size: 1.7rem;
   min-width: 34px;
   text-align: right;
+  color: var(--accent);
+}
+
+.roll-entry.damage .roll-total {
+  color: #ff9494;
 }
 
 /* ===== CRIATURAS ===== */
@@ -1220,14 +1439,11 @@ mark.consulta-hit {
   padding: 18px;
   text-align: center;
   color: var(--text-muted);
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .creature-card {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
   overflow: hidden;
 }
 
@@ -1241,11 +1457,6 @@ mark.consulta-hit {
   gap: 8px;
   padding: 8px 10px;
   background: var(--surface-2);
-  border-bottom: 1px solid var(--border);
-}
-
-.creature-card.collapsed .creature-header {
-  border-bottom: none;
 }
 
 .creature-order-btns {
@@ -1255,6 +1466,7 @@ mark.consulta-hit {
 }
 
 .creature-icon-btn {
+  min-height: 16px;
   padding: 0 4px;
   font-size: 9px;
   line-height: 1.2;
@@ -1274,14 +1486,12 @@ mark.consulta-hit {
 
 .creature-collapse-btn,
 .creature-remove-btn {
-  padding: 2px 8px;
+  padding: 0 10px;
   font-size: 15px;
-  line-height: 1.1;
 }
 
 .creature-remove-btn:hover {
   color: var(--danger);
-  border-color: rgba(224, 82, 82, 0.45);
 }
 
 .creature-body {
@@ -1361,7 +1571,7 @@ mark.consulta-hit {
   background: transparent;
   border: none;
   color: var(--text-muted);
-  padding: 2px 6px;
+  padding: 0 6px;
 }
 
 .creature-attack-remove:hover {
@@ -1377,7 +1587,7 @@ mark.consulta-hit {
 .city-view {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .city-toolbar {
@@ -1399,12 +1609,29 @@ mark.consulta-hit {
   font-size: 1.35rem;
 }
 
-.city-gold-badge {
-  border: 1px solid rgba(255, 215, 0, 0.45);
-  color: #f5d76e;
-  border-radius: 4px;
-  padding: 2px 8px;
+.city-buyer-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.city-buyer-label {
   font-size: 13px;
+  color: var(--text-muted);
+}
+
+.city-buyer-select {
+  min-width: 130px;
+}
+
+.city-gold-badge {
+  background: rgba(212, 175, 55, 0.14);
+  color: var(--accent);
+  padding: 0 10px;
+  min-height: var(--control-h);
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -1422,18 +1649,16 @@ mark.consulta-hit {
 }
 
 .city-shop-card {
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 6px;
   padding: 12px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--surface);
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
 .city-shop-card.hidden-shop {
-  opacity: 0.68;
-  border-style: dashed;
+  opacity: 0.65;
+  border-left: 3px dashed var(--border-strong);
 }
 
 .city-shop-header {
@@ -1451,7 +1676,8 @@ mark.consulta-hit {
 }
 
 .city-shop-name {
-  font-size: 1.2rem;
+  font-size: 1.25rem;
+  color: var(--accent);
 }
 
 .city-shop-desc {
@@ -1467,15 +1693,14 @@ mark.consulta-hit {
 }
 
 .city-qty-input {
-  width: 48px;
+  width: 52px;
   text-align: center;
-  padding: 3px 4px;
 }
 
 .city-items-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .city-item-row {
@@ -1484,8 +1709,7 @@ mark.consulta-hit {
   justify-content: space-between;
   gap: 8px;
   padding: 6px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
+  background: var(--surface-2);
   flex-wrap: wrap;
 }
 
@@ -1514,22 +1738,21 @@ mark.consulta-hit {
 
 .city-cart-btn {
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid var(--border-strong);
   color: inherit;
-  width: 24px;
-  height: 24px;
+  width: var(--control-h);
+  min-height: var(--control-h);
   padding: 0;
-  border-radius: 4px;
   cursor: pointer;
-  line-height: 1;
 }
 
 .city-cart-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .city-cart-qty {
-  min-width: 18px;
+  min-width: 20px;
   text-align: center;
   font-size: 14px;
   font-weight: 700;
@@ -1539,13 +1762,12 @@ mark.consulta-hit {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
-  padding-top: 6px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .city-add-item-row input,
 .city-add-item-row select {
-  padding: 4px 6px;
   font-size: 13px;
 }
 
@@ -1558,9 +1780,8 @@ mark.consulta-hit {
   justify-content: space-between;
   gap: 10px;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 215, 0, 0.45);
-  border-radius: 6px;
   background: #141414;
+  border-top: 2px solid var(--accent);
 }
 
 .city-cart-summary {
@@ -1568,6 +1789,12 @@ mark.consulta-hit {
   align-items: center;
   gap: 12px;
   font-size: 14px;
+}
+
+.city-cart-label {
+  font-family: var(--font-title);
+  font-size: 1.15rem;
+  color: var(--accent);
 }
 
 .city-cart-actions {
@@ -1579,16 +1806,15 @@ mark.consulta-hit {
   padding: 16px;
   text-align: center;
   opacity: 0.7;
-  border: 1px dashed rgba(255, 255, 255, 0.2);
-  border-radius: 6px;
+  background: var(--surface);
 }
 
-/* ===== OVERLAY DE DADOS ===== */
+/* ===== OVERLAY DE DADOS (atributos amarelos, ataques/dano vermelhos) ===== */
 .dice-overlay {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: rgba(0, 0, 0, 0.72);
+  background: rgba(0, 0, 0, 0.78);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1598,8 +1824,7 @@ mark.consulta-hit {
 
 .dice-modal {
   background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
+  border-top: 2px solid var(--accent);
   padding: 20px 26px;
   min-width: 240px;
   max-width: 92vw;
@@ -1608,7 +1833,7 @@ mark.consulta-hit {
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
 }
 
 .dice-overlay-label {
@@ -1619,8 +1844,8 @@ mark.consulta-hit {
 .dice-shape {
   width: 78px;
   height: 78px;
-  border: 2px solid var(--text);
-  border-radius: 12px;
+  border: 2px solid var(--accent);
+  color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1630,8 +1855,8 @@ mark.consulta-hit {
 }
 
 .dice-shape.damage {
-  border-color: var(--accent);
-  color: #f88;
+  border-color: var(--danger);
+  color: #ff8a8a;
 }
 
 .dice-shape.rolling {
@@ -1668,14 +1893,11 @@ mark.consulta-hit {
   .top-grid {
     grid-template-columns: 1fr;
   }
-  .traumas {
-    grid-template-columns: 1fr;
-  }
-  .corruption {
-    grid-template-columns: repeat(9, 1fr);
-  }
   .gear-row {
     grid-template-columns: 1fr;
     gap: 4px;
+  }
+  .dungeon-march-row {
+    flex-wrap: wrap;
   }
 }
