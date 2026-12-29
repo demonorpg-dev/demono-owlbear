@@ -19,7 +19,7 @@
       <nav class="toolbar" aria-label="Ações da ficha">
         <button id="export" type="button">Salvar</button>
         <button id="import" type="button">Carregar</button>
-        <button id="restoreGmSessionBtn" type="button" hidden title="Restaurar o último backup local de Consulta, Arauto, Criaturas, Abrigo e Listas">Restaurar Sessão</button>
+        <button id="restoreGmSessionBtn" type="button" hidden title="Restaurar o último backup local de Consulta, Arauto, Criaturas, Abrigo, Cidade e Listas">Restaurar Sessão</button>
         <input id="fileInput" type="file" accept="application/json,.json" hidden>
       </nav>
     </header>
@@ -59,7 +59,7 @@
             <div class="attr-controls">
               <input data-field="physical" type="number" placeholder="0" aria-label="Físico">
               <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="physical" title="Rolar d20 + Físico" aria-label="Rolar d20 + Físico">d20</button>
-              <span class="attr-penalty" data-penalty hidden></span>
+              <span class="attr-penalty" data-penalty="physical" hidden></span>
             </div>
           </div>
           <div class="attribute">
@@ -67,7 +67,7 @@
             <div class="attr-controls">
               <input data-field="agility" type="number" placeholder="0" aria-label="Agilidade">
               <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="agility" title="Rolar d20 + Agilidade" aria-label="Rolar d20 + Agilidade">d20</button>
-              <span class="attr-penalty" data-penalty hidden></span>
+              <span class="attr-penalty" data-penalty="agility" hidden></span>
             </div>
           </div>
           <div class="attribute">
@@ -75,7 +75,7 @@
             <div class="attr-controls">
               <input data-field="will" type="number" placeholder="0" aria-label="Vontade">
               <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="will" title="Rolar d20 + Vontade" aria-label="Rolar d20 + Vontade">d20</button>
-              <span class="attr-penalty" data-penalty hidden></span>
+              <span class="attr-penalty" data-penalty="will" hidden></span>
             </div>
           </div>
           <div class="attribute blood-attribute" id="bloodAttribute">
@@ -141,6 +141,7 @@
             <span class="gear-title">Armadura</span>
             <div class="gear-input-group">
               <input data-field="armor" placeholder="Armadura" aria-label="Armadura">
+              <input data-field="armorRd" type="number" min="0" class="gear-rd-input" placeholder="RD" aria-label="Redução de Dano (RD)" title="Redução de Dano: soma da proteção da armadura + escudo (+1, pode ser quebrado para evitar todo o dano)">
               <input data-field="armorLoad" class="gear-load-input" placeholder="Carga" aria-label="Carga Armadura">
             </div>
           </div>
@@ -179,6 +180,48 @@
       <div id="playersList" class="players-list"></div>
     </section>
 
+    <section id="cityView" class="city-view" hidden aria-label="Cidade (Lojas e Serviços)">
+      <div class="city-toolbar">
+        <div class="city-title-group">
+          <span class="city-title">Comerciantes da Cidade</span>
+          <span id="cityPlayerGold" class="city-gold-badge" hidden>Ouro: 0</span>
+        </div>
+        <div id="cityGmControls" class="city-gm-controls" hidden>
+          <label class="creatures-visibility-toggle" title="Quando ativo, a aba Cidade aparece para todos os jogadores na sala.">
+            <input id="cityVisibleToggle" type="checkbox">
+            <span>Cidade aberta</span>
+          </label>
+          <button id="toggleCityCatalogBtn" type="button" class="small-button">Catálogo geral</button>
+          <button id="addShopBtn" type="button" class="small-button primary">+ Comércio</button>
+        </div>
+      </div>
+
+      <div id="cityCatalogPanel" class="gm-tables-panel" hidden>
+        <p class="gm-tables-hint">Um item/serviço por linha no formato: <strong>Nome | Preço | Carga | Tipo (item ou servico) | Categoria</strong><br>Exemplo: <em>Espada Longa d6 | 10 | 1 | item | Ferreiro</em> • <em>Estadia (1 dia) | 2 | - | servico | Taverna</em></p>
+        <label class="gm-table-label">
+          <span>Catálogo geral da Cidade</span>
+          <textarea id="cityCatalogInput" rows="10"></textarea>
+        </label>
+        <div class="gm-tables-actions">
+          <button id="saveCityCatalogBtn" type="button" class="small-button primary">Salvar catálogo</button>
+          <button id="resetCityCatalogBtn" type="button" class="small-button">Restaurar padrão</button>
+        </div>
+      </div>
+
+      <div id="cityShopsList" class="city-shops-list"></div>
+
+      <div id="cityCartBar" class="city-cart-bar" hidden>
+        <div class="city-cart-summary">
+          <span id="cityCartCount">0 selecionado(s)</span>
+          <strong id="cityCartTotal">Total: 0 ouro</strong>
+        </div>
+        <div class="city-cart-actions">
+          <button id="cityCartClearBtn" type="button" class="small-button">Limpar</button>
+          <button id="cityCartBuyBtn" type="button" class="small-button primary">Comprar</button>
+        </div>
+      </div>
+    </section>
+
     <section id="shelterView" class="gm-notes-view" hidden aria-label="Abrigo (Notas e Baú compartilhados)">
       <div class="gm-folders-bar" id="shelterFoldersBar" aria-label="Pastas do Abrigo">
         <div id="shelterFoldersList" class="gm-folders-list"></div>
@@ -202,7 +245,7 @@
       <div id="shelterNotesPanel" hidden>
         <div class="gm-notes-toolbar">
           <button id="addShelterNote" type="button" class="gm-note-add" title="Adicionar nota" aria-label="Adicionar nota">+</button>
-          <span class="gm-notes-hint">Arraste pela barra superior para reordenar • Redimensione pelo canto inferior direito</span>
+          <span class="gm-notes-hint">Arraste pela alça superior para reordenar • Redimensione pelo canto inferior direito</span>
         </div>
         <div id="shelterNotesBoard" class="gm-notes-board"></div>
       </div>
@@ -216,20 +259,20 @@
       <div class="gm-notes-toolbar">
         <button id="addGmNote" type="button" class="gm-note-add" title="Adicionar nota" aria-label="Adicionar nota">+</button>
         <button id="toggleTablesEditorBtn" type="button" class="small-button">Listas de sorteio</button>
-        <span class="gm-notes-hint">Arraste pela barra superior para reordenar • Redimensione pelo canto inferior direito</span>
+        <span class="gm-notes-hint">Arraste pela alça superior para reordenar • Redimensione pelo canto inferior direito</span>
       </div>
       <div id="gmTablesPanel" class="gm-tables-panel" hidden>
-        <p class="gm-tables-hint">Um item por linha. Usado em "Sortear um desgraçado" e "Gerar trauma".</p>
+        <p class="gm-tables-hint">Um item por linha. Para definir a carga automática, use <strong>Nome do item | Carga</strong> (ex.: <em>Besta d8 | 2</em>). Usado em "Sortear um desgraçado" e "Gerar trauma".</p>
         <label class="gm-table-label">
-          <span>Armas iniciais</span>
+          <span>Armas iniciais (Item | Carga)</span>
           <textarea id="tableWeaponsInput" rows="5"></textarea>
         </label>
         <label class="gm-table-label">
-          <span>Armaduras iniciais</span>
+          <span>Armaduras iniciais (Item | Carga)</span>
           <textarea id="tableArmorsInput" rows="5"></textarea>
         </label>
         <label class="gm-table-label">
-          <span>Equipamentos iniciais</span>
+          <span>Equipamentos iniciais (Item | Carga)</span>
           <textarea id="tableEquipmentInput" rows="5"></textarea>
         </label>
         <label class="gm-table-label">

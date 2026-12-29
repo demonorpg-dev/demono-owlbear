@@ -8,6 +8,7 @@ const CONSULTA_NAMESPACE = "com.demono.character-sheet/consulta";
 const ROLLS_NAMESPACE = "com.demono.character-sheet/rolls";
 const CREATURES_NAMESPACE = "com.demono.character-sheet/creatures";
 const TABLES_NAMESPACE = "com.demono.character-sheet/tables";
+const CITY_NAMESPACE = "com.demono.character-sheet/city";
 const GM_SESSION_BACKUP_KEY = "demono-gm-session-backup";
 const MAX_ROLL_HISTORY = 50;
 const MAX_CHARACTER_SLOTS = 2;
@@ -17,13 +18,13 @@ const pasts = ["Adestrador(a) de Animais","Pedreiro","Artista de rua","Batedor(a
 const deformities = ["Nascido sem orelhas","Língua dividida como serpente","Olhos de tamanhos diferentes","Grande cicatriz aparente","Cicatrizes de queimaduras cobrindo partes do corpo","Cheiro estranho e ruim","Pele marcada de tatuagens","Manchas vermelhas no pescoço e rosto","Pele pálida, aparência cadavérica","Sobrancelha grossa única","Excesso de pelo","Pequena cauda","Grandes verrugas","Dedos extras nas mãos e pés","Dedos a menos numa mão","Pele de textura escamosa","Olho de vidro","Pequena corcunda","Nariz muito grande e curvo","Dedos fundidos nas mãos"];
 
 const DEFAULT_WEAPONS = [
-  "Adaga d4 (1) (Corpo a corpo / Arremesso)","Porrete d4 (1) (Corpo a corpo)","Espada Curta d4 (1) (Corpo a corpo)","Adaga d4 (1) (Corpo a corpo / Arremesso)","Porrete d4 (1) (Corpo a corpo)","Espada Curta d4 (1) (Corpo a corpo)","Foice d4 (1) (Corpo a corpo)","Cajado d4 (1) (Corpo a corpo)","Funda d4 (1) (Corpo a corpo)","Lança d6 (1) (Corpo a corpo / Arremesso)","Espada Longa d6 (1) (Corpo a corpo)","Maça d6 (1) (Corpo a corpo)","Lança d6 (1) (Corpo a corpo / Arremesso)","Espada Longa d6 (1) (Corpo a corpo)","Maça d6 (1) (Corpo a corpo)","Machado d6 (1) (Corpo a corpo)","Mangual d6 (1) (Corpo a corpo)","Arco Longo d6 (1) (Duas mãos, projétil)","Besta d8 (2) (Duas mãos, lento, projétil, recarregar)","Machado de Guerra d8 (2) (Corpo a corpo, pesado, duas mãos)"
+  "Adaga d4 (Corpo a corpo / Arremesso) | 1","Porrete d4 (Corpo a corpo) | 1","Espada Curta d4 (Corpo a corpo) | 1","Adaga d4 (Corpo a corpo / Arremesso) | 1","Porrete d4 (Corpo a corpo) | 1","Espada Curta d4 (Corpo a corpo) | 1","Foice d4 (Corpo a corpo) | 1","Cajado d4 (Corpo a corpo) | 1","Funda d4 (Corpo a corpo) | 1","Lança d6 (Corpo a corpo / Arremesso) | 1","Espada Longa d6 (Corpo a corpo) | 1","Maça d6 (Corpo a corpo) | 1","Lança d6 (Corpo a corpo / Arremesso) | 1","Espada Longa d6 (Corpo a corpo) | 1","Maça d6 (Corpo a corpo) | 1","Machado d6 (Corpo a corpo) | 1","Mangual d6 (Corpo a corpo) | 1","Arco Longo d6 (Duas mãos, projétil) | 1","Besta d8 (Duas mãos, lento, projétil, recarregar) | 2","Machado de Guerra d8 (Corpo a corpo, pesado, duas mãos) | 2"
 ];
 const DEFAULT_ARMORS = [
-  "Sem armadura","Sem armadura","Sem armadura","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro +1 (1)","Couro batido +2 (1) (-1 Agilidade)","Couro batido +2 (1) (-1 Agilidade)","Couro batido +2 (1) (-1 Agilidade)","Placa de metal +3 (2) (-2 Agilidade) (Pesada, barulhenta, aparar)","Escudo Madeira +1 (1)","Escudo Madeira +1 (1)","Escudo Madeira +1 (1)"
+  "Sem armadura | -","Sem armadura | -","Sem armadura | -","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro batido +2 | 1","Couro batido +2 | 1","Couro batido +2 | 1","Placa de metal +3 (-1 Agilidade, pesada, barulhenta) | 2","Escudo Madeira +1 (Aparar) | 1","Escudo Madeira +1 (Aparar) | 1","Escudo Madeira +1 (Aparar) | 1"
 ];
 const DEFAULT_EQUIPMENT = [
-  "Algemas (1)","Ânfora de óleo (500ml, 6h) (1)","Artefato de Feitiçaria (1 feitiço) (1)","Bastão de madeira (3 metros) (1)","Corda (15m) (1)","Curativos (kit básico, 1 ferimento grave) (1)","Escada (3m, corda com degraus de ripa) (2)","Espelho (pequeno, feito de aço) (1)","Estrepes (10 un, dano d4) (1)","Ferramentas de chaveiro (1)","Gancho de escalada (2)","Giz (-)","Graxa (gordura, 1 colher, 20g) (1)","Lampião a óleo (1)","Martelo (pequeno) (1)","Pé de Cabra (1)","Pederneira (pedra e aço) (1)","Pinos de ferro (12 un) (1)","Saco (capacidade 5 itens) (1)","Tochas (5 un, 1h) (1)"
+  "Algemas | 1","Ânfora de óleo (500ml, 6h) | 1","Artefato de Feitiçaria (1 feitiço) | 1","Bastão de madeira (3 metros) | 1","Corda (15m) | 1","Curativos (kit básico, 1 ferimento grave) | 1","Escada (3m, corda com degraus de ripa) | 2","Espelho (pequeno, feito de aço) | 1","Estrepes (10 un, dano d4) | 1","Ferramentas de chaveiro | 1","Gancho de escalada | 2","Giz | -","Graxa (gordura, 1 colher, 20g) | 1","Lampião a óleo | 1","Martelo (pequeno) | 1","Pé de Cabra | 1","Pederneira (pedra e aço) | 1","Pinos de ferro (12 un) | 1","Saco (capacidade 5 itens) | 1","Tochas (5 un, 1h) | 1"
 ];
 const DEFAULT_TRAUMAS = [
   "Paranoia da Escuridão: certeza de ser observado fora da luz; recusa ficar por último.",
@@ -48,12 +49,58 @@ const DEFAULT_TRAUMAS = [
   "Fenda na Mente: alucinações vívidas, sinos na cabeça e feridas que não existem."
 ];
 
+const DEFAULT_CITY_CATALOG = [
+  "Adaga d4 | 5 | 1 | item | Ferreiro",
+  "Espada Curta d4 | 5 | 1 | item | Ferreiro",
+  "Lança d6 | 10 | 1 | item | Ferreiro",
+  "Espada Longa d6 | 10 | 1 | item | Ferreiro",
+  "Machado d6 | 10 | 1 | item | Ferreiro",
+  "Machado de Guerra d8 | 20 | 2 | item | Ferreiro",
+  "Arco Longo d6 | 20 | 1 | item | Ferreiro",
+  "Besta d8 | 30 | 2 | item | Ferreiro",
+  "20 Flechas | 10 | 1 | item | Ferreiro",
+  "Arm. Peles (+1) | 10 | 1 | item | Ferreiro",
+  "Arm. Couraça (+2) | 20 | 2 | item | Ferreiro",
+  "Arm. Placas Metal (+3, -1 Agi) | 40 | 3 | item | Ferreiro",
+  "Escudo Madeira (+1) | 10 | 1 | item | Ferreiro",
+  "Ração de viagem (1 dia) | 1 | 1 | item | Taverna",
+  "Caneca de cerveja azeda | 1 | - | servico | Taverna",
+  "Refeição quente | 2 | - | servico | Taverna",
+  "Estadia (1 dia) | 5 | - | servico | Taverna",
+  "Tochas (5 un, 1h) | 5 | 1 | item | Taverna",
+  "Artefato de Feitiçaria (1 feitiço) | 25 | 1 | item | Feitiçaria",
+  "Ânfora de óleo (500ml, 6h) | 5 | 1 | item | Feitiçaria",
+  "Curativos (kit básico) | 5 | 1 | item | Capela",
+  "Bênção menor (cura 1 Sangue) | 10 | - | servico | Capela",
+  "Purificação (remove 1 Corrupção) | 25 | - | servico | Capela",
+  "Companhia simples | 5 | - | servico | Bordel",
+  "Noite completa | 15 | - | servico | Bordel"
+];
+
+function createDefaultShops() {
+  return [
+    { id: "shop-ferreiro", name: "Ferreiro", desc: "Compra e venda de armas e armaduras", category: "Ferreiro", visible: true, items: [] },
+    { id: "shop-taverna", name: "Taverna", desc: "Suprimentos e estadia por dia", category: "Taverna", visible: true, items: [] },
+    { id: "shop-feiticeiro", name: "Feiticeiro", desc: "Itens de feitiçaria disponíveis", category: "Feitiçaria", visible: false, items: [] },
+    { id: "shop-bordel", name: "Bordel", desc: "Valor dos serviços", category: "Bordel", visible: false, items: [] },
+    { id: "shop-capela", name: "Capela", desc: "Serviços e curas disponíveis", category: "Capela", visible: true, items: [] }
+  ];
+}
+
 let customTables = {
   weapons: [...DEFAULT_WEAPONS],
   armors: [...DEFAULT_ARMORS],
   equipment: [...DEFAULT_EQUIPMENT],
   traumas: [...DEFAULT_TRAUMAS]
 };
+
+let cityState = {
+  enabled: true,
+  catalog: [...DEFAULT_CITY_CATALOG],
+  shops: createDefaultShops()
+};
+let cityCart = {};
+let citySaveTimer = null;
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -99,6 +146,32 @@ function pick(a) { return a[die(a.length) - 1]; }
 function attrRoll() {
   const total = die(6) + die(6);
   return ({2:-3,3:-3,4:-2,5:-2,6:-1,7:-1,8:0,9:0,10:1,11:1,12:2})[total];
+}
+
+function parseTableEntry(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return { name: "", load: "" };
+  if (s.includes("|")) {
+    const parts = s.split("|");
+    const name = parts[0].trim();
+    const load = parts.slice(1).join("|").trim();
+    return { name, load };
+  }
+  const m = s.match(/\((\d+(?:[.,]\d+)?)\)\s*$/);
+  if (m) return { name: s, load: m[1] };
+  if (s.includes("(-)")) return { name: s, load: "-" };
+  return { name: s, load: "" };
+}
+
+function parseCityCatalogLine(line) {
+  const parts = String(line || "").split("|").map(p => p.trim());
+  const name = parts[0] || "";
+  if (!name) return null;
+  const price = Math.max(0, Number(parts[1]) || 0);
+  const load = parts[2] ?? "";
+  const type = String(parts[3] || "item").toLowerCase().startsWith("s") ? "servico" : "item";
+  const category = parts[4] || "";
+  return { name, price, load, type, category };
 }
 
 function sanitizeFilename(name) {
@@ -169,7 +242,7 @@ function blankCharacter() {
     name: "", age: "", past: "", deformity: "",
     physical: 0, agility: 0, will: 0, blood: 1, bloodMax: 1,
     weaponRight: "", weaponRightLoad: "", weaponLeft: "", weaponLeftLoad: "",
-    armor: "", armorLoad: "", traumas: Array(6).fill(""),
+    armor: "", armorRd: 0, armorLoad: "", traumas: Array(6).fill(""),
     corruption: 0, inventory: [], wealth: 0, notes: ""
   };
 }
@@ -182,6 +255,7 @@ function normalizeCharacter(raw) {
     merged.bloodMax = Number(raw.blood) || base.bloodMax;
   }
   if (raw.notes === undefined || raw.notes === null) merged.notes = "";
+  merged.armorRd = raw.armorRd !== undefined && raw.armorRd !== null && raw.armorRd !== "" ? Number(raw.armorRd) || 0 : 0;
   merged.traumas = Array.isArray(raw.traumas) ? raw.traumas.slice(0, 6) : Array(6).fill("");
   while (merged.traumas.length < 6) merged.traumas.push("");
   merged.inventory = Array.isArray(raw.inventory) ? raw.inventory : [];
@@ -201,15 +275,24 @@ function generatedCharacter() {
   c.will = attrRoll();
   c.blood = die(6);
   c.bloodMax = c.blood;
-  c.weaponRight = pick(customTables.weapons.length ? customTables.weapons : DEFAULT_WEAPONS);
-  c.armor = pick(customTables.armors.length ? customTables.armors : DEFAULT_ARMORS);
+
+  const wEntry = parseTableEntry(pick(customTables.weapons.length ? customTables.weapons : DEFAULT_WEAPONS));
+  c.weaponRight = wEntry.name;
+  c.weaponRightLoad = wEntry.load;
+
+  const aEntry = parseTableEntry(pick(customTables.armors.length ? customTables.armors : DEFAULT_ARMORS));
+  c.armor = aEntry.name;
+  c.armorLoad = aEntry.load;
+  const rdMatch = aEntry.name.match(/\+(\d+)/);
+  c.armorRd = rdMatch ? Number(rdMatch[1]) : 0;
+
   const eqList = customTables.equipment.length ? customTables.equipment : DEFAULT_EQUIPMENT;
   c.inventory = [
     { name: "Ração de viagem (3 dias, para 1 pessoa)", load: "" },
     { name: "Tocha (3 un, 1h)", load: "" },
     ...Array.from({ length: 4 }, () => {
-      const v = pick(eqList);
-      return { name: v, load: (v.match(/\((\d+)\)$/) || [])[1] || (v.includes("(-)") ? "-" : "") };
+      const eEntry = parseTableEntry(pick(eqList));
+      return { name: eEntry.name, load: eEntry.load };
     })
   ];
   c.wealth = (die(6) + die(6)) * 10;
@@ -235,15 +318,22 @@ function parseLoadValue(val) {
 
 function getLoadMetrics(charObj) {
   const c = charObj || character;
-  if (!c) return { totalLoad: 0, maxLoad: 9, excess: 0 };
+  if (!c) return { totalLoad: 0, maxLoad: 9, excess: 0, armorPenalty: 0 };
   const items = Array.isArray(c.inventory) ? c.inventory : [];
   const invLoad = items.reduce((sum, item) => sum + parseLoadValue(item?.load), 0);
-  const gearLoad = parseLoadValue(c.weaponLeftLoad) + parseLoadValue(c.weaponRightLoad) + parseLoadValue(c.armorLoad);
+  const armorLoadVal = parseLoadValue(c.armorLoad);
+  const gearLoad = parseLoadValue(c.weaponLeftLoad) + parseLoadValue(c.weaponRightLoad) + armorLoadVal;
   const totalLoad = invLoad + gearLoad;
   const physical = Number(c.physical) || 0;
   const maxLoad = 9 + physical;
   const excess = Math.max(0, totalLoad - maxLoad);
-  return { totalLoad, maxLoad, excess };
+  const armorPenalty = armorLoadVal >= 2 ? 1 : 0;
+  return { totalLoad, maxLoad, excess, armorPenalty };
+}
+
+function getAttrPenalty(attrKey, charObj) {
+  const { excess, armorPenalty } = getLoadMetrics(charObj);
+  return attrKey === "agility" ? excess + armorPenalty : excess;
 }
 
 function getEncumbranceMessage(excess) {
@@ -264,7 +354,7 @@ function updateBloodIndicator() {
 
 function updateLoadSummary() {
   if (!character) return;
-  const { totalLoad, maxLoad, excess } = getLoadMetrics(character);
+  const { totalLoad, maxLoad, excess, armorPenalty } = getLoadMetrics(character);
   const formattedTotal = Number.isInteger(totalLoad) ? totalLoad : Number(totalLoad.toFixed(1));
   const formattedExcess = Number.isInteger(excess) ? excess : Number(excess.toFixed(1));
 
@@ -276,9 +366,15 @@ function updateLoadSummary() {
 
   const alertEl = $("#encumbranceAlert");
   if (alertEl) {
+    const msgs = [];
     if (excess > 0) {
-      const msg = getEncumbranceMessage(excess);
-      alertEl.textContent = `Sobrecarga. Penalidade de -${formattedExcess} nos testes. ${msg}`;
+      msgs.push(`Sobrecarga. Penalidade de -${formattedExcess} nos testes. ${getEncumbranceMessage(excess)}`);
+    }
+    if (armorPenalty > 0) {
+      msgs.push(`Armadura pesada (Carga 2+): -1 em Agilidade.`);
+    }
+    if (msgs.length) {
+      alertEl.textContent = msgs.join(" ");
       alertEl.hidden = false;
     } else {
       alertEl.textContent = "";
@@ -287,8 +383,14 @@ function updateLoadSummary() {
   }
 
   $$("[data-penalty]").forEach(el => {
-    if (excess > 0) {
-      el.textContent = `-${formattedExcess}`;
+    const key = el.dataset.penalty;
+    const pen = getAttrPenalty(key, character);
+    if (pen > 0) {
+      const fmtPen = Number.isInteger(pen) ? pen : Number(pen.toFixed(1));
+      el.textContent = `-${fmtPen}`;
+      el.title = key === "agility" && armorPenalty > 0
+        ? (excess > 0 ? `Sobrecarga (-${formattedExcess}) + Armadura pesada (-1)` : "Armadura pesada (-1)")
+        : `Sobrecarga (-${formattedExcess})`;
       el.hidden = false;
     } else {
       el.textContent = "";
@@ -322,7 +424,8 @@ function saveGmSessionBackup() {
       creatures: creaturesState,
       consulta: consultaMarkdown,
       shelter: shelterState,
-      tables: customTables
+      tables: customTables,
+      city: cityState
     };
     localStorage.setItem(GM_SESSION_BACKUP_KEY, JSON.stringify(payload));
     const btn = $("#restoreGmSessionBtn");
@@ -339,7 +442,8 @@ function applyReadOnlyUI() {
   const onConsulta = viewingPlayerId === "consulta";
   const onRolls = viewingPlayerId === "rolls";
   const onCreatures = viewingPlayerId === "creatures";
-  const onSheet = !(onPlayers || onNotes || onShelter || onConsulta || onRolls || onCreatures);
+  const onCity = viewingPlayerId === "city";
+  const onSheet = !(onPlayers || onNotes || onShelter || onConsulta || onRolls || onCreatures || onCity);
 
   const sheet = $(".sheet");
   const playersView = $("#playersView");
@@ -348,6 +452,7 @@ function applyReadOnlyUI() {
   const consultaView = $("#consultaView");
   const rollsView = $("#rollsView");
   const creaturesView = $("#creaturesView");
+  const cityView = $("#cityView");
 
   if (sheet) sheet.hidden = !onSheet;
   if (playersView) playersView.hidden = !onPlayers;
@@ -356,6 +461,7 @@ function applyReadOnlyUI() {
   if (consultaView) consultaView.hidden = !onConsulta;
   if (rollsView) rollsView.hidden = !onRolls;
   if (creaturesView) creaturesView.hidden = !onCreatures;
+  if (cityView) cityView.hidden = !onCity;
 
   const ro = isReadOnly();
   if (sheet) sheet.classList.toggle("readonly", ro);
@@ -521,6 +627,22 @@ function renderInventory() {
       updateLoadSummary();
       scheduleSave();
     });
+    const toChestBtn = document.createElement("button");
+    toChestBtn.type = "button";
+    toChestBtn.className = "move-item-btn";
+    toChestBtn.textContent = "→ Baú";
+    toChestBtn.title = "Mover este item para o Baú do Abrigo";
+    toChestBtn.hidden = ro;
+    toChestBtn.addEventListener("click", async () => {
+      if (isReadOnly()) return;
+      const [moved] = character.inventory.splice(i, 1);
+      shelterState.chest.push({ name: moved?.name ?? "", load: moved?.load ?? "" });
+      renderInventory();
+      updateLoadSummary();
+      scheduleSave();
+      await saveShelter();
+      if (viewingPlayerId === "shelter") renderShelterChest();
+    });
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "remove";
@@ -534,7 +656,7 @@ function renderInventory() {
       updateLoadSummary();
       scheduleSave();
     });
-    row.append(num, name, load, remove);
+    row.append(num, name, load, toChestBtn, remove);
     root.append(row);
   });
 }
@@ -607,6 +729,7 @@ function selectPlayerTab(playerId, party) {
   if (playerId === "consulta") { applyReadOnlyUI(); renderConsulta(); updateGMPanel(party); return; }
   if (playerId === "rolls") { applyReadOnlyUI(); renderRolls(); updateGMPanel(party); return; }
   if (playerId === "creatures") { applyReadOnlyUI(); renderCreatures(); updateGMPanel(party); return; }
+  if (playerId === "city") { applyReadOnlyUI(); renderCity(); updateGMPanel(party); return; }
 
   if (playerId === "self-0" || playerId === "self") {
     activeSlotIndex = 0;
@@ -645,9 +768,14 @@ function updateGMPanel(party) {
   tabsRoot.innerHTML = "";
 
   const otherPlayers = isGM ? (party || []).filter(p => p.id !== myPlayerId) : [];
-  const specialTabs = new Set(["self", "self-0", "self-1", "players", "gm-notes", "shelter", "consulta", "rolls", "creatures"]);
+  const specialTabs = new Set(["self", "self-0", "self-1", "players", "gm-notes", "shelter", "consulta", "rolls", "creatures", "city"]);
 
   if ((previous === "gm-notes" || previous === "creatures" || previous === "players") && !isGM) {
+    viewingPlayerId = "self-0";
+    activeSlotIndex = 0;
+    character = mySlots[0] || blankCharacter();
+    render();
+  } else if (previous === "city" && !isGM && !cityState.enabled) {
     viewingPlayerId = "self-0";
     activeSlotIndex = 0;
     character = mySlots[0] || blankCharacter();
@@ -730,6 +858,10 @@ function updateGMPanel(party) {
     tabsRoot.append(createTab("players", "Jogadores", ""));
   }
 
+  if (isGM || cityState.enabled) {
+    tabsRoot.append(createTab("city", "Cidade", "⚖"));
+  }
+
   tabsRoot.append(createTab("shelter", "Abrigo", "🏠︎"));
 }
 
@@ -746,21 +878,48 @@ function renderPlayersList(party) {
     const slots = Array.isArray(p.metadata?.[SLOTS_NAMESPACE]) && p.metadata[SLOTS_NAMESPACE].length
       ? p.metadata[SLOTS_NAMESPACE]
       : [p.metadata?.[NAMESPACE]];
-    slots.forEach((sheet, idx) => {
-      const charName = (sheet?.name && sheet.name.trim()) ? sheet.name.trim() : `Desgraçado sem nome`;
+    slots.forEach((rawSheet, idx) => {
+      const sheet = normalizeCharacter(rawSheet);
+      const charName = (sheet.name && sheet.name.trim()) ? sheet.name.trim() : `Desgraçado sem nome`;
       const ownerName = p.name || "Jogador";
+      const { excess, armorPenalty } = getLoadMetrics(sheet);
+      const fmtExcess = Number.isInteger(excess) ? excess : Number(excess.toFixed(1));
+
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "player-card-btn";
+
       const info = document.createElement("div");
       info.className = "player-card-info";
+
       const charEl = document.createElement("div");
       charEl.className = "player-card-char";
       charEl.textContent = charName;
+
       const ownerEl = document.createElement("div");
       ownerEl.className = "player-card-owner";
       ownerEl.textContent = `Jogador: ${ownerName} • Ficha ${idx + 1}`;
-      info.append(charEl, ownerEl);
+
+      const statsEl = document.createElement("div");
+      statsEl.className = "player-card-stats";
+      const addPill = (text, isPenalty = false) => {
+        const pill = document.createElement("span");
+        pill.className = "player-stat-pill" + (isPenalty ? " penalty" : "");
+        pill.textContent = text;
+        statsEl.append(pill);
+      };
+
+      addPill(`FÍS ${sheet.physical}`);
+      addPill(`AGI ${sheet.agility}`);
+      addPill(`VON ${sheet.will}`);
+      addPill(`Sangue ${sheet.blood}/${sheet.bloodMax}`);
+      addPill(`RD ${sheet.armorRd || 0}`);
+      addPill(`Corrupção ${sheet.corruption}/36`);
+      if (excess > 0) addPill(`Carga -${fmtExcess}`, true);
+      if (armorPenalty > 0) addPill(`Arm. Pesada -1 AGI`, true);
+
+      info.append(charEl, ownerEl, statsEl);
+
       const openEl = document.createElement("span");
       openEl.className = "player-card-open";
       openEl.textContent = "Abrir ficha →";
@@ -832,7 +991,7 @@ if (restoreGmSessionBtn) {
       const data = JSON.parse(raw);
       const when = data.savedAt ? new Date(data.savedAt).toLocaleString("pt-BR") : "";
       const msg = when
-        ? `Restaurar o backup local da sessão de ${when}?\nIsso substituirá Consulta, Arauto, Criaturas, Abrigo e Listas de Sorteio.`
+        ? `Restaurar o backup local da sessão de ${when}?\nIsso substituirá Consulta, Arauto, Criaturas, Abrigo, Cidade e Listas de Sorteio.`
         : "Restaurar o último backup local da sessão do mestre?";
       if (!confirm(msg)) return;
 
@@ -859,11 +1018,16 @@ if (restoreGmSessionBtn) {
         populateTablesEditor();
         await saveTables();
       }
+      if (data.city) {
+        cityState = normalizeCity(data.city);
+        await saveCity();
+      }
 
       if (viewingPlayerId === "gm-notes") renderGmNotes();
       if (viewingPlayerId === "creatures") renderCreatures();
       if (viewingPlayerId === "consulta") renderConsulta();
       if (viewingPlayerId === "shelter") renderShelter();
+      if (viewingPlayerId === "city") renderCity();
     } catch (e) {
       alert("Não foi possível restaurar a sessão: " + e.message);
     }
@@ -940,13 +1104,14 @@ async function exportCharacter() {
     }
     const payload = {
       game: "DEMONO",
-      version: 5,
+      version: 6,
       type: "gm-archive",
       gmNotes: { folders: gmFolders, activeFolderId: activeGmFolderId },
       creatures: creaturesState,
       consulta: consultaMarkdown,
       shelter: shelterState,
       tables: customTables,
+      city: cityState,
       players: playersData
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -975,7 +1140,7 @@ function importCharacter(file) {
     try {
       const data = JSON.parse(reader.result);
       if (isGM && data?.type === "gm-archive") {
-        if (!confirm("Importar o Arquivo do Mestre e substituir Arauto, Criaturas, Consulta, Listas de Sorteio e Abrigo (Baú)?")) return;
+        if (!confirm("Importar o Arquivo do Mestre e substituir Arauto, Criaturas, Consulta, Listas de Sorteio, Cidade e Abrigo (Baú)?")) return;
         gmFolders = normalizeGmFolders(data.gmNotes);
         activeGmFolderId = gmFolders[0].id;
         gmNotes = gmFolders[0].notes;
@@ -993,12 +1158,17 @@ function importCharacter(file) {
           populateTablesEditor();
           await saveTables();
         }
+        if (data.city) {
+          cityState = normalizeCity(data.city);
+          await saveCity();
+        }
         await saveGmNotes();
         await saveCreatures();
         if (viewingPlayerId === "gm-notes") renderGmNotes();
         if (viewingPlayerId === "creatures") renderCreatures();
         if (viewingPlayerId === "consulta") renderConsulta();
         if (viewingPlayerId === "shelter") renderShelter();
+        if (viewingPlayerId === "city") renderCity();
         return;
       }
       if (isReadOnly()) return;
@@ -1054,6 +1224,7 @@ if (OBR.isAvailable) {
     await loadConsulta();
     await loadRolls();
     await loadTables();
+    await loadCity();
 
     if (isGM) {
       await loadGmNotes();
@@ -1091,11 +1262,16 @@ if (OBR.isAvailable) {
           customTables = normalizeTables(meta[TABLES_NAMESPACE]);
           populateTablesEditor();
         }
+        if (meta?.[CITY_NAMESPACE]) {
+          cityState = normalizeCity(meta[CITY_NAMESPACE]);
+          updateGMPanel([]);
+          if (viewingPlayerId === "city") renderCity();
+        }
       });
     }
   });
 } else {
-  Promise.all([loadShelter(), loadConsulta(), loadRolls(), loadTables()]).then(() => {
+  Promise.all([loadShelter(), loadConsulta(), loadRolls(), loadTables(), loadCity()]).then(() => {
     loadCharacter();
     viewingPlayerId = "self-0";
     updateGMPanel([]);
@@ -1103,12 +1279,468 @@ if (OBR.isAvailable) {
   });
 }
 
-// ===== Helpers para notas com formatação (T / B / I) e colunas automáticas =====
-function normalizeNoteCols(val) {
-  const n = Number(val);
-  return (n === 4 || n === 6 || n === 12) ? n : 6;
+// ===== Aba Cidade (Lojas, Visibilidade Individual, Sorteio e Carrinho) =====
+function normalizeCity(raw) {
+  if (!raw || typeof raw !== "object") {
+    return { enabled: true, catalog: [...DEFAULT_CITY_CATALOG], shops: createDefaultShops() };
+  }
+  const catalog = Array.isArray(raw.catalog) && raw.catalog.length
+    ? raw.catalog.map(s => String(s || "").trim()).filter(Boolean)
+    : [...DEFAULT_CITY_CATALOG];
+  const shops = Array.isArray(raw.shops)
+    ? raw.shops.map(s => ({
+        id: s?.id || String(Date.now() + Math.random()),
+        name: typeof s?.name === "string" && s.name.trim() ? s.name.trim() : "Comércio",
+        desc: typeof s?.desc === "string" ? s.desc : "",
+        category: typeof s?.category === "string" ? s.category : "",
+        visible: s?.visible !== false,
+        items: Array.isArray(s?.items)
+          ? s.items.map(it => ({
+              id: it?.id || String(Date.now() + Math.random()),
+              name: typeof it?.name === "string" ? it.name : "",
+              price: Math.max(0, Number(it?.price) || 0),
+              load: typeof it?.load === "string" ? it.load : (it?.load ?? ""),
+              type: it?.type === "servico" ? "servico" : "item"
+            }))
+          : []
+      }))
+    : createDefaultShops();
+  return { enabled: raw.enabled !== false, catalog, shops };
 }
 
+function scheduleSaveCity() {
+  clearTimeout(citySaveTimer);
+  citySaveTimer = setTimeout(saveCity, 250);
+}
+
+async function saveCity() {
+  try {
+    saveGmSessionBackup();
+    localStorage.setItem("demono-city", JSON.stringify(cityState));
+    if (inOwlbear && OBR.room?.setMetadata) {
+      await OBR.room.setMetadata({ [CITY_NAMESPACE]: cityState });
+    }
+  } catch (e) { console.error(e); }
+}
+
+async function loadCity() {
+  try {
+    let raw = null;
+    if (inOwlbear && OBR.room?.getMetadata) {
+      const meta = await OBR.room.getMetadata();
+      raw = meta?.[CITY_NAMESPACE];
+    } else {
+      const s = localStorage.getItem("demono-city");
+      raw = s ? JSON.parse(s) : null;
+    }
+    cityState = normalizeCity(raw);
+  } catch (e) {
+    console.error(e);
+    cityState = normalizeCity(null);
+  }
+}
+
+function getCityCartDetails() {
+  const entries = [];
+  let total = 0;
+  let count = 0;
+  cityState.shops.forEach(shop => {
+    shop.items.forEach(item => {
+      const qty = Number(cityCart[item.id]) || 0;
+      if (qty > 0) {
+        entries.push({ shopName: shop.name, item, qty });
+        total += item.price * qty;
+        count += qty;
+      }
+    });
+  });
+  return { entries, total, count };
+}
+
+function updateCityCartBar() {
+  const bar = $("#cityCartBar");
+  const goldBadge = $("#cityPlayerGold");
+  if (goldBadge) {
+    goldBadge.hidden = isGM;
+    if (!isGM) {
+      const activeChar = mySlots[activeSlotIndex] || character;
+      goldBadge.textContent = `Ouro: ${Number(activeChar?.wealth) || 0}`;
+    }
+  }
+  if (!bar) return;
+  if (isGM) { bar.hidden = true; return; }
+  const { total, count } = getCityCartDetails();
+  bar.hidden = count === 0;
+  const countEl = $("#cityCartCount");
+  const totalEl = $("#cityCartTotal");
+  if (countEl) countEl.textContent = `${count} selecionado(s)`;
+  if (totalEl) totalEl.textContent = `Total: ${total} ouro`;
+}
+
+function rollRandomShopItems(shop, qty) {
+  const parsed = cityState.catalog.map(parseCityCatalogLine).filter(Boolean);
+  if (!parsed.length) return;
+  const cat = String(shop.category || "").trim().toLowerCase();
+  let pool = cat ? parsed.filter(i => i.category.toLowerCase() === cat) : parsed;
+  if (!pool.length) pool = parsed;
+  const shuffled = [...pool].sort(() => (die(1000) - 500));
+  const picked = shuffled.slice(0, Math.max(1, Math.min(qty, shuffled.length)));
+  shop.items = picked.map(p => ({
+    id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
+    name: p.name,
+    price: p.price,
+    load: p.load,
+    type: p.type
+  }));
+}
+
+function renderCity() {
+  const gmControls = $("#cityGmControls");
+  const toggleVisible = $("#cityVisibleToggle");
+  const catalogInput = $("#cityCatalogInput");
+  const list = $("#cityShopsList");
+  if (!list) return;
+
+  if (gmControls) gmControls.hidden = !isGM;
+  if (toggleVisible) toggleVisible.checked = Boolean(cityState.enabled);
+  if (catalogInput && document.activeElement !== catalogInput) {
+    catalogInput.value = cityState.catalog.join("\n");
+  }
+
+  const shopsToShow = isGM ? cityState.shops : cityState.shops.filter(s => s.visible);
+  list.innerHTML = "";
+
+  if (!shopsToShow.length) {
+    list.innerHTML = `<div class="city-empty">${isGM ? 'Nenhum comércio cadastrado. Clique em "+ Comércio".' : 'Nenhum comércio aberto no momento.'}</div>`;
+    updateCityCartBar();
+    return;
+  }
+
+  shopsToShow.forEach(shop => {
+    const card = document.createElement("div");
+    card.className = "city-shop-card" + (!shop.visible ? " hidden-shop" : "");
+
+    const header = document.createElement("div");
+    header.className = "city-shop-header";
+
+    const heading = document.createElement("div");
+    heading.className = "city-shop-heading";
+    const nameEl = document.createElement("div");
+    nameEl.className = "city-shop-name";
+    nameEl.textContent = shop.name + (!shop.visible && isGM ? " (Oculto)" : "");
+    const descEl = document.createElement("div");
+    descEl.className = "city-shop-desc";
+    descEl.textContent = shop.desc || (shop.category ? `Categoria: ${shop.category}` : "");
+    heading.append(nameEl, descEl);
+    header.append(heading);
+
+    if (isGM) {
+      const actions = document.createElement("div");
+      actions.className = "city-shop-gm-actions";
+
+      const visLabel = document.createElement("label");
+      visLabel.className = "creatures-visibility-toggle";
+      visLabel.title = "Exibir ou ocultar este comércio dos jogadores";
+      const visChk = document.createElement("input");
+      visChk.type = "checkbox";
+      visChk.checked = Boolean(shop.visible);
+      visChk.addEventListener("change", () => {
+        shop.visible = visChk.checked;
+        renderCity();
+        scheduleSaveCity();
+      });
+      const visSpan = document.createElement("span");
+      visSpan.textContent = "Visível";
+      visLabel.append(visChk, visSpan);
+
+      const qtyInput = document.createElement("input");
+      qtyInput.type = "number";
+      qtyInput.min = "1";
+      qtyInput.max = "20";
+      qtyInput.value = "3";
+      qtyInput.className = "city-qty-input";
+      qtyInput.title = "Quantidade de itens/serviços para sortear";
+
+      const rollBtn = document.createElement("button");
+      rollBtn.type = "button";
+      rollBtn.className = "small-button";
+      rollBtn.textContent = "Sortear";
+      rollBtn.title = "Sortear itens aleatórios do catálogo geral para este comércio";
+      rollBtn.addEventListener("click", () => {
+        const qty = Math.max(1, Number(qtyInput.value) || 3);
+        rollRandomShopItems(shop, qty);
+        renderCity();
+        scheduleSaveCity();
+      });
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "small-button";
+      editBtn.textContent = "Editar";
+      editBtn.addEventListener("click", () => {
+        const newName = prompt("Nome do comércio:", shop.name);
+        if (!newName || !newName.trim()) return;
+        const newDesc = prompt("Descrição curta:", shop.desc || "") ?? shop.desc;
+        const newCat = prompt("Categoria no catálogo (para o sorteio):", shop.category || "") ?? shop.category;
+        shop.name = newName.trim();
+        shop.desc = newDesc.trim();
+        shop.category = newCat.trim();
+        renderCity();
+        scheduleSaveCity();
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "creature-remove-btn";
+      delBtn.textContent = "×";
+      delBtn.title = "Remover comércio";
+      delBtn.addEventListener("click", () => {
+        if (!confirm(`Remover "${shop.name}"?`)) return;
+        cityState.shops = cityState.shops.filter(s => s.id !== shop.id);
+        renderCity();
+        scheduleSaveCity();
+      });
+
+      actions.append(visLabel, qtyInput, rollBtn, editBtn, delBtn);
+      header.append(actions);
+    }
+
+    const itemsList = document.createElement("div");
+    itemsList.className = "city-items-list";
+
+    if (!shop.items.length) {
+      const empty = document.createElement("div");
+      empty.className = "city-item-meta";
+      empty.textContent = "Nenhum item ou serviço disponível no momento.";
+      itemsList.append(empty);
+    } else {
+      shop.items.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "city-item-row";
+
+        const info = document.createElement("div");
+        info.className = "city-item-info";
+        const iName = document.createElement("span");
+        iName.className = "city-item-name";
+        iName.textContent = item.name;
+        const iMeta = document.createElement("span");
+        iMeta.className = "city-item-meta";
+        const typeLabel = item.type === "servico" ? "Serviço" : "Item";
+        const loadPart = item.type === "item" && item.load ? ` • Carga ${item.load}` : "";
+        iMeta.textContent = `${item.price} ouro • ${typeLabel}${loadPart}`;
+        info.append(iName, iMeta);
+
+        const controls = document.createElement("div");
+        controls.className = "city-item-controls";
+
+        if (!isGM) {
+          const minus = document.createElement("button");
+          minus.type = "button";
+          minus.className = "city-cart-btn";
+          minus.textContent = "−";
+          minus.addEventListener("click", () => {
+            const cur = Number(cityCart[item.id]) || 0;
+            if (cur <= 1) delete cityCart[item.id];
+            else cityCart[item.id] = cur - 1;
+            qtySpan.textContent = String(Number(cityCart[item.id]) || 0);
+            updateCityCartBar();
+          });
+
+          const qtySpan = document.createElement("span");
+          qtySpan.className = "city-cart-qty";
+          qtySpan.textContent = String(Number(cityCart[item.id]) || 0);
+
+          const plus = document.createElement("button");
+          plus.type = "button";
+          plus.className = "city-cart-btn";
+          plus.textContent = "+";
+          plus.addEventListener("click", () => {
+            cityCart[item.id] = (Number(cityCart[item.id]) || 0) + 1;
+            qtySpan.textContent = String(cityCart[item.id]);
+            updateCityCartBar();
+          });
+
+          controls.append(minus, qtySpan, plus);
+        }
+
+        if (isGM) {
+          const rmItem = document.createElement("button");
+          rmItem.type = "button";
+          rmItem.className = "remove";
+          rmItem.textContent = "×";
+          rmItem.title = "Remover item da loja";
+          rmItem.addEventListener("click", () => {
+            shop.items = shop.items.filter(x => x.id !== item.id);
+            renderCity();
+            scheduleSaveCity();
+          });
+          controls.append(rmItem);
+        }
+
+        row.append(info, controls);
+        itemsList.append(row);
+      });
+    }
+
+    card.append(header, itemsList);
+
+    if (isGM) {
+      const addRow = document.createElement("div");
+      addRow.className = "city-add-item-row";
+      const inName = document.createElement("input");
+      inName.placeholder = "Nome do item ou serviço";
+      const inPrice = document.createElement("input");
+      inPrice.type = "number";
+      inPrice.min = "0";
+      inPrice.placeholder = "Ouro";
+      inPrice.style.width = "64px";
+      const inLoad = document.createElement("input");
+      inLoad.placeholder = "Carga";
+      inLoad.style.width = "56px";
+      const inType = document.createElement("select");
+      inType.innerHTML = `<option value="item">Item</option><option value="servico">Serviço</option>`;
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "small-button";
+      addBtn.textContent = "+ Adicionar";
+      addBtn.addEventListener("click", () => {
+        const name = inName.value.trim();
+        if (!name) return;
+        shop.items.push({
+          id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
+          name,
+          price: Math.max(0, Number(inPrice.value) || 0),
+          load: inLoad.value.trim(),
+          type: inType.value === "servico" ? "servico" : "item"
+        });
+        renderCity();
+        scheduleSaveCity();
+      });
+      addRow.append(inName, inPrice, inLoad, inType, addBtn);
+      card.append(addRow);
+    }
+
+    list.append(card);
+  });
+
+  updateCityCartBar();
+}
+
+const cityVisibleToggle = $("#cityVisibleToggle");
+if (cityVisibleToggle) {
+  cityVisibleToggle.addEventListener("change", () => {
+    if (!isGM) return;
+    cityState.enabled = cityVisibleToggle.checked;
+    scheduleSaveCity();
+  });
+}
+
+const toggleCityCatalogBtn = $("#toggleCityCatalogBtn");
+const cityCatalogPanel = $("#cityCatalogPanel");
+if (toggleCityCatalogBtn && cityCatalogPanel) {
+  toggleCityCatalogBtn.addEventListener("click", () => {
+    cityCatalogPanel.hidden = !cityCatalogPanel.hidden;
+    if (!cityCatalogPanel.hidden) {
+      const inp = $("#cityCatalogInput");
+      if (inp) inp.value = cityState.catalog.join("\n");
+    }
+  });
+}
+
+const saveCityCatalogBtn = $("#saveCityCatalogBtn");
+if (saveCityCatalogBtn) {
+  saveCityCatalogBtn.addEventListener("click", async () => {
+    if (!isGM) return;
+    const inp = $("#cityCatalogInput");
+    const lines = (inp ? inp.value : "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    cityState.catalog = lines.length ? lines : [...DEFAULT_CITY_CATALOG];
+    await saveCity();
+    if (cityCatalogPanel) cityCatalogPanel.hidden = true;
+  });
+}
+
+const resetCityCatalogBtn = $("#resetCityCatalogBtn");
+if (resetCityCatalogBtn) {
+  resetCityCatalogBtn.addEventListener("click", async () => {
+    if (!isGM || !confirm("Restaurar o catálogo geral da Cidade para o padrão?")) return;
+    cityState.catalog = [...DEFAULT_CITY_CATALOG];
+    const inp = $("#cityCatalogInput");
+    if (inp) inp.value = cityState.catalog.join("\n");
+    await saveCity();
+  });
+}
+
+const addShopBtn = $("#addShopBtn");
+if (addShopBtn) {
+  addShopBtn.addEventListener("click", () => {
+    if (!isGM) return;
+    const name = prompt("Nome do novo comércio:", "Novo Comércio");
+    if (!name || !name.trim()) return;
+    const desc = prompt("Descrição curta (ex.: Compra e venda):", "") || "";
+    const category = prompt("Categoria no catálogo (para o sorteio):", name.trim()) || "";
+    cityState.shops.push({
+      id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
+      name: name.trim(),
+      desc: desc.trim(),
+      category: category.trim(),
+      visible: false,
+      items: []
+    });
+    renderCity();
+    scheduleSaveCity();
+  });
+}
+
+const cityCartClearBtn = $("#cityCartClearBtn");
+if (cityCartClearBtn) {
+  cityCartClearBtn.addEventListener("click", () => {
+    cityCart = {};
+    renderCity();
+  });
+}
+
+const cityCartBuyBtn = $("#cityCartBuyBtn");
+if (cityCartBuyBtn) {
+  cityCartBuyBtn.addEventListener("click", async () => {
+    if (isGM) return;
+    const targetChar = mySlots[activeSlotIndex] || character;
+    if (!targetChar) return;
+    const { entries, total, count } = getCityCartDetails();
+    if (count === 0) return;
+    const currentGold = Number(targetChar.wealth) || 0;
+    if (currentGold < total) {
+      alert(`Ouro insuficiente! Total: ${total} ouro • Seu ouro: ${currentGold}.`);
+      return;
+    }
+    if (!confirm(`Confirmar compra de ${count} item(ns)/serviço(s) por ${total} ouro?`)) return;
+
+    targetChar.wealth = currentGold - total;
+    const boughtSummary = [];
+    entries.forEach(({ item, qty }) => {
+      if (item.type === "item") {
+        for (let i = 0; i < qty; i++) {
+          targetChar.inventory.push({ name: item.name, load: item.load ?? "" });
+        }
+      }
+      boughtSummary.push(`${qty}x ${item.name}`);
+    });
+
+    cityCart = {};
+    mySlots[activeSlotIndex] = targetChar;
+    character = targetChar;
+    await saveCharacter();
+    await recordRoll({
+      kind: "Compra na Cidade",
+      formula: `${boughtSummary.join(", ")} (-${total} ouro)`,
+      total: `-${total}`,
+      isDamage: false
+    });
+    renderCity();
+    updateLoadSummary();
+  });
+}
+
+// ===== Notas com formatação (T / B / I) e ajuste manual livre =====
 function escapeHtmlBasic(str) {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -1128,7 +1760,7 @@ function createGmNote() {
     id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
     text: "",
     html: "",
-    cols: 6,
+    width: "320px",
     height: "160px"
   };
 }
@@ -1138,22 +1770,22 @@ function normalizeNoteItem(n) {
     id: n?.id || String(Date.now() + Math.random()),
     text: typeof n?.text === "string" ? n.text : "",
     html: typeof n?.html === "string" ? n.html : "",
-    cols: normalizeNoteCols(n?.cols),
+    width: typeof n?.width === "string" && n.width ? n.width : "320px",
     height: typeof n?.height === "string" && n.height ? n.height : "160px"
   };
 }
 
 function buildNoteCard({ note, listRef, onRemove, onReorder, onSave, placeholder, boardSelector }) {
   const card = document.createElement("div");
-  const cols = normalizeNoteCols(note.cols);
-  card.className = `gm-note-card col-${cols}`;
+  card.className = "gm-note-card";
   card.dataset.noteId = note.id;
   card.draggable = false;
+  if (note.width) card.style.width = note.width;
   if (note.height) card.style.height = note.height;
 
   const header = document.createElement("div");
   header.className = "gm-note-header";
-  header.title = "Arraste pela barra superior para reordenar";
+  header.title = "Arraste pela alça superior para reordenar";
 
   const dragHandle = document.createElement("span");
   dragHandle.className = "gm-note-drag";
@@ -1200,34 +1832,7 @@ function buildNoteCard({ note, listRef, onRemove, onReorder, onSave, placeholder
   const btnBold = makeFmtBtn("B", "Negrito", () => execFormat("bold"));
   const btnItalic = makeFmtBtn("I", "Itálico", () => execFormat("italic"));
 
-  const sep = document.createElement("span");
-  sep.className = "gm-note-tool-sep";
-
-  const colButtons = [];
-  const makeColBtn = (colValue, label, title) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "gm-note-tool-btn" + (cols === colValue ? " active" : "");
-    btn.textContent = label;
-    btn.title = title;
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      note.cols = colValue;
-      card.classList.remove("col-4", "col-6", "col-12");
-      card.classList.add(`col-${colValue}`);
-      colButtons.forEach(({ val, el }) => el.classList.toggle("active", val === colValue));
-      onSave();
-    });
-    colButtons.push({ val: colValue, el: btn });
-    return btn;
-  };
-
-  tools.append(
-    btnTitle, btnBold, btnItalic, sep,
-    makeColBtn(4, "1/3", "Largura: 1/3 da linha"),
-    makeColBtn(6, "1/2", "Largura: 1/2 da linha"),
-    makeColBtn(12, "100%", "Largura: linha inteira")
-  );
+  tools.append(btnTitle, btnBold, btnItalic);
 
   const removeBtn = document.createElement("button");
   removeBtn.type = "button";
@@ -1238,7 +1843,6 @@ function buildNoteCard({ note, listRef, onRemove, onReorder, onSave, placeholder
 
   header.append(dragHandle, tools, removeBtn);
 
-  // Arrastar apenas pela barra/alça superior
   dragHandle.addEventListener("mousedown", () => { card.draggable = true; });
   dragHandle.addEventListener("mouseup", () => { card.draggable = false; });
 
@@ -1276,7 +1880,6 @@ function buildNoteCard({ note, listRef, onRemove, onReorder, onSave, placeholder
     onSave();
   });
 
-  // Cola apenas texto puro para proteger a estética do Demono
   editor.addEventListener("paste", (e) => {
     e.preventDefault();
     const text = (e.clipboardData || window.clipboardData).getData("text/plain");
@@ -1293,7 +1896,8 @@ function buildNoteCard({ note, listRef, onRemove, onReorder, onSave, placeholder
     let initialized = false;
     const ro = new ResizeObserver(() => {
       if (!initialized) { initialized = true; return; }
-      if (card.style.height && card.style.height !== note.height) {
+      if (card.style.width !== note.width || card.style.height !== note.height) {
+        note.width = card.style.width;
         note.height = card.style.height;
         onSave();
       }
@@ -1482,7 +2086,7 @@ if (resetTablesBtn) {
 }
 
 function normalizeShelter(raw) {
-  const chest = Array.isArray(raw?.chest) ? raw.chest.map(i => ({ name: i?.name ?? "" })) : [];
+  const chest = Array.isArray(raw?.chest) ? raw.chest.map(i => ({ name: i?.name ?? "", load: i?.load ?? "" })) : [];
   const chestGold = Number(raw?.chestGold) || 0;
   const folders = Array.isArray(raw?.folders)
     ? raw.folders.map(f => ({
@@ -1532,6 +2136,31 @@ function renderShelterChest() {
       shelterState.chest[i].name = name.value;
       scheduleSaveShelter();
     });
+    const load = document.createElement("input");
+    load.value = item.load ?? "";
+    load.placeholder = "Carga";
+    load.className = "chest-item-load";
+    load.addEventListener("input", () => {
+      shelterState.chest[i].load = load.value;
+      scheduleSaveShelter();
+    });
+    const toBagBtn = document.createElement("button");
+    toBagBtn.type = "button";
+    toBagBtn.className = "move-item-btn";
+    toBagBtn.textContent = "← Mochila";
+    toBagBtn.title = "Mover este item para a Mochila da ficha ativa";
+    toBagBtn.hidden = isGM;
+    toBagBtn.addEventListener("click", async () => {
+      const targetChar = mySlots[activeSlotIndex] || character;
+      if (!targetChar) return;
+      const [moved] = shelterState.chest.splice(i, 1);
+      targetChar.inventory.push({ name: moved?.name ?? "", load: moved?.load ?? "" });
+      mySlots[activeSlotIndex] = targetChar;
+      character = targetChar;
+      renderShelterChest();
+      await saveShelter();
+      await saveCharacter();
+    });
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "remove";
@@ -1542,7 +2171,7 @@ function renderShelterChest() {
       renderShelterChest();
       scheduleSaveShelter();
     });
-    row.append(num, name, remove);
+    row.append(num, name, load, toBagBtn, remove);
     root.append(row);
   });
 }
@@ -1629,7 +2258,7 @@ function renderShelter() {
   else renderShelterNotes();
 }
 const addChestItemBtn = $("#addChestItem");
-if (addChestItemBtn) { addChestItemBtn.addEventListener("click", () => { shelterState.chest.push({ name: "" }); renderShelterChest(); scheduleSaveShelter(); }); }
+if (addChestItemBtn) { addChestItemBtn.addEventListener("click", () => { shelterState.chest.push({ name: "", load: "" }); renderShelterChest(); scheduleSaveShelter(); }); }
 const addShelterFolderBtn = $("#addShelterFolder");
 if (addShelterFolderBtn) {
   addShelterFolderBtn.addEventListener("click", () => {
@@ -1850,18 +2479,20 @@ async function recordRoll({ kind, formula, total, isDamage }) {
 function rollAttribute(attrKey) {
   if (isReadOnly() || !character) return;
   const mod = Number(character[attrKey]) || 0;
-  const { excess } = getLoadMetrics(character);
-  const penalty = excess > 0 ? excess : 0;
-  const fmtPen = Number.isInteger(penalty) ? penalty : Number(penalty.toFixed(1));
+  const { excess, armorPenalty } = getLoadMetrics(character);
+  const totalPenalty = attrKey === "agility" ? excess + armorPenalty : excess;
+  const fmtExcess = Number.isInteger(excess) ? excess : Number(excess.toFixed(1));
   const rolled = die(20);
-  const total = rolled + mod - penalty;
+  const total = rolled + mod - totalPenalty;
   const fmtTotal = Number.isInteger(total) ? total : Number(total.toFixed(1));
   const sign = mod >= 0 ? "+" : "-";
-  const penPart = penalty > 0 ? ` - ${fmtPen} (carga)` : "";
+  let penPart = "";
+  if (excess > 0) penPart += ` - ${fmtExcess} (carga)`;
+  if (attrKey === "agility" && armorPenalty > 0) penPart += ` - 1 (arm. pesada)`;
   const formula = `d20 (${rolled}) ${sign} ${Math.abs(mod)}${penPart} = ${fmtTotal}`;
   const label = `${getCurrentCharacterName()} — ${ATTR_NAMES[attrKey] || attrKey}`;
   showDiceOverlay({ label, sides: 20, finalDie: rolled, detail: formula, isDamage: false });
-  recordRoll({ kind: ATTR_NAMES[attrKey] || attrKey, formula, total, isDamage: false });
+  recordRoll({ kind: ATTR_NAMES[attrKey] || attrKey, formula, total: fmtTotal, isDamage: false });
 }
 function rollDamage(sides, hand) {
   if (isReadOnly() || !character) return;

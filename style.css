@@ -512,34 +512,21 @@ input:focus, select:focus, textarea:focus {
   .corruption-controls { margin-left: 0; }
 }
 
-/* ===== Notas com grade responsiva (colunas estilo Bootstrap) + formatação ===== */
+/* ===== Notas com ajuste manual livre + formatação (T / B / I) ===== */
 .gm-notes-board {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
-  align-items: start;
+  align-items: flex-start;
 }
 
 .gm-note-card {
-  width: 100% !important;
-  min-width: 0;
-  resize: vertical;
+  min-width: 220px;
+  max-width: 100%;
+  resize: both;
   overflow: auto;
   display: flex;
   flex-direction: column;
-  grid-column: span 6;
-}
-
-.gm-note-card.col-4 { grid-column: span 4; }
-.gm-note-card.col-6 { grid-column: span 6; }
-.gm-note-card.col-12 { grid-column: span 12; }
-
-@media (max-width: 720px) {
-  .gm-note-card.col-4,
-  .gm-note-card.col-6,
-  .gm-note-card.col-12 {
-    grid-column: span 12;
-  }
 }
 
 .gm-note-tools {
@@ -563,19 +550,6 @@ input:focus, select:focus, textarea:focus {
 .gm-note-tool-btn:hover {
   border-color: currentColor;
   background: rgba(255, 255, 255, 0.08);
-}
-
-.gm-note-tool-btn.active {
-  background: rgba(255, 255, 255, 0.22);
-  border-color: currentColor;
-  font-weight: 700;
-}
-
-.gm-note-tool-sep {
-  width: 1px;
-  height: 14px;
-  background: rgba(255, 255, 255, 0.2);
-  margin: 0 2px;
 }
 
 .gm-note-editor {
@@ -612,4 +586,268 @@ input:focus, select:focus, textarea:focus {
 .gm-note-editor i,
 .gm-note-editor em {
   font-style: italic;
+}
+
+/* ===== Campo RD na armadura ===== */
+.gear-rd-input {
+  width: 56px;
+  text-align: center;
+  flex: 0 0 56px;
+}
+
+/* ===== Resumo de atributos na aba Jogadores (visão do Arauto) ===== */
+.player-card-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.player-stat-pill {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+  padding: 2px 6px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.player-stat-pill.penalty {
+  border-color: #c44;
+  color: #f88;
+}
+
+/* ===== Mover itens Mochila <-> Baú ===== */
+.move-item-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: inherit;
+  font-size: 11px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.move-item-btn:hover {
+  border-color: currentColor;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.chest-item-load {
+  width: 58px;
+  text-align: center;
+  flex: 0 0 58px;
+}
+
+/* ===== Aba Cidade (Lojas, Catálogo e Carrinho) ===== */
+.city-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.city-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.city-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.city-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.city-gold-badge {
+  border: 1px solid rgba(255, 215, 0, 0.45);
+  color: #f5d76e;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.city-gm-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.city-shops-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.city-shop-card {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.city-shop-card.hidden-shop {
+  opacity: 0.68;
+  border-style: dashed;
+}
+
+.city-shop-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.city-shop-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.city-shop-name {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.city-shop-desc {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.city-shop-gm-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.city-qty-input {
+  width: 48px;
+  text-align: center;
+  padding: 3px 4px;
+}
+
+.city-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.city-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  flex-wrap: wrap;
+}
+
+.city-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 160px;
+}
+
+.city-item-name {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.city-item-meta {
+  font-size: 11px;
+  opacity: 0.72;
+}
+
+.city-item-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.city-cart-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: inherit;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.city-cart-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.city-cart-qty {
+  min-width: 18px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.city-add-item-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.city-add-item-row input,
+.city-add-item-row select {
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+.city-cart-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 215, 0, 0.45);
+  border-radius: 6px;
+  background: #141414;
+}
+
+.city-cart-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.city-cart-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.city-empty {
+  padding: 16px;
+  text-align: center;
+  opacity: 0.7;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
 }
