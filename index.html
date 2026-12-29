@@ -1,38 +1,354 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Demono — Ficha Owlbear</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <title>Demono | Ficha do Desgraçado</title>
+  <link rel="icon" href="/demono-owlbear/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/demono-owlbear/style.css">
 </head>
 <body>
+  <div class="paper-noise" aria-hidden="true"></div>
   <main class="app">
     <header class="masthead">
       <div class="brand-row">
-        <img src="./demono-logo.webp" alt="Demono" class="brand-logo">
+        <img class="brand-logo" src="/demono-owlbear/demono-logo.webp" alt="Logo Demono">
         <h1>Demono</h1>
       </div>
       <nav class="toolbar" aria-label="Ações da ficha">
         <button id="export" type="button">Salvar</button>
         <button id="import" type="button">Carregar</button>
-        <button id="restoreGmSessionBtn" type="button" hidden title="Restaurar o último backup local de Consulta, Arauto, Masmorra, Criaturas, Abrigo, Cidade e Listas">Restaurar Sessão</button>
+        <button id="restoreGmSessionBtn" type="button" hidden title="Restaurar o último backup local de Consulta, Masmorra, Arauto, Criaturas, Abrigo, Cidade e Listas">Restaurar Sessão</button>
         <input id="fileInput" type="file" accept="application/json,.json" hidden>
       </nav>
     </header>
 
-    <nav id="gmPanel" class="gm-panel" aria-label="Abas" hidden>
+    <nav id="gmPanel" class="gm-tabs-bar" hidden aria-label="Abas de fichas dos jogadores">
       <div id="gmTabs" class="gm-tabs" role="tablist"></div>
+      <span id="gmViewBadge" class="gm-view-badge" hidden>Somente leitura</span>
     </nav>
 
-    <!-- ABA: Consulta -->
-    <section id="consultaView" class="consulta-view" hidden>
+    <section class="sheet">
+      <div id="gmBackBar" class="gm-back-bar" hidden>
+        <span id="gmViewingInfo" class="gm-viewing-info"></span>
+      </div>
+
+      <div id="sheetActionsBar" class="sheet-actions-bar">
+        <div class="sheet-actions-left">
+          <button id="generate" type="button" class="small-button primary">Sortear um desgraçado</button>
+          <button id="restoreBackupBtn" type="button" class="small-button" title="Restaurar a última ficha salva neste navegador" hidden>Recuperar seu desgraçado</button>
+        </div>
+        <button id="deleteSlotBtn" type="button" class="small-button danger-outline" hidden>Excluir ficha</button>
+      </div>
+
+      <section class="top-grid" aria-label="Identidade e atributos">
+        <div class="identity-area">
+          <h2>Desgraçado</h2>
+          <input data-field="name" placeholder="Nome" aria-label="Nome">
+          <div class="identity-inline">
+            <input data-field="age" type="number" min="1" placeholder="Idade" aria-label="Idade">
+            <input data-field="past" placeholder="Passado" aria-label="Passado">
+          </div>
+          <input data-field="deformity" placeholder="Deformidade" aria-label="Deformidade">
+        </div>
+
+        <div class="attributes-area">
+          <div class="attribute">
+            <b>Físico</b>
+            <div class="attr-controls">
+              <input data-field="physical" type="number" placeholder="0" aria-label="Físico">
+              <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="physical" title="Rolar d20 + Físico" aria-label="Rolar d20 + Físico">d20</button>
+              <span class="attr-penalty" data-penalty="physical" hidden></span>
+            </div>
+          </div>
+          <div class="attribute">
+            <b>Agilidade</b>
+            <div class="attr-controls">
+              <input data-field="agility" type="number" placeholder="0" aria-label="Agilidade">
+              <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="agility" title="Rolar d20 + Agilidade" aria-label="Rolar d20 + Agilidade">d20</button>
+              <span class="attr-penalty" data-penalty="agility" hidden></span>
+            </div>
+          </div>
+          <div class="attribute">
+            <b>Vontade</b>
+            <div class="attr-controls">
+              <input data-field="will" type="number" placeholder="0" aria-label="Vontade">
+              <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="will" title="Rolar d20 + Vontade" aria-label="Rolar d20 + Vontade">d20</button>
+              <span class="attr-penalty" data-penalty="will" hidden></span>
+            </div>
+          </div>
+          <div class="attribute blood-attribute" id="bloodAttribute">
+            <b>Sangue <span id="bloodDeadIcon" class="blood-dead-icon" hidden title="Morto / Sangue zerado">☠</span></b>
+            <div class="blood-inputs">
+              <input data-field="blood" type="number" min="0" aria-label="Sangue atual">
+              <span class="blood-slash">/</span>
+              <input data-field="bloodMax" type="number" min="0" aria-label="Sangue máximo">
+            </div>
+          </div>
+          <div class="attribute">
+            <b>RD</b>
+            <div class="attr-controls">
+              <input data-field="armorRd" type="number" min="0" class="gear-rd-input" placeholder="0" aria-label="Redução de Dano (RD)" title="Redução de Dano: soma da proteção da armadura + escudo (+1, pode ser quebrado para evitar todo o dano). A partir de 3 aplica -1 em Agilidade.">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet-section" aria-label="Corrupção e traumas">
+        <div class="corruption-header">
+          <h2>Corrupção do desgraçado</h2>
+          <div class="corruption-controls">
+            <span id="corruptionStatus">0 / 36</span>
+          </div>
+        </div>
+        <div id="corruption" class="corruption" aria-label="Trilha de 36 marcas de corrupção"></div>
+
+        <div class="traumas-block">
+          <div class="traumas-header">
+            <h2>Traumas</h2>
+            <button id="rollTraumaBtn" type="button" class="small-button" title="Sortear um trauma aleatório da tabela">Gerar trauma</button>
+          </div>
+          <div id="traumas" class="traumas"></div>
+        </div>
+      </section>
+
+      <section class="sheet-section" aria-label="Equipamentos">
+        <div class="gear-grid">
+          <div class="gear-row">
+            <span class="gear-title">Mão esquerda</span>
+            <div class="gear-input-group">
+              <input data-field="weaponLeft" placeholder="Mão esquerda" aria-label="Mão esquerda">
+              <input data-field="weaponLeftLoad" class="gear-load-input" placeholder="Carga" aria-label="Carga Mão esquerda">
+              <div class="damage-dice" role="group" aria-label="Rolar dano mão esquerda">
+                <button type="button" class="dice-btn dmg-btn" data-roll-dmg="2" data-hand="Mão esquerda" title="Rolar d2 (Mão esquerda)">d2</button>
+                <button type="button" class="dice-btn dmg-btn" data-roll-dmg="4" data-hand="Mão esquerda" title="Rolar d4 (Mão esquerda)">d4</button>
+                <button type="button" class="dice-btn dmg-btn" data-roll-dmg="6" data-hand="Mão esquerda" title="Rolar d6 (Mão esquerda)">d6</button>
+                <button type="button" class="dice-btn dmg-btn" data-roll-dmg="8" data-hand="Mão esquerda" title="Rolar d8 (Mão esquerda)">d8</button>
+                <button type="button" class="dice-btn dmg-btn" data-roll-dmg="10" data-hand="Mão esquerda" title="Rolar d10 (Mão esquerda)">d10</button>
+              </div>
+            </div>
+          </div>
+          <div class="gear-row">
+            <span class="gear-title">Mão direita</span>
+            <div class="gear-input-group">
+              <input data-field="weaponRight" placeholder="Mão direita" aria-label="Mão direita">
+              <input data-field="weaponRightLoad" class="gear-load-input" placeholder="Carga" aria-label="Carga Mão direita">
+              <div class="damage-dice" role="group" aria-label="Rolar dano mão direita">
+                <button type="button" class="dice-btn dmg-btn" data-roll-dmg="2" data-hand="Mão direita" title="Rolar d2 (Mão direita)">d2</button>
+                <button type="button" class="dice-btn dmg-btn" data-roll-dmg="4" data-hand="Mão direita" title="Rolar d4 (Mão direita)">d4</button>
+                <button type="button" class="dice-btn dmg-btn" data-roll-dmg="6" data-hand="Mão direita" title="Rolar d6 (Mão direita)">d6</button>
+                <button type="button" class="dice-btn dmg-btn" data-roll-dmg="8" data-hand="Mão direita" title="Rolar d8 (Mão direita)">d8</button>
+                <button type="button" class="dice-btn dmg-btn" data-roll-dmg="10" data-hand="Mão direita" title="Rolar d10 (Mão direita)">d10</button>
+              </div>
+            </div>
+          </div>
+          <div class="gear-row">
+            <span class="gear-title">Armadura</span>
+            <div class="gear-input-group">
+              <input data-field="armor" placeholder="Armadura" aria-label="Armadura">
+              <input data-field="armorLoad" class="gear-load-input" placeholder="Carga" aria-label="Carga Armadura">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet-section" aria-label="Mochila e riqueza">
+        <div class="backpack-header">
+          <div class="backpack-title-group">
+            <h2>Mochila</h2>
+            <span id="loadStatus" class="load-status">Carga: 0 / 9</span>
+          </div>
+          <label class="wealth-header">
+            <span class="wealth-label">Ouro</span>
+            <input data-field="wealth" type="number" min="0" aria-label="Ouro">
+          </label>
+        </div>
+        <div id="encumbranceAlert" class="encumbrance-alert" hidden></div>
+        <div id="inventory" class="inventory"></div>
+        <div class="inventory-footer">
+          <button id="addItem" type="button" class="small-button">+ Adicionar item</button>
+        </div>
+      </section>
+
+      <section class="sheet-section" aria-label="Notas">
+        <h2>Notas</h2>
+        <textarea data-field="notes" class="notes-area" rows="4" placeholder="Anotações..."></textarea>
+      </section>
+    </section>
+
+    <section id="dungeonView" class="dungeon-view" hidden aria-label="Masmorra (Turnos e Ordem de Marcha)">
+      <div class="dungeon-toolbar">
+        <span class="dungeon-title">Exploração de Masmorra</span>
+        <div class="dungeon-turn-controls">
+          <button id="dungeonResetTurnsBtn" type="button" class="small-button">Zerar turnos</button>
+          <button id="dungeonPrevTurnBtn" type="button" class="small-button">−1 Turno</button>
+          <button id="dungeonNextTurnBtn" type="button" class="small-button primary">+1 Turno</button>
+        </div>
+      </div>
+
+      <div class="dungeon-stats-grid">
+        <div class="dungeon-stat-block">
+          <span class="dungeon-stat-label">Turno atual</span>
+          <strong id="dungeonTurnValue" class="dungeon-stat-value">0</strong>
+          <span id="dungeonTimeElapsed" class="dungeon-stat-sub">0 min</span>
+        </div>
+        <div class="dungeon-stat-block" id="dungeonTorchBlock">
+          <span class="dungeon-stat-label">Tocha (6 turnos = 1h)</span>
+          <strong id="dungeonTorchValue" class="dungeon-stat-value">6 / 6</strong>
+          <button id="dungeonRelightTorchBtn" type="button" class="small-button">Acender nova tocha</button>
+        </div>
+        <div class="dungeon-stat-block" id="dungeonEncounterBlock">
+          <span class="dungeon-stat-label">Teste de encontro</span>
+          <strong id="dungeonEncounterValue" class="dungeon-stat-value">Em 2 turnos</strong>
+          <span class="dungeon-stat-sub">A cada 2 turnos</span>
+        </div>
+        <div class="dungeon-stat-block" id="dungeonRestBlock">
+          <span class="dungeon-stat-label">Pausa para descanso</span>
+          <strong id="dungeonRestValue" class="dungeon-stat-value">Em 6 turnos</strong>
+          <span class="dungeon-stat-sub">A cada 6 turnos</span>
+        </div>
+      </div>
+
+      <div id="dungeonAlerts" class="dungeon-alerts" hidden></div>
+
+      <div class="dungeon-march-section">
+        <div class="dungeon-march-header">
+          <h2>Ordem de Marcha</h2>
+          <div class="dungeon-march-actions">
+            <button id="dungeonSyncPartyBtn" type="button" class="small-button">Sincronizar jogadores</button>
+            <button id="dungeonAddMarchBtn" type="button" class="small-button">+ Adicionar</button>
+          </div>
+        </div>
+        <p class="gm-tables-hint">Use as setas para organizar a fila da frente para trás na masmorra.</p>
+        <div id="dungeonMarchList" class="dungeon-march-list"></div>
+      </div>
+    </section>
+
+    <section id="playersView" class="players-view" hidden aria-label="Fichas dos Jogadores">
+      <div class="players-toolbar">
+        <span class="players-title">Jogadores</span>
+        <button id="saveAllPlayersBtn" type="button" class="small-button primary">Salvar fichas</button>
+      </div>
+      <div id="playersList" class="players-list"></div>
+    </section>
+
+    <section id="cityView" class="city-view" hidden aria-label="Cidade (Lojas e Serviços)">
+      <div class="city-toolbar">
+        <div class="city-title-group">
+          <span class="city-title">Comerciantes da Cidade</span>
+          <div id="cityBuyerWrap" class="city-buyer-wrap" hidden>
+            <label for="cityBuyerSelect" class="city-buyer-label">Comprando com:</label>
+            <select id="cityBuyerSelect" class="city-buyer-select"></select>
+          </div>
+          <span id="cityPlayerGold" class="city-gold-badge" hidden>Ouro: 0</span>
+        </div>
+        <div id="cityGmControls" class="city-gm-controls" hidden>
+          <label class="creatures-visibility-toggle" title="Quando ativo, a aba Cidade aparece para todos os jogadores na sala.">
+            <input id="cityVisibleToggle" type="checkbox">
+            <span>Cidade aberta</span>
+          </label>
+          <button id="toggleCityCatalogBtn" type="button" class="small-button">Catálogo geral</button>
+          <button id="addShopBtn" type="button" class="small-button primary">+ Comércio</button>
+        </div>
+      </div>
+
+      <div id="cityCatalogPanel" class="gm-tables-panel" hidden>
+        <p class="gm-tables-hint">Um item/serviço por linha no formato: <strong>Nome | Preço | Carga | Tipo (item ou servico) | Categoria</strong><br>Exemplo: <em>Espada Longa d6 | 10 | 1 | item | Ferreiro</em> • <em>Estadia (1 dia) | 2 | - | servico | Taverna</em></p>
+        <label class="gm-table-label">
+          <span>Catálogo geral da Cidade</span>
+          <textarea id="cityCatalogInput" rows="10"></textarea>
+        </label>
+        <div class="gm-tables-actions">
+          <button id="saveCityCatalogBtn" type="button" class="small-button primary">Salvar catálogo</button>
+          <button id="resetCityCatalogBtn" type="button" class="small-button">Restaurar padrão</button>
+        </div>
+      </div>
+
+      <div id="cityShopsList" class="city-shops-list"></div>
+
+      <div id="cityCartBar" class="city-cart-bar" hidden>
+        <div class="city-cart-summary">
+          <span id="cityCartTitle" class="city-cart-label">Sacola</span>
+          <span id="cityCartCount">0 selecionado(s)</span>
+          <strong id="cityCartTotal">Total: 0 ouro</strong>
+        </div>
+        <div class="city-cart-actions">
+          <button id="cityCartClearBtn" type="button" class="small-button">Limpar sacola</button>
+          <button id="cityCartBuyBtn" type="button" class="small-button primary">Comprar</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="shelterView" class="gm-notes-view" hidden aria-label="Abrigo (Notas e Baú compartilhados)">
+      <div class="gm-folders-bar" id="shelterFoldersBar" aria-label="Pastas do Abrigo">
+        <div id="shelterFoldersList" class="gm-folders-list"></div>
+        <button id="addShelterFolder" type="button" class="small-button gm-folder-add" title="Nova pasta">+ Pasta</button>
+      </div>
+      <div id="shelterChestPanel" class="shelter-chest-panel">
+        <div class="backpack-header">
+          <div class="backpack-title-group">
+            <h2>Baú</h2>
+          </div>
+          <label class="wealth-header">
+            <span class="wealth-label">Ouro</span>
+            <input id="chestGoldInput" type="number" min="0" value="0" aria-label="Ouro do Baú">
+          </label>
+        </div>
+        <div id="chestInventory" class="inventory"></div>
+        <div class="inventory-footer">
+          <button id="addChestItem" type="button" class="small-button">+ Adicionar item</button>
+        </div>
+      </div>
+      <div id="shelterNotesPanel" hidden>
+        <div class="gm-notes-toolbar">
+          <button id="addShelterNote" type="button" class="gm-note-add" title="Adicionar nota" aria-label="Adicionar nota">+</button>
+          <span class="gm-notes-hint">Arraste pela alça superior para reordenar • Redimensione pelo canto inferior direito</span>
+        </div>
+        <div id="shelterNotesBoard" class="gm-notes-board"></div>
+      </div>
+    </section>
+
+    <section id="gmNotesView" class="gm-notes-view" hidden aria-label="Arauto (Notas do Mestre)">
+      <div class="gm-folders-bar" id="gmFoldersBar" aria-label="Pastas de notas do Arauto">
+        <div id="gmFoldersList" class="gm-folders-list"></div>
+        <button id="addGmFolder" type="button" class="small-button gm-folder-add" title="Nova pasta">+ Pasta</button>
+      </div>
+      <div class="gm-notes-toolbar">
+        <button id="addGmNote" type="button" class="gm-note-add" title="Adicionar nota" aria-label="Adicionar nota">+</button>
+        <button id="toggleTablesEditorBtn" type="button" class="small-button">Listas de sorteio</button>
+        <span class="gm-notes-hint">Arraste pela alça superior para reordenar • Redimensione pelo canto inferior direito</span>
+      </div>
+      <div id="gmTablesPanel" class="gm-tables-panel" hidden>
+        <p class="gm-tables-hint">Um item por linha. Para definir a carga automática, use <strong>Nome do item | Carga</strong> (ex.: <em>Besta d8 | 2</em>). Usado em "Sortear um desgraçado" e "Gerar trauma".</p>
+        <label class="gm-table-label">
+          <span>Armas iniciais (Item | Carga)</span>
+          <textarea id="tableWeaponsInput" rows="5"></textarea>
+        </label>
+        <label class="gm-table-label">
+          <span>Armaduras iniciais (Item | Carga)</span>
+          <textarea id="tableArmorsInput" rows="5"></textarea>
+        </label>
+        <label class="gm-table-label">
+          <span>Equipamentos iniciais (Item | Carga)</span>
+          <textarea id="tableEquipmentInput" rows="5"></textarea>
+        </label>
+        <label class="gm-table-label">
+          <span>Traumas da Corrupção</span>
+          <textarea id="tableTraumasInput" rows="6"></textarea>
+        </label>
+        <div class="gm-tables-actions">
+          <button id="saveTablesBtn" type="button" class="small-button primary">Salvar listas</button>
+          <button id="resetTablesBtn" type="button" class="small-button">Restaurar padrão</button>
+        </div>
+      </div>
+      <div id="gmNotesBoard" class="gm-notes-board"></div>
+    </section>
+
+    <section id="consultaView" class="consulta-view" hidden aria-label="Consulta Rápida">
       <div class="consulta-toolbar">
         <span class="consulta-title">Consulta Rápida</span>
-        <div id="consultaGmControls" class="consulta-controls" hidden>
+        <div id="consultaGmControls" class="consulta-gm-controls" hidden>
           <button id="consultaToggleEdit" type="button" class="small-button">Editar</button>
           <button id="consultaSaveBtn" type="button" class="small-button primary" hidden>Salvar</button>
           <button id="consultaCancelBtn" type="button" class="small-button" hidden>Cancelar</button>
@@ -40,113 +356,24 @@
         <span id="consultaReadonlyBadge" class="gm-view-badge" hidden>Somente leitura</span>
       </div>
       <div id="consultaSearchBar" class="consulta-search-bar">
-        <input id="consultaSearchInput" type="search" placeholder="Buscar nas tabelas e regras...">
+        <input id="consultaSearchInput" type="search" placeholder="Buscar na consulta (ex.: adaga, besta, feitiçaria...)" aria-label="Buscar na consulta rápida">
       </div>
-      <div id="consultaRender" class="consulta-render"></div>
-      <textarea id="consultaEditor" class="consulta-editor" hidden placeholder="Escreva em Markdown leve..."></textarea>
+      <div id="consultaRender" class="consulta-content"></div>
+      <textarea id="consultaEditor" class="consulta-editor" hidden aria-label="Editor da Consulta Rápida"></textarea>
     </section>
 
-    <!-- ABA: Arauto (Mestre) -->
-    <section id="gmNotesView" class="gm-notes-view" hidden>
-      <div class="gm-notes-toolbar">
-        <span class="gm-notes-title">Arauto</span>
-        <div class="gm-notes-actions">
-          <button id="addGmNote" type="button" class="small-button primary">+ Nova nota</button>
-        </div>
-      </div>
-
-      <div class="gm-folders-bar">
-        <div id="gmFoldersList" class="gm-folders-list"></div>
-        <button id="addGmFolder" type="button" class="small-button">+ Pasta</button>
-      </div>
-
-      <div id="gmNotesBoard" class="gm-notes-board"></div>
-    </section>
-
-    <!-- ABA: Masmorra (Mestre) -->
-    <section id="dungeonView" class="dungeon-view" hidden>
-      <div class="dungeon-toolbar">
-        <span class="dungeon-title">Masmorra</span>
-        <button id="resetDungeonBtn" type="button" class="small-button">Zerar contadores</button>
-      </div>
-
-      <div class="dungeon-grid">
-        <div class="dungeon-card">
-          <div class="dungeon-card-label">Turno atual</div>
-          <div class="dungeon-counter-row">
-            <button id="dungeonTurnMinus" type="button" class="small-button">−</button>
-            <span id="dungeonTurnValue" class="dungeon-big-val">0</span>
-            <button id="dungeonTurnPlus" type="button" class="small-button primary">+1 Turno</button>
-          </div>
-          <div class="dungeon-card-sub" id="dungeonMinutesLabel">0 min (0h 00min)</div>
-        </div>
-
-        <div class="dungeon-card">
-          <div class="dungeon-card-label">Luz / Tocha</div>
-          <div class="dungeon-counter-row">
-            <button id="dungeonTorchMinus" type="button" class="small-button">−</button>
-            <span id="dungeonTorchValue" class="dungeon-big-val">6</span>
-            <button id="dungeonTorchPlus" type="button" class="small-button">+</button>
-          </div>
-          <div class="dungeon-card-sub">turnos restantes</div>
-        </div>
-
-        <div class="dungeon-card">
-          <div class="dungeon-card-label">Teste de encontro</div>
-          <div class="dungeon-counter-row">
-            <button id="dungeonEncounterRollBtn" type="button" class="small-button primary">Rolar 1d6 (Oculto)</button>
-          </div>
-          <div class="dungeon-card-sub" id="dungeonEncounterResult">1 em 6 = Encontro</div>
-        </div>
-      </div>
-
-      <div class="dungeon-section">
-        <div class="dungeon-section-header">
-          <span class="dungeon-section-title">Ordem de marcha</span>
-          <div class="dungeon-march-controls">
-            <button id="marchLayout1Btn" type="button" class="small-button">1 coluna</button>
-            <button id="marchLayout2Btn" type="button" class="small-button">2 colunas (2 em 2)</button>
-          </div>
-        </div>
-        <div id="dungeonMarchGrid" class="dungeon-march-grid"></div>
-      </div>
-
-      <div class="dungeon-section">
-        <div class="dungeon-section-header">
-          <span class="dungeon-section-title">Notas da masmorra</span>
-        </div>
-        <textarea id="dungeonNotesInput" class="dungeon-notes-area" rows="4" placeholder="Anotações de portas, armadilhas, encontros e tempo..."></textarea>
-      </div>
-    </section>
-
-    <!-- ABA: Criaturas (Mestre) -->
-    <section id="creaturesView" class="creatures-view" hidden>
-      <div class="creatures-toolbar">
-        <span class="creatures-title">Criaturas</span>
-        <div class="creatures-controls">
-          <label class="creatures-visibility-toggle" title="Quando ativado, as rolagens de criaturas não aparecem no histórico público">
-            <input id="hideCreatureRollsToggle" type="checkbox">
-            <span>Ocultar rolagens</span>
-          </label>
-          <button id="addCreatureBtn" type="button" class="small-button primary">+ Nova criatura</button>
-        </div>
-      </div>
-      <div id="creaturesList" class="creatures-list"></div>
-    </section>
-
-    <!-- ABA: Rolagens -->
-    <section id="rollsView" class="rolls-view" hidden>
+    <section id="rollsView" class="rolls-view" hidden aria-label="Histórico de Rolagens">
       <div class="rolls-toolbar">
-        <div class="rolls-toolbar-left">
+        <div class="rolls-title-group">
           <span class="rolls-title">Histórico de Rolagens</span>
-          <div id="gmDirectDice" class="gm-direct-dice" hidden>
-            <button type="button" class="dice-btn" data-roll-direct="3">d3</button>
-            <button type="button" class="dice-btn" data-roll-direct="4">d4</button>
-            <button type="button" class="dice-btn" data-roll-direct="6">d6</button>
-            <button type="button" class="dice-btn" data-roll-direct="8">d8</button>
-            <button type="button" class="dice-btn" data-roll-direct="10">d10</button>
-            <button type="button" class="dice-btn" data-roll-direct="12">d12</button>
-            <button type="button" class="dice-btn" data-roll-direct="20">d20</button>
+          <div id="gmDirectDice" class="gm-direct-dice" hidden role="group" aria-label="Rolagens diretas do Arauto do Caos">
+            <button type="button" class="dice-btn dmg-btn" data-roll-direct="3" title="Rolar d3">d3</button>
+            <button type="button" class="dice-btn dmg-btn" data-roll-direct="4" title="Rolar d4">d4</button>
+            <button type="button" class="dice-btn dmg-btn" data-roll-direct="6" title="Rolar d6">d6</button>
+            <button type="button" class="dice-btn dmg-btn" data-roll-direct="8" title="Rolar d8">d8</button>
+            <button type="button" class="dice-btn dmg-btn" data-roll-direct="10" title="Rolar d10">d10</button>
+            <button type="button" class="dice-btn dmg-btn" data-roll-direct="12" title="Rolar d12">d12</button>
+            <button type="button" class="dice-btn dmg-btn" data-roll-direct="20" title="Rolar d20">d20</button>
           </div>
         </div>
         <button id="clearRollsBtn" type="button" class="small-button" hidden>Limpar</button>
@@ -154,311 +381,42 @@
       <div id="rollsList" class="rolls-list"></div>
     </section>
 
-    <!-- ABA: Jogadores (Mestre) -->
-    <section id="playersView" class="players-view" hidden>
-      <div class="players-toolbar">
-        <span class="players-title">Jogadores</span>
-        <div class="players-toolbar-actions">
-          <button id="toggleTablesEditorBtn" type="button" class="small-button">Listas de sorteio</button>
-          <button id="saveAllPlayersBtn" type="button" class="small-button primary">Salvar fichas</button>
+    <section id="creaturesView" class="creatures-view" hidden aria-label="Criaturas (Mestre)">
+      <div class="creatures-toolbar">
+        <div class="creatures-title-group">
+          <span class="creatures-title">Criaturas</span>
+          <button id="addCreatureBtn" type="button" class="small-button primary">+ Nova criatura</button>
         </div>
-      </div>
-
-      <div id="gmTablesPanel" class="gm-tables-panel" hidden>
-        <div class="gm-tables-header">
-          <span class="gm-tables-title">Listas de sorteio (1 item por linha)</span>
-          <div class="gm-tables-actions">
-            <button id="resetTablesBtn" type="button" class="small-button">Restaurar padrão</button>
-            <button id="saveTablesBtn" type="button" class="small-button primary">Salvar listas</button>
-          </div>
-        </div>
-        <div class="gm-tables-grid">
-          <label class="gm-table-field">
-            <span>Armas iniciais (Nome | Carga)</span>
-            <textarea id="tableWeaponsInput" rows="5"></textarea>
-          </label>
-          <label class="gm-table-field">
-            <span>Armaduras iniciais (Nome | Carga)</span>
-            <textarea id="tableArmorsInput" rows="5"></textarea>
-          </label>
-          <label class="gm-table-field">
-            <span>Equipamentos iniciais (Nome | Carga)</span>
-            <textarea id="tableEquipmentInput" rows="5"></textarea>
-          </label>
-          <label class="gm-table-field">
-            <span>Traumas da Corrupção</span>
-            <textarea id="tableTraumasInput" rows="5"></textarea>
-          </label>
-        </div>
-      </div>
-
-      <div id="playersList" class="players-list"></div>
-    </section>
-
-    <!-- ABA: Abrigo -->
-    <section id="shelterView" class="shelter-view" hidden>
-      <div class="shelter-toolbar">
-        <span class="shelter-title">Abrigo</span>
-      </div>
-      <div class="gm-folders-bar">
-        <div id="shelterFoldersList" class="gm-folders-list"></div>
-        <button id="addShelterFolder" type="button" class="small-button">+ Pasta</button>
-      </div>
-      <div id="shelterChestPanel" class="shelter-chest-panel">
-        <div class="section-header-row">
-          <span class="section-subtitle">Baú</span>
-          <label class="wealth-inline">
-            <span class="gold-label">Ouro</span>
-            <input id="chestGoldInput" type="number" min="0" value="0">
-          </label>
-        </div>
-        <div id="chestInventory" class="inventory-list"></div>
-        <button id="addChestItem" type="button" class="small-button">+ Adicionar item ao baú</button>
-      </div>
-      <div id="shelterNotesPanel" class="shelter-notes-panel" hidden>
-        <div class="shelter-notes-toolbar">
-          <button id="addShelterNote" type="button" class="small-button primary">+ Nova nota</button>
-        </div>
-        <div id="shelterNotesBoard" class="gm-notes-board"></div>
-      </div>
-    </section>
-
-    <!-- ABA: Cidade -->
-    <section id="cityView" class="city-view" hidden>
-      <div class="city-toolbar">
-        <span class="city-title">Cidade</span>
-        <span id="cityPlayerGold" class="city-gold-badge" hidden>Ouro: 0</span>
-        <div id="cityGmControls" class="city-gm-controls" hidden>
-          <label class="creatures-visibility-toggle" title="Exibir ou ocultar a aba Cidade para os jogadores">
-            <input id="cityVisibleToggle" type="checkbox">
-            <span>Aba visível</span>
-          </label>
-          <button id="toggleCityCatalogBtn" type="button" class="small-button">Catálogo Geral</button>
-          <button id="addShopBtn" type="button" class="small-button primary">+ Comércio</button>
-        </div>
-      </div>
-
-      <div id="cityCatalogPanel" class="gm-tables-panel" hidden>
-        <div class="gm-tables-header">
-          <span class="gm-tables-title">Catálogo Geral (Nome | Preço | Carga | item/servico | Categoria)</span>
-          <div class="gm-tables-actions">
-            <button id="resetCityCatalogBtn" type="button" class="small-button">Restaurar padrão</button>
-            <button id="saveCityCatalogBtn" type="button" class="small-button primary">Salvar catálogo</button>
-          </div>
-        </div>
-        <textarea id="cityCatalogInput" class="city-catalog-textarea" rows="8"></textarea>
-      </div>
-
-      <div id="cityShopsList" class="city-shops-list"></div>
-
-      <div id="cityCartBar" class="city-cart-bar" hidden>
-        <div class="city-cart-info">
-          <span id="cityCartCount">0 selecionado(s)</span>
-          <strong id="cityCartTotal">Total: 0 ouro</strong>
-        </div>
-        <div class="city-cart-actions">
-          <button id="cityCartClearBtn" type="button" class="small-button">Limpar</button>
-          <button id="cityCartBuyBtn" type="button" class="small-button primary">Comprar</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- FICHA DO DESGRAÇADO -->
-    <section class="sheet" aria-label="Ficha do personagem">
-      <div id="gmBackBar" class="gm-back-bar" hidden>
-        <span id="gmViewingInfo" class="gm-viewing-info"></span>
-        <span id="gmViewBadge" class="gm-view-badge" hidden>Somente leitura</span>
-      </div>
-
-      <div id="sheetActionsBar" class="sheet-actions-bar">
-        <div class="sheet-actions-left">
-          <button id="generate" type="button" class="small-button primary">Sortear um desgraçado</button>
-          <button id="restoreBackupBtn" type="button" class="small-button" title="Restaurar as últimas fichas salvas neste navegador" hidden>Recuperar seu desgraçado</button>
-        </div>
-        <button id="deleteSlotBtn" type="button" class="small-button danger-outline" hidden>Excluir ficha</button>
-      </div>
-
-      <h2 class="section-title">Desgraçado</h2>
-
-      <!-- Identificação: Retrato à esquerda + campos à direita -->
-      <div class="identity-layout">
-        <div class="portrait-box">
-          <button id="portraitBtn" type="button" class="portrait-btn" title="Clique para escolher o retrato">
-            <img id="portraitImg" src="./retratos/retrato-m-01.webp" alt="Retrato do personagem">
-            <span class="portrait-hint">Trocar</span>
-          </button>
-        </div>
-
-        <div class="identity-fields">
-          <input data-field="name" type="text" placeholder="Nome" aria-label="Nome">
-          <input data-field="age" type="text" placeholder="Idade" aria-label="Idade">
-          <input data-field="past" type="text" placeholder="Passado" aria-label="Passado">
-          <input data-field="deformity" type="text" placeholder="Deformidade" aria-label="Deformidade">
-          <div class="level-xp-row">
-            <label class="inline-num-field">
-              <span>Nível</span>
-              <input data-field="level" type="number" min="1" value="1" aria-label="Nível">
-            </label>
-            <label class="inline-num-field">
-              <span>Experiência acumulada</span>
-              <input data-field="xp" type="number" min="0" value="0" aria-label="Experiência acumulada">
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <!-- Atributos, Sangue e RD como cards -->
-      <div class="attr-cards-grid">
-        <div class="stat-card">
-          <div class="stat-card-label">Físico</div>
-          <div class="stat-card-controls">
-            <input data-field="physical" type="number" placeholder="0" aria-label="Físico">
-            <span class="attr-penalty" data-penalty="physical" hidden></span>
-            <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="physical" title="Rolar d20 + Físico">d20</button>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-card-label">Agilidade</div>
-          <div class="stat-card-controls">
-            <input data-field="agility" type="number" placeholder="0" aria-label="Agilidade">
-            <span class="attr-penalty" data-penalty="agility" hidden></span>
-            <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="agility" title="Rolar d20 + Agilidade">d20</button>
-          </div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-card-label">Vontade</div>
-          <div class="stat-card-controls">
-            <input data-field="will" type="number" placeholder="0" aria-label="Vontade">
-            <span class="attr-penalty" data-penalty="will" hidden></span>
-            <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="will" title="Rolar d20 + Vontade">d20</button>
-          </div>
-        </div>
-
-        <div class="stat-card stat-card-split">
-          <div class="stat-split-item" id="bloodAttribute">
-            <div class="stat-card-label">Sangue <span id="bloodDeadIcon" class="dead-icon" hidden title="Morto">☠</span></div>
-            <div class="stat-blood-inputs">
-              <input data-field="blood" type="number" min="0" aria-label="Sangue atual">
-              <span class="blood-slash">/</span>
-              <input data-field="bloodMax" type="number" min="0" aria-label="Sangue máximo">
-            </div>
-          </div>
-          <div class="stat-split-divider"></div>
-          <div class="stat-split-item">
-            <div class="stat-card-label">RD</div>
-            <input data-field="armorRd" type="number" min="0" value="0" class="stat-rd-input" aria-label="Redução de Dano">
-          </div>
-        </div>
-      </div>
-
-      <hr class="divider">
-
-      <!-- Corrupção (linha única) -->
-      <div class="section-header-row">
-        <h2 class="section-title">Corrupção</h2>
-        <span id="corruptionStatus" class="corruption-status">0 / 36</span>
-      </div>
-      <div id="corruption" class="corruption-track" aria-label="Trilha de corrupção"></div>
-
-      <hr class="divider">
-
-      <!-- Traumas (1 linha cada) -->
-      <div class="section-header-row">
-        <h2 class="section-title">Traumas</h2>
-        <button id="rollTraumaBtn" type="button" class="small-button">Sortear trauma</button>
-      </div>
-      <div id="traumas" class="traumas-grid"></div>
-
-      <hr class="divider">
-
-      <!-- Equipamentos -->
-      <h2 class="section-title">Equipamentos</h2>
-      <div class="equipment-list">
-        <div class="equip-row">
-          <span class="equip-label">Mão esquerda</span>
-          <input data-field="weaponLeft" type="text" placeholder="Item ou arma">
-          <input data-field="weaponLeftLoad" type="text" class="equip-load" placeholder="Carga">
-          <div class="equip-dice">
-            <button type="button" class="dice-btn dmg-btn" data-roll-dmg="4" data-hand="Mão esquerda">d4</button>
-            <button type="button" class="dice-btn dmg-btn" data-roll-dmg="6" data-hand="Mão esquerda">d6</button>
-            <button type="button" class="dice-btn dmg-btn" data-roll-dmg="8" data-hand="Mão esquerda">d8</button>
-            <button type="button" class="dice-btn dmg-btn" data-roll-dmg="10" data-hand="Mão esquerda">d10</button>
-          </div>
-        </div>
-
-        <div class="equip-row">
-          <span class="equip-label">Mão direita</span>
-          <input data-field="weaponRight" type="text" placeholder="Item ou arma">
-          <input data-field="weaponRightLoad" type="text" class="equip-load" placeholder="Carga">
-          <div class="equip-dice">
-            <button type="button" class="dice-btn dmg-btn" data-roll-dmg="4" data-hand="Mão direita">d4</button>
-            <button type="button" class="dice-btn dmg-btn" data-roll-dmg="6" data-hand="Mão direita">d6</button>
-            <button type="button" class="dice-btn dmg-btn" data-roll-dmg="8" data-hand="Mão direita">d8</button>
-            <button type="button" class="dice-btn dmg-btn" data-roll-dmg="10" data-hand="Mão direita">d10</button>
-          </div>
-        </div>
-
-        <div class="equip-row">
-          <span class="equip-label">Armadura</span>
-          <input data-field="armor" type="text" placeholder="Armadura">
-          <input data-field="armorLoad" type="text" class="equip-load" placeholder="Carga">
-        </div>
-      </div>
-
-      <hr class="divider">
-
-      <!-- Mochila -->
-      <div class="section-header-row">
-        <div class="backpack-title-group">
-          <h2 class="section-title">Mochila</h2>
-          <span id="loadStatus" class="load-status">Carga: 0 / 9</span>
-        </div>
-        <label class="wealth-inline">
-          <span class="gold-label">Ouro</span>
-          <input data-field="wealth" type="number" min="0" value="0" aria-label="Ouro">
+        <label class="creatures-visibility-toggle" title="Quando ativo, as rolagens das criaturas aparecem apenas para o Mestre e não entram no histórico público.">
+          <input id="hideCreatureRollsToggle" type="checkbox">
+          <span>Ocultar rolagens</span>
         </label>
       </div>
-      <div id="encumbranceAlert" class="encumbrance-alert" hidden></div>
-      <div id="inventory" class="inventory-list"></div>
-      <button id="addItem" type="button" class="small-button">+ Adicionar item</button>
-
-      <hr class="divider">
-
-      <!-- Notas -->
-      <h2 class="section-title">Notas</h2>
-      <textarea data-field="notes" class="notes-area" rows="4" placeholder="Anotações do personagem..."></textarea>
+      <div id="creaturesList" class="creatures-list"></div>
     </section>
   </main>
 
-  <!-- Modal Seletor de Retrato -->
-  <div id="portraitModal" class="portrait-modal" hidden>
-    <div class="portrait-modal-box">
-      <div class="portrait-modal-header">
-        <span>Escolher retrato</span>
-        <button id="portraitModalClose" type="button" class="creature-remove-btn">×</button>
-      </div>
-      <div class="portrait-filter-bar">
-        <button type="button" class="small-button active" data-portrait-filter="all">Todos</button>
-        <button type="button" class="small-button" data-portrait-filter="m">Masculinos</button>
-        <button type="button" class="small-button" data-portrait-filter="f">Femininos</button>
-      </div>
-      <div id="portraitGrid" class="portrait-grid"></div>
-    </div>
-  </div>
-
-  <!-- Overlay de Dados -->
-  <div id="diceOverlay" class="dice-overlay" hidden>
-    <div class="dice-overlay-card">
+  <div id="diceOverlay" class="dice-overlay" hidden role="status" aria-live="polite">
+    <div class="dice-modal">
       <div id="diceOverlayLabel" class="dice-overlay-label"></div>
-      <div id="diceOverlayShape" class="dice-overlay-shape">
+      <div id="diceOverlayShape" class="dice-shape">
         <span id="diceOverlayValue">20</span>
       </div>
       <div id="diceOverlayDetail" class="dice-overlay-detail"></div>
+      <div class="dice-overlay-hint">Clique para fechar</div>
     </div>
   </div>
 
-  <script type="module" src="./app.js"></script>
+  <div id="purchaseModal" class="dice-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="purchaseModalTitle">
+    <div class="dice-modal purchase-modal" onclick="event.stopPropagation()">
+      <div class="purchase-modal-header">
+        <h3 id="purchaseModalTitle">Histórico de Compras</h3>
+        <button id="closePurchaseModalBtn" type="button" class="small-button">Fechar</button>
+      </div>
+      <div id="purchaseModalBody" class="purchase-modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/demono-owlbear/app.js"></script>
 </body>
 </html>
