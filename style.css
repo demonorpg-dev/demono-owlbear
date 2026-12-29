@@ -142,7 +142,6 @@ button:disabled {
   min-height: var(--control-h);
 }
 
-/* Ação principal = AMARELO */
 .small-button.primary {
   background: var(--accent);
   border-color: var(--accent);
@@ -166,7 +165,7 @@ button:disabled {
   border-color: var(--danger);
 }
 
-/* ===== LAYOUT PRINCIPAL (sem bordas em blocos de conteúdo) ===== */
+/* ===== LAYOUT PRINCIPAL ===== */
 .app {
   position: relative;
   z-index: 1;
@@ -303,15 +302,43 @@ button:disabled {
   flex-wrap: wrap;
 }
 
-/* Identidade e Atributos */
-.top-grid {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 18px;
+/* Identidade com Retrato e Cards de Atributos abaixo */
+.top-grid-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.identity-area,
-.attributes-area {
+.identity-with-portrait {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.portrait-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.portrait-box img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: block;
+}
+
+.portrait-select {
+  width: 100%;
+  font-size: 12px;
+  min-height: 28px;
+  padding: 0 4px;
+}
+
+.identity-area {
   background: transparent;
   border: none;
   padding: 0;
@@ -326,20 +353,56 @@ button:disabled {
   gap: 8px;
 }
 
-.attributes-area {
-  justify-content: flex-start;
-}
-
-.attribute {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.identity-progression {
+  display: grid;
+  grid-template-columns: 100px 1fr;
   gap: 8px;
 }
 
-.attribute b {
-  font-size: 15px;
-  font-weight: 600;
+.prog-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.prog-field span {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.prog-field input {
+  width: 100%;
+}
+
+/* Atributos como Cards (mesmo visual de dungeon-stat-block) */
+.attr-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.attr-card {
+  justify-content: space-between;
+}
+
+.attr-card-split {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.split-half {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.split-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .attr-controls {
@@ -349,7 +412,7 @@ button:disabled {
 }
 
 .attr-controls input {
-  width: 60px;
+  width: 56px;
   text-align: center;
 }
 
@@ -364,7 +427,8 @@ button:disabled {
   align-items: center;
 }
 
-.blood-attribute.blood-dead b {
+.blood-dead b,
+.blood-dead .dungeon-stat-label {
   color: var(--danger);
 }
 
@@ -380,7 +444,7 @@ button:disabled {
 }
 
 .blood-inputs input {
-  width: 56px;
+  width: 52px;
   text-align: center;
 }
 
@@ -393,7 +457,7 @@ button:disabled {
   text-align: center;
 }
 
-/* Botões de Dados: atributos amarelos, dano/ataque vermelhos */
+/* Botões de Dados */
 .dice-btn {
   padding: 0 9px;
   min-height: var(--control-h);
@@ -426,7 +490,7 @@ button:disabled {
   color: #fff;
 }
 
-/* Corrupção em BOLINHAS em linha (amarelo, e a cada 6 = vermelho) */
+/* Corrupção: bolinhas reduzidas para caber em uma única linha */
 .corruption-header,
 .traumas-header {
   display: flex;
@@ -442,15 +506,20 @@ button:disabled {
 
 .corruption {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 2px;
 }
 
 .corruption button {
-  width: 18px;
-  height: 18px;
-  min-height: 18px;
+  width: 13px;
+  height: 13px;
+  min-height: 13px;
+  min-width: 13px;
+  flex: 0 0 13px;
   padding: 0;
   border-radius: 50%;
   background: var(--surface-2);
@@ -471,7 +540,7 @@ button:disabled {
   border-color: var(--danger);
 }
 
-/* Traumas em UMA ÚNICA COLUNA com campo multilinha */
+/* Traumas em 1 linha */
 .traumas-block {
   display: flex;
   flex-direction: column;
@@ -489,7 +558,7 @@ button:disabled {
 
 .trauma-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
 }
 
@@ -497,15 +566,11 @@ button:disabled {
   font-size: 13px;
   color: var(--text-muted);
   min-width: 20px;
-  padding-top: 8px;
 }
 
-.trauma-row textarea {
+.trauma-row input {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 52px;
-  resize: vertical;
-  line-height: 1.35;
 }
 
 /* Equipamentos */
@@ -806,6 +871,12 @@ button:disabled {
   gap: 6px;
 }
 
+.dungeon-march-list.two-cols {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
 .dungeon-march-row {
   display: flex;
   align-items: center;
@@ -822,11 +893,11 @@ button:disabled {
 
 .dungeon-march-row input {
   flex: 1 1 auto;
-  min-width: 100px;
+  min-width: 80px;
 }
 
 .dungeon-march-note {
-  max-width: 190px;
+  max-width: 140px;
 }
 
 .dungeon-march-empty {
@@ -834,6 +905,7 @@ button:disabled {
   color: var(--text-muted);
   background: var(--surface);
   text-align: center;
+  grid-column: 1 / -1;
 }
 
 /* ===== ABA JOGADORES ===== */
@@ -847,7 +919,15 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 10px;
+}
+
+.players-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .players-title {
@@ -1809,7 +1889,7 @@ mark.consulta-hit {
   background: var(--surface);
 }
 
-/* ===== OVERLAY DE DADOS (atributos amarelos, ataques/dano vermelhos) ===== */
+/* ===== OVERLAY DE DADOS ===== */
 .dice-overlay {
   position: fixed;
   inset: 0;
@@ -1890,7 +1970,13 @@ mark.consulta-hit {
 
 /* ===== RESPONSIVO ===== */
 @media (max-width: 640px) {
-  .top-grid {
+  .identity-with-portrait {
+    grid-template-columns: 110px 1fr;
+  }
+  .attr-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .dungeon-march-list.two-cols {
     grid-template-columns: 1fr;
   }
   .gear-row {

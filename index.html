@@ -42,54 +42,77 @@
         <button id="deleteSlotBtn" type="button" class="small-button danger-outline" hidden>Excluir ficha</button>
       </div>
 
-      <section class="top-grid" aria-label="Identidade e atributos">
-        <div class="identity-area">
-          <h2>Desgraçado</h2>
-          <input data-field="name" placeholder="Nome" aria-label="Nome">
-          <div class="identity-inline">
-            <input data-field="age" type="number" min="1" placeholder="Idade" aria-label="Idade">
-            <input data-field="past" placeholder="Passado" aria-label="Passado">
+      <section class="top-grid-v2" aria-label="Identidade e atributos">
+        <div class="identity-with-portrait">
+          <div class="portrait-box" id="portraitBox">
+            <img id="portraitPreview" src="/demono-owlbear/retratos/retrato-m-01.webp" alt="Retrato do desgraçado" onerror="this.style.display='none';">
+            <select id="portraitSelect" data-field="portrait" class="portrait-select" aria-label="Selecionar retrato" title="Retrato do desgraçado">
+              <option value="retrato-m-01.webp">retrato-m-01</option>
+            </select>
           </div>
-          <input data-field="deformity" placeholder="Deformidade" aria-label="Deformidade">
+
+          <div class="identity-area">
+            <h2>Desgraçado</h2>
+            <input data-field="name" placeholder="Nome" aria-label="Nome">
+            <div class="identity-inline">
+              <input data-field="age" type="number" min="1" placeholder="Idade" aria-label="Idade">
+              <input data-field="past" placeholder="Passado" aria-label="Passado">
+            </div>
+            <input data-field="deformity" placeholder="Deformidade" aria-label="Deformidade">
+            <div class="identity-progression">
+              <label class="prog-field">
+                <span>Nível</span>
+                <input data-field="level" type="number" min="1" value="1" placeholder="1" aria-label="Nível">
+              </label>
+              <label class="prog-field">
+                <span>Experiência acumulada</span>
+                <input data-field="xp" type="number" min="0" value="0" placeholder="0" aria-label="Experiência acumulada">
+              </label>
+            </div>
+          </div>
         </div>
 
-        <div class="attributes-area">
-          <div class="attribute">
-            <b>Físico</b>
+        <div class="attr-cards-grid">
+          <div class="dungeon-stat-block attr-card">
+            <span class="dungeon-stat-label">Físico</span>
             <div class="attr-controls">
               <input data-field="physical" type="number" placeholder="0" aria-label="Físico">
               <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="physical" title="Rolar d20 + Físico" aria-label="Rolar d20 + Físico">d20</button>
               <span class="attr-penalty" data-penalty="physical" hidden></span>
             </div>
           </div>
-          <div class="attribute">
-            <b>Agilidade</b>
+
+          <div class="dungeon-stat-block attr-card">
+            <span class="dungeon-stat-label">Agilidade</span>
             <div class="attr-controls">
               <input data-field="agility" type="number" placeholder="0" aria-label="Agilidade">
               <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="agility" title="Rolar d20 + Agilidade" aria-label="Rolar d20 + Agilidade">d20</button>
               <span class="attr-penalty" data-penalty="agility" hidden></span>
             </div>
           </div>
-          <div class="attribute">
-            <b>Vontade</b>
+
+          <div class="dungeon-stat-block attr-card">
+            <span class="dungeon-stat-label">Vontade</span>
             <div class="attr-controls">
               <input data-field="will" type="number" placeholder="0" aria-label="Vontade">
               <button type="button" class="dice-btn attr-roll-btn" data-roll-attr="will" title="Rolar d20 + Vontade" aria-label="Rolar d20 + Vontade">d20</button>
               <span class="attr-penalty" data-penalty="will" hidden></span>
             </div>
           </div>
-          <div class="attribute blood-attribute" id="bloodAttribute">
-            <b>Sangue <span id="bloodDeadIcon" class="blood-dead-icon" hidden title="Morto / Sangue zerado">☠</span></b>
-            <div class="blood-inputs">
-              <input data-field="blood" type="number" min="0" aria-label="Sangue atual">
-              <span class="blood-slash">/</span>
-              <input data-field="bloodMax" type="number" min="0" aria-label="Sangue máximo">
+
+          <div class="dungeon-stat-block attr-card attr-card-split" id="bloodAttribute">
+            <div class="split-half">
+              <span class="dungeon-stat-label">Sangue <span id="bloodDeadIcon" class="blood-dead-icon" hidden title="Morto / Sangue zerado">☠</span></span>
+              <div class="blood-inputs">
+                <input data-field="blood" type="number" min="0" aria-label="Sangue atual">
+                <span class="blood-slash">/</span>
+                <input data-field="bloodMax" type="number" min="0" aria-label="Sangue máximo">
+              </div>
             </div>
-          </div>
-          <div class="attribute">
-            <b>RD</b>
-            <div class="attr-controls">
-              <input data-field="armorRd" type="number" min="0" class="gear-rd-input" placeholder="0" aria-label="Redução de Dano (RD)" title="Redução de Dano: soma da proteção da armadura + escudo (+1, pode ser quebrado para evitar todo o dano). A partir de 3 aplica -1 em Agilidade.">
+            <div class="split-divider"></div>
+            <div class="split-half split-rd">
+              <span class="dungeon-stat-label">Redução de Dano</span>
+              <input data-field="armorRd" type="number" min="0" class="gear-rd-input" placeholder="0" aria-label="Redução de Dano (RD)" title="Redução de Dano: soma da proteção da armadura + escudo (+1). A partir de 3 aplica -1 em Agilidade.">
             </div>
           </div>
         </div>
@@ -97,7 +120,7 @@
 
       <section class="sheet-section" aria-label="Corrupção e traumas">
         <div class="corruption-header">
-          <h2>Corrupção do desgraçado</h2>
+          <h2>Corrupção</h2>
           <div class="corruption-controls">
             <span id="corruptionStatus">0 / 36</span>
           </div>
@@ -114,6 +137,7 @@
       </section>
 
       <section class="sheet-section" aria-label="Equipamentos">
+        <h2>Equipamentos</h2>
         <div class="gear-grid">
           <div class="gear-row">
             <span class="gear-title">Mão esquerda</span>
@@ -191,7 +215,7 @@
         <div class="dungeon-stat-block">
           <span class="dungeon-stat-label">Turno atual</span>
           <strong id="dungeonTurnValue" class="dungeon-stat-value">0</strong>
-          <span id="dungeonTimeElapsed" class="dungeon-stat-sub">0 min</span>
+          <span id="dungeonTimeElapsed" class="dungeon-stat-sub">0 min (0h 00min)</span>
         </div>
         <div class="dungeon-stat-block" id="dungeonTorchBlock">
           <span class="dungeon-stat-label">Tocha (6 turnos = 1h)</span>
@@ -201,7 +225,7 @@
         <div class="dungeon-stat-block" id="dungeonEncounterBlock">
           <span class="dungeon-stat-label">Teste de encontro</span>
           <strong id="dungeonEncounterValue" class="dungeon-stat-value">Em 2 turnos</strong>
-          <span class="dungeon-stat-sub">A cada 2 turnos</span>
+          <button id="dungeonRollEncounterBtn" type="button" class="small-button" title="Rolagem oculta de 1d6">Testar (1d6)</button>
         </div>
         <div class="dungeon-stat-block" id="dungeonRestBlock">
           <span class="dungeon-stat-label">Pausa para descanso</span>
@@ -216,6 +240,7 @@
         <div class="dungeon-march-header">
           <h2>Ordem de Marcha</h2>
           <div class="dungeon-march-actions">
+            <button id="dungeonToggleColsBtn" type="button" class="small-button" title="Alternar entre fila simples (1 coluna) ou em duplas (2 colunas)">Em duplas (2 col.)</button>
             <button id="dungeonSyncPartyBtn" type="button" class="small-button">Sincronizar jogadores</button>
             <button id="dungeonAddMarchBtn" type="button" class="small-button">+ Adicionar</button>
           </div>
@@ -228,7 +253,33 @@
     <section id="playersView" class="players-view" hidden aria-label="Fichas dos Jogadores">
       <div class="players-toolbar">
         <span class="players-title">Jogadores</span>
-        <button id="saveAllPlayersBtn" type="button" class="small-button primary">Salvar fichas</button>
+        <div class="players-toolbar-actions">
+          <button id="toggleTablesEditorBtn" type="button" class="small-button">Listas de sorteio</button>
+          <button id="saveAllPlayersBtn" type="button" class="small-button primary">Salvar fichas</button>
+        </div>
+      </div>
+      <div id="gmTablesPanel" class="gm-tables-panel" hidden>
+        <p class="gm-tables-hint">Um item por linha. Para definir a carga automática, use <strong>Nome do item | Carga</strong> (ex.: <em>Besta d8 | 2</em>). Usado em "Sortear um desgraçado" e "Gerar trauma".</p>
+        <label class="gm-table-label">
+          <span>Armas iniciais (Item | Carga)</span>
+          <textarea id="tableWeaponsInput" rows="5"></textarea>
+        </label>
+        <label class="gm-table-label">
+          <span>Armaduras iniciais (Item | Carga)</span>
+          <textarea id="tableArmorsInput" rows="5"></textarea>
+        </label>
+        <label class="gm-table-label">
+          <span>Equipamentos iniciais (Item | Carga)</span>
+          <textarea id="tableEquipmentInput" rows="5"></textarea>
+        </label>
+        <label class="gm-table-label">
+          <span>Traumas da Corrupção</span>
+          <textarea id="tableTraumasInput" rows="6"></textarea>
+        </label>
+        <div class="gm-tables-actions">
+          <button id="saveTablesBtn" type="button" class="small-button primary">Salvar listas</button>
+          <button id="resetTablesBtn" type="button" class="small-button">Restaurar padrão</button>
+        </div>
       </div>
       <div id="playersList" class="players-list"></div>
     </section>
@@ -316,31 +367,7 @@
       </div>
       <div class="gm-notes-toolbar">
         <button id="addGmNote" type="button" class="gm-note-add" title="Adicionar nota" aria-label="Adicionar nota">+</button>
-        <button id="toggleTablesEditorBtn" type="button" class="small-button">Listas de sorteio</button>
         <span class="gm-notes-hint">Arraste pela alça superior para reordenar • Redimensione pelo canto inferior direito</span>
-      </div>
-      <div id="gmTablesPanel" class="gm-tables-panel" hidden>
-        <p class="gm-tables-hint">Um item por linha. Para definir a carga automática, use <strong>Nome do item | Carga</strong> (ex.: <em>Besta d8 | 2</em>). Usado em "Sortear um desgraçado" e "Gerar trauma".</p>
-        <label class="gm-table-label">
-          <span>Armas iniciais (Item | Carga)</span>
-          <textarea id="tableWeaponsInput" rows="5"></textarea>
-        </label>
-        <label class="gm-table-label">
-          <span>Armaduras iniciais (Item | Carga)</span>
-          <textarea id="tableArmorsInput" rows="5"></textarea>
-        </label>
-        <label class="gm-table-label">
-          <span>Equipamentos iniciais (Item | Carga)</span>
-          <textarea id="tableEquipmentInput" rows="5"></textarea>
-        </label>
-        <label class="gm-table-label">
-          <span>Traumas da Corrupção</span>
-          <textarea id="tableTraumasInput" rows="6"></textarea>
-        </label>
-        <div class="gm-tables-actions">
-          <button id="saveTablesBtn" type="button" class="small-button primary">Salvar listas</button>
-          <button id="resetTablesBtn" type="button" class="small-button">Restaurar padrão</button>
-        </div>
       </div>
       <div id="gmNotesBoard" class="gm-notes-board"></div>
     </section>

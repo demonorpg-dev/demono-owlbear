@@ -11,10 +11,30 @@ const TABLES_NAMESPACE = "com.demono.character-sheet/tables";
 const CITY_NAMESPACE = "com.demono.character-sheet/city";
 const DUNGEON_NAMESPACE = "com.demono.character-sheet/dungeon";
 const GM_SESSION_BACKUP_KEY = "demono-gm-session-backup";
+const SLOTS_BACKUP_KEY = "demono-slots-backup";
 const MAX_ROLL_HISTORY = 50;
 const MAX_CHARACTER_SLOTS = 2;
 
-const names = ["Adalberto","Agnaldo","Agnes","Alarico","Aldegundes","Alma","Amalberga","Amaranta","Ambrose","Anselmo","Aparício","Ariadne","Arquibaldo","Astolfo","Azeneth","Aziel","Balduíno","Basílio","Belisanda","Belisária","Benvindo","Bonifácio","Brígida","Carolaine","Cassandra","Celestino","Celsina","Dandara","Domiciano","Eleutério","Eliseu","Endelísia","Erminilda","Esmeralda","Eufrozina","Eulógio","Eustáquio","Eustóquia","Evaristo","Ezequiel","Filomela","Firmino","Flaviano","Florência","Florenciano","Floriano","Galdina","Gertrudes","Godelinda","Godofredo","Gonçalo","Graciana","Graciolinda","Heráclio","Herenilda","Hermengarda","Hermínio","Hilário","Idalina","Ildefonsa","Iracema","Isidoro","Ismael","Isolda","Lázaro","Lélio","Leocádia","Liberato","Marigold","Maximiliano","Melisande","Melquíades","Nadine","Narciso","Olegário","Orfeu","Ozilda","Petronila","Querubina","Quintiliano","Salomé","Serafina","Severina","Sidônia","Simão","Teobaldo","Teodoro","Teodósia","Teófilo","Timoteo","Ubaldo","Ubalina","Udalinda","Ulpiano","Valdemar","Valdina","Viridiana","Vitalina","Waldemiro","Zenaida"];
+const namesMale = [
+  "Adalberto","Agnaldo","Alarico","Ambrose","Anselmo","Aparício","Arquibaldo","Astolfo",
+  "Aziel","Balduíno","Basílio","Benvindo","Bonifácio","Celestino","Domiciano","Eleutério",
+  "Eliseu","Eulógio","Eustáquio","Evaristo","Ezequiel","Firmino","Flaviano","Florenciano",
+  "Floriano","Godofredo","Gonçalo","Heráclio","Hermínio","Hilário","Isidoro","Ismael",
+  "Lázaro","Lélio","Liberato","Maximiliano","Melquíades","Narciso","Olegário","Orfeu",
+  "Quintiliano","Simão","Teobaldo","Teodoro","Teófilo","Timoteo","Ubaldo","Ulpiano",
+  "Valdemar","Waldemiro"
+];
+
+const namesFemale = [
+  "Agnes","Aldegundes","Alma","Amalberga","Amaranta","Ariadne","Azeneth","Belisanda",
+  "Belisária","Brígida","Carolaine","Cassandra","Celsina","Dandara","Endelísia","Erminilda",
+  "Esmeralda","Eufrozina","Eustóquia","Filomela","Florência","Galdina","Gertrudes","Godelinda",
+  "Graciana","Graciolinda","Herenilda","Hermengarda","Idalina","Ildefonsa","Iracema","Isolda",
+  "Leocádia","Marigold","Melisande","Nadine","Ozilda","Petronila","Querubina","Salomé",
+  "Serafina","Severina","Sidônia","Teodósia","Ubalina","Udalinda","Valdina","Viridiana",
+  "Vitalina","Zenaida"
+];
+
 const pasts = ["Adestrador(a) de Animais","Pedreiro","Artista de rua","Batedor(a) de carteira","Caçador(a) de ratos","Cartomante","Coveiro(a)","Cozinheiro(a)","Curandeiro(a)","Cata-bosta","Fazendeiro(a)","Ferreiro(a)","Coureiro","Herbalista","Lenhador(a)","Mendigo(a)","Mineiro(a)","Pastor(a) de animais","Pescador(a)","Tocheiro(a)"];
 const deformities = ["Nascido sem orelhas","Língua dividida como serpente","Olhos de tamanhos diferentes","Grande cicatriz aparente","Cicatrizes de queimaduras cobrindo partes do corpo","Cheiro estranho e ruim","Pele marcada de tatuagens","Manchas vermelhas no pescoço e rosto","Pele pálida, aparência cadavérica","Sobrancelha grossa única","Excesso de pelo","Pequena cauda","Grandes verrugas","Dedos extras nas mãos e pés","Dedos a menos numa mão","Pele de textura escamosa","Olho de vidro","Pequena corcunda","Nariz muito grande e curvo","Dedos fundidos nas mãos"];
 
@@ -107,7 +127,8 @@ let citySaveTimer = null;
 let dungeonState = {
   turn: 0,
   torchRemaining: 6,
-  marchOrder: []
+  marchOrder: [],
+  marchColumns: 1
 };
 let dungeonSaveTimer = null;
 
@@ -251,6 +272,7 @@ function populateTablesEditor() {
 function blankCharacter() {
   return {
     name: "", age: "", past: "", deformity: "",
+    level: 1, xp: 0, portrait: "retrato-m-01.webp",
     physical: 0, agility: 0, will: 0, blood: 1, bloodMax: 1,
     weaponRight: "", weaponRightLoad: "", weaponLeft: "", weaponLeftLoad: "",
     armor: "", armorRd: 0, armorLoad: "", traumas: Array(6).fill(""),
@@ -266,6 +288,9 @@ function normalizeCharacter(raw) {
     merged.bloodMax = Number(raw.blood) || base.bloodMax;
   }
   if (raw.notes === undefined || raw.notes === null) merged.notes = "";
+  merged.level = raw.level !== undefined && raw.level !== null && raw.level !== "" ? Number(raw.level) || 1 : 1;
+  merged.xp = raw.xp !== undefined && raw.xp !== null && raw.xp !== "" ? Number(raw.xp) || 0 : 0;
+  merged.portrait = typeof raw.portrait === "string" && raw.portrait.trim() ? raw.portrait.trim() : "retrato-m-01.webp";
   merged.armorRd = raw.armorRd !== undefined && raw.armorRd !== null && raw.armorRd !== "" ? Number(raw.armorRd) || 0 : 0;
   merged.traumas = Array.isArray(raw.traumas) ? raw.traumas.slice(0, 6) : Array(6).fill("");
   while (merged.traumas.length < 6) merged.traumas.push("");
@@ -278,10 +303,14 @@ function normalizeCharacter(raw) {
 
 function generatedCharacter() {
   const c = blankCharacter();
-  c.name = pick(names);
+  const isFemale = die(2) === 2;
+  c.name = pick(isFemale ? namesFemale : namesMale);
+  c.portrait = "retrato-m-01.webp";
   c.age = die(20) + die(20) + 10;
   c.past = "Ex-" + pick(pasts);
   c.deformity = pick(deformities);
+  c.level = 1;
+  c.xp = 0;
   c.physical = attrRoll();
   c.agility = attrRoll();
   c.will = attrRoll();
@@ -339,7 +368,6 @@ function getLoadMetrics(charObj) {
   const physical = Number(c.physical) || 0;
   const maxLoad = 9 + physical;
   const excess = Math.max(0, totalLoad - maxLoad);
-  // Penalidade de -1 em Agilidade apenas para armaduras com 3 ou mais de proteção (RD)
   const armorRd = Number(c.armorRd) || 0;
   const armorPenalty = armorRd >= 3 ? 1 : 0;
   return { totalLoad, maxLoad, excess, armorPenalty };
@@ -364,6 +392,14 @@ function updateBloodIndicator() {
   const isDead = Number(character.blood) <= 0;
   bloodAttr.classList.toggle("blood-dead", isDead);
   if (deadIcon) deadIcon.hidden = !isDead;
+}
+
+function updatePortraitPreview() {
+  const img = $("#portraitPreview");
+  if (!img || !character) return;
+  const file = (character.portrait && String(character.portrait).trim()) ? String(character.portrait).trim() : "retrato-m-01.webp";
+  img.style.display = "block";
+  img.src = `/demono-owlbear/retratos/${file}`;
 }
 
 function updateLoadSummary() {
@@ -414,7 +450,9 @@ function updateLoadSummary() {
 }
 
 function hasLocalBackup() {
-  try { return Boolean(localStorage.getItem("demono-character-backup")); } catch { return false; }
+  try {
+    return Boolean(localStorage.getItem(SLOTS_BACKUP_KEY) || localStorage.getItem("demono-character-backup"));
+  } catch { return false; }
 }
 
 function hasGmSessionBackup() {
@@ -509,6 +547,9 @@ function updateField(key, value) {
   if (key === "blood") {
     updateBloodIndicator();
   }
+  if (key === "portrait") {
+    updatePortraitPreview();
+  }
   if (key === "name") updateGMPanel(lastParty);
   scheduleSave();
 }
@@ -524,6 +565,7 @@ function render() {
   renderInventory();
   updateLoadSummary();
   updateBloodIndicator();
+  updatePortraitPreview();
   applyReadOnlyUI();
 }
 
@@ -539,17 +581,17 @@ function renderTraumas() {
     row.className = "trauma-row";
     const n = document.createElement("span");
     n.textContent = String(i + 1).padStart(2, "0");
-    const textarea = document.createElement("textarea");
-    textarea.rows = 2;
-    textarea.value = v;
-    textarea.placeholder = "Trauma...";
-    textarea.disabled = ro;
-    textarea.addEventListener("input", () => {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = v;
+    input.placeholder = "Trauma...";
+    input.disabled = ro;
+    input.addEventListener("input", () => {
       if (isReadOnly()) return;
-      character.traumas[i] = textarea.value;
+      character.traumas[i] = input.value;
       scheduleSave();
     });
-    row.append(n, textarea);
+    row.append(n, input);
     root.append(row);
   });
 }
@@ -684,6 +726,7 @@ async function saveCharacter() {
   mySlots[activeSlotIndex] = character;
   try {
     localStorage.setItem("demono-character-backup", JSON.stringify(character));
+    localStorage.setItem(SLOTS_BACKUP_KEY, JSON.stringify(mySlots));
     localStorage.setItem("demono-character", JSON.stringify(mySlots[0]));
     localStorage.setItem("demono-slots", JSON.stringify(mySlots));
     if (inOwlbear) {
@@ -741,7 +784,20 @@ function selectPlayerTab(playerId, party) {
   if (playerId === "rolls") { applyReadOnlyUI(); renderRolls(); updateGMPanel(party); return; }
   if (playerId === "creatures") { applyReadOnlyUI(); renderCreatures(); updateGMPanel(party); return; }
   if (playerId === "city") { applyReadOnlyUI(); renderCity(); updateGMPanel(party); return; }
-  if (playerId === "dungeon") { applyReadOnlyUI(); renderDungeon(); updateGMPanel(party); return; }
+  if (playerId === "dungeon") {
+    if (!isGM) {
+      viewingPlayerId = "self-0";
+      activeSlotIndex = 0;
+      character = mySlots[0] || blankCharacter();
+      render();
+      updateGMPanel(party);
+      return;
+    }
+    applyReadOnlyUI();
+    renderDungeon();
+    updateGMPanel(party);
+    return;
+  }
 
   if (playerId === "self-0" || playerId === "self") {
     activeSlotIndex = 0;
@@ -783,7 +839,7 @@ function updateGMPanel(party) {
   const otherPlayers = isGM ? effectiveParty.filter(p => p.id !== myPlayerId) : [];
   const specialTabs = new Set(["self", "self-0", "self-1", "players", "gm-notes", "shelter", "consulta", "rolls", "creatures", "city", "dungeon"]);
 
-  if ((previous === "gm-notes" || previous === "creatures" || previous === "players") && !isGM) {
+  if ((previous === "gm-notes" || previous === "creatures" || previous === "players" || previous === "dungeon") && !isGM) {
     viewingPlayerId = "self-0";
     activeSlotIndex = 0;
     character = mySlots[0] || blankCharacter();
@@ -834,21 +890,25 @@ function updateGMPanel(party) {
     return btn;
   };
 
-  // Ordem das abas: Consulta, Masmorra, Arauto, Rolagens, Jogadores, Abrigo, Cidade (+ Fichas do jogador / Criaturas)
+  // Ordem exata solicitada:
+  // ⛧ Consulta | ☾ Arauto | ⌛︎ Masmorra | 𓆣 Criaturas | ⚂ Rolagens | 🗡 Jogadores | 🏠︎ Abrigo | ⛪︎ Cidade
   tabsRoot.append(createTab("consulta", "Consulta", "⛧"));
-  tabsRoot.append(createTab("dungeon", "Masmorra", "⏳"));
-  if (isGM) {
-    tabsRoot.append(createTab("gm-notes", "Arauto", "☾"));
-  }
-  tabsRoot.append(createTab("rolls", "Rolagens", "🗡"));
 
   if (isGM) {
-    tabsRoot.append(createTab("players", "Jogadores", ""));
+    tabsRoot.append(createTab("gm-notes", "Arauto", "☾"));
+    tabsRoot.append(createTab("dungeon", "Masmorra", "⌛︎"));
+    tabsRoot.append(createTab("creatures", "Criaturas", "𓆣"));
+  }
+
+  tabsRoot.append(createTab("rolls", "Rolagens", "⚂"));
+
+  if (isGM) {
+    tabsRoot.append(createTab("players", "Jogadores", "🗡"));
   } else {
     mySlots.forEach((slot, idx) => {
       const tabId = `self-${idx}`;
       const label = (slot?.name && slot.name.trim()) ? slot.name.trim() : `Ficha ${idx + 1}`;
-      tabsRoot.append(createTab(tabId, label, ""));
+      tabsRoot.append(createTab(tabId, label, "🗡"));
     });
     if (mySlots.length < MAX_CHARACTER_SLOTS) {
       const addSlotBtn = document.createElement("button");
@@ -873,11 +933,7 @@ function updateGMPanel(party) {
   tabsRoot.append(createTab("shelter", "Abrigo", "🏠︎"));
 
   if (isGM || cityState.enabled) {
-    tabsRoot.append(createTab("city", "Cidade", "⚖"));
-  }
-
-  if (isGM) {
-    tabsRoot.append(createTab("creatures", "Criaturas", "𓆣"));
+    tabsRoot.append(createTab("city", "Cidade", "⛪︎"));
   }
 }
 
@@ -962,6 +1018,7 @@ function renderPlayersList(party) {
         statsEl.append(pill);
       };
 
+      addPill(`Nv ${sheet.level || 1}`);
       addPill(`FÍS ${sheet.physical}`);
       addPill(`AGI ${sheet.agility}`);
       addPill(`VON ${sheet.will}`);
@@ -1012,11 +1069,12 @@ function renderPlayersList(party) {
 // ===== Aba Masmorra (Turnos, Tocha, Encontro, Descanso, Ordem de Marcha) =====
 function normalizeDungeon(raw) {
   if (!raw || typeof raw !== "object") {
-    return { turn: 0, torchRemaining: 6, marchOrder: [] };
+    return { turn: 0, torchRemaining: 6, marchOrder: [], marchColumns: 1 };
   }
   return {
     turn: Math.max(0, Number(raw.turn) || 0),
     torchRemaining: Math.max(0, Math.min(6, raw.torchRemaining !== undefined ? Number(raw.torchRemaining) : 6)),
+    marchColumns: raw.marchColumns === 2 ? 2 : 1,
     marchOrder: Array.isArray(raw.marchOrder)
       ? raw.marchOrder.map(m => ({
           id: m?.id || String(Date.now() + Math.random()),
@@ -1059,6 +1117,13 @@ async function loadDungeon() {
   }
 }
 
+function formatDungeonTime(turns) {
+  const totalMin = turns * 10;
+  const hrs = Math.floor(totalMin / 60);
+  const mins = totalMin % 60;
+  return `${totalMin} min (${hrs}h ${String(mins).padStart(2, "0")}min)`;
+}
+
 function renderDungeon() {
   const turnEl = $("#dungeonTurnValue");
   const timeEl = $("#dungeonTimeElapsed");
@@ -1070,6 +1135,7 @@ function renderDungeon() {
   const restBlock = $("#dungeonRestBlock");
   const alertsEl = $("#dungeonAlerts");
   const marchList = $("#dungeonMarchList");
+  const colsBtn = $("#dungeonToggleColsBtn");
 
   const t = dungeonState.turn;
   const torch = dungeonState.torchRemaining;
@@ -1079,7 +1145,7 @@ function renderDungeon() {
   const restIn = restDue ? 0 : (6 - (t % 6));
 
   if (turnEl) turnEl.textContent = String(t);
-  if (timeEl) timeEl.textContent = `${t * 10} min`;
+  if (timeEl) timeEl.textContent = formatDungeonTime(t);
   if (torchEl) torchEl.textContent = `${torch} / 6`;
   if (torchBlock) {
     torchBlock.classList.toggle("alert-red", torch === 0);
@@ -1089,6 +1155,11 @@ function renderDungeon() {
   if (encBlock) encBlock.classList.toggle("alert-yellow", encDue);
   if (restEl) restEl.textContent = restDue ? "PAUSA AGORA!" : `Em ${restIn} turno(s)`;
   if (restBlock) restBlock.classList.toggle("alert-yellow", restDue);
+
+  if (colsBtn) {
+    colsBtn.textContent = dungeonState.marchColumns === 2 ? "1 coluna" : "Em duplas (2 col.)";
+    colsBtn.disabled = !isGM;
+  }
 
   if (alertsEl) {
     const msgs = [];
@@ -1111,13 +1182,13 @@ function renderDungeon() {
     }
   }
 
-  // Controls visibility for GM vs Player
-  ["#dungeonResetTurnsBtn", "#dungeonPrevTurnBtn", "#dungeonNextTurnBtn", "#dungeonRelightTorchBtn", "#dungeonSyncPartyBtn", "#dungeonAddMarchBtn"].forEach(sel => {
+  ["#dungeonResetTurnsBtn", "#dungeonPrevTurnBtn", "#dungeonNextTurnBtn", "#dungeonRelightTorchBtn", "#dungeonRollEncounterBtn", "#dungeonSyncPartyBtn", "#dungeonAddMarchBtn"].forEach(sel => {
     const el = $(sel);
     if (el) el.disabled = !isGM;
   });
 
   if (!marchList) return;
+  marchList.classList.toggle("two-cols", dungeonState.marchColumns === 2);
   marchList.innerHTML = "";
   if (!dungeonState.marchOrder.length) {
     marchList.innerHTML = `<div class="dungeon-march-empty">Nenhum personagem na ordem de marcha. Clique em "Sincronizar jogadores" ou "+ Adicionar".</div>`;
@@ -1235,6 +1306,28 @@ if (dRelightBtn) dRelightBtn.addEventListener("click", () => {
   saveDungeon();
 });
 
+const dRollEncBtn = $("#dungeonRollEncounterBtn");
+if (dRollEncBtn) dRollEncBtn.addEventListener("click", () => {
+  if (!isGM) return;
+  const rolled = die(6);
+  const detail = rolled === 1 ? "d6 = 1 — ENCONTRO!" : `d6 = ${rolled} — Nenhum encontro.`;
+  showDiceOverlay({
+    label: "Teste de Encontro (Oculto)",
+    sides: 6,
+    finalDie: rolled,
+    detail,
+    isDamage: rolled === 1
+  });
+});
+
+const dToggleColsBtn = $("#dungeonToggleColsBtn");
+if (dToggleColsBtn) dToggleColsBtn.addEventListener("click", () => {
+  if (!isGM) return;
+  dungeonState.marchColumns = dungeonState.marchColumns === 2 ? 1 : 2;
+  renderDungeon();
+  saveDungeon();
+});
+
 const dSyncBtn = $("#dungeonSyncPartyBtn");
 if (dSyncBtn) dSyncBtn.addEventListener("click", async () => {
   if (!isGM) return;
@@ -1298,6 +1391,22 @@ if (restoreBackupBtn) {
   restoreBackupBtn.addEventListener("click", () => {
     if (isReadOnly()) return;
     try {
+      const rawSlots = localStorage.getItem(SLOTS_BACKUP_KEY);
+      if (rawSlots) {
+        const parsedSlots = JSON.parse(rawSlots);
+        if (Array.isArray(parsedSlots) && parsedSlots.length) {
+          if (!confirm(`Restaurar ${parsedSlots.length} ficha(s) do último backup local?`)) return;
+          mySlots = parsedSlots.slice(0, MAX_CHARACTER_SLOTS).map(normalizeCharacter);
+          activeSlotIndex = 0;
+          cityBuyerSlotIndex = 0;
+          viewingPlayerId = "self-0";
+          character = mySlots[0];
+          render();
+          saveCharacter();
+          updateGMPanel(lastParty);
+          return;
+        }
+      }
       const raw = localStorage.getItem("demono-character-backup");
       if (!raw) { alert("Nenhum backup local encontrado."); return; }
       if (!confirm("Restaurar o último backup local e substituir a ficha atual?")) return;
@@ -1483,6 +1592,11 @@ $$("[data-field]").forEach(el => {
   el.addEventListener("input", () => {
     updateField(el.dataset.field, el.type === "number" ? Number(el.value) : el.value);
   });
+  if (el.tagName === "SELECT") {
+    el.addEventListener("change", () => {
+      updateField(el.dataset.field, el.value);
+    });
+  }
 });
 
 $("#generate").addEventListener("click", generate);
@@ -1556,10 +1670,20 @@ if (OBR.isAvailable) {
           customTables = normalizeTables(meta[TABLES_NAMESPACE]);
           populateTablesEditor();
         }
-        if (meta?.[CITY_NAMESPACE]) {
+        if (meta?.[CITY_NAMESPACE] !== undefined) {
           cityState = normalizeCity(meta[CITY_NAMESPACE]);
           updateGMPanel(lastParty);
-          if (viewingPlayerId === "city") renderCity();
+          if (viewingPlayerId === "city") {
+            if (!isGM && !cityState.enabled) {
+              viewingPlayerId = "self-0";
+              activeSlotIndex = 0;
+              character = mySlots[0] || blankCharacter();
+              render();
+              applyReadOnlyUI();
+            } else {
+              renderCity();
+            }
+          }
         }
         if (meta?.[DUNGEON_NAMESPACE]) {
           dungeonState = normalizeDungeon(meta[DUNGEON_NAMESPACE]);
@@ -1591,7 +1715,7 @@ function normalizeCity(raw) {
         name: typeof s?.name === "string" && s.name.trim() ? s.name.trim() : "Comércio",
         desc: typeof s?.desc === "string" ? s.desc : "",
         category: typeof s?.category === "string" ? s.category : "",
-        visible: s?.visible !== false,
+        visible: s?.visible === true || s?.visible === "true",
         items: Array.isArray(s?.items)
           ? s.items.map(it => ({
               id: it?.id || String(Date.now() + Math.random()),
@@ -1603,15 +1727,18 @@ function normalizeCity(raw) {
           : []
       }))
     : createDefaultShops();
-  return { enabled: raw.enabled !== false, catalog, shops };
+  return { enabled: raw.enabled === true || raw.enabled === "true", catalog, shops };
 }
 
-function scheduleSaveCity() { clearTimeout(citySaveTimer); citySaveTimer = setTimeout(saveCity, 250); }
+function scheduleSaveCity() { clearTimeout(citySaveTimer); citySaveTimer = setTimeout(saveCity, 120); }
 async function saveCity() {
   try {
     saveGmSessionBackup();
-    localStorage.setItem("demono-city", JSON.stringify(cityState));
-    if (inOwlbear && OBR.room?.setMetadata) await OBR.room.setMetadata({ [CITY_NAMESPACE]: cityState });
+    const payload = JSON.parse(JSON.stringify(cityState));
+    localStorage.setItem("demono-city", JSON.stringify(payload));
+    if (inOwlbear && OBR.room?.setMetadata) {
+      await OBR.room.setMetadata({ [CITY_NAMESPACE]: payload });
+    }
   } catch (e) { console.error(e); }
 }
 async function loadCity() {
@@ -1759,7 +1886,11 @@ function renderCity() {
       visLabel.title = "Exibir ou ocultar este comércio dos jogadores";
       const visChk = document.createElement("input");
       visChk.type = "checkbox"; visChk.checked = Boolean(shop.visible);
-      visChk.addEventListener("change", () => { shop.visible = visChk.checked; renderCity(); saveCity(); });
+      visChk.addEventListener("change", async () => {
+        shop.visible = visChk.checked;
+        renderCity();
+        await saveCity();
+      });
       const visSpan = document.createElement("span"); visSpan.textContent = "Visível";
       visLabel.append(visChk, visSpan);
 
@@ -1771,7 +1902,7 @@ function renderCity() {
       rollBtn.type = "button"; rollBtn.className = "small-button"; rollBtn.textContent = "Sortear";
       rollBtn.addEventListener("click", () => {
         rollRandomShopItems(shop, Math.max(1, Number(qtyInput.value) || 3));
-        renderCity(); scheduleSaveCity();
+        renderCity(); saveCity();
       });
 
       const editBtn = document.createElement("button");
@@ -1782,7 +1913,7 @@ function renderCity() {
         const newDesc = prompt("Descrição curta:", shop.desc || "") ?? shop.desc;
         const newCat = prompt("Categoria no catálogo (para o sorteio):", shop.category || "") ?? shop.category;
         shop.name = newName.trim(); shop.desc = newDesc.trim(); shop.category = newCat.trim();
-        renderCity(); scheduleSaveCity();
+        renderCity(); saveCity();
       });
 
       const delBtn = document.createElement("button");
@@ -1790,7 +1921,7 @@ function renderCity() {
       delBtn.addEventListener("click", () => {
         if (!confirm(`Remover "${shop.name}"?`)) return;
         cityState.shops = cityState.shops.filter(s => s.id !== shop.id);
-        renderCity(); scheduleSaveCity();
+        renderCity(); saveCity();
       });
 
       actions.append(visLabel, qtyInput, rollBtn, editBtn, delBtn);
@@ -1852,7 +1983,7 @@ function renderCity() {
           rmItem.type = "button"; rmItem.className = "remove"; rmItem.textContent = "×";
           rmItem.addEventListener("click", () => {
             shop.items = shop.items.filter(x => x.id !== item.id);
-            renderCity(); scheduleSaveCity();
+            renderCity(); saveCity();
           });
           controls.append(rmItem);
         }
@@ -1878,7 +2009,7 @@ function renderCity() {
           id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
           name, price: Math.max(0, Number(inPrice.value) || 0), load: inLoad.value.trim(), type: inType.value === "servico" ? "servico" : "item"
         });
-        renderCity(); scheduleSaveCity();
+        renderCity(); saveCity();
       });
       addRow.append(inName, inPrice, inLoad, inType, addBtn);
       card.append(addRow);
@@ -1891,7 +2022,12 @@ function renderCity() {
 }
 
 const cityVisibleToggle = $("#cityVisibleToggle");
-if (cityVisibleToggle) cityVisibleToggle.addEventListener("change", () => { if (!isGM) return; cityState.enabled = cityVisibleToggle.checked; saveCity(); });
+if (cityVisibleToggle) cityVisibleToggle.addEventListener("change", async () => {
+  if (!isGM) return;
+  cityState.enabled = cityVisibleToggle.checked;
+  updateGMPanel(lastParty);
+  await saveCity();
+});
 
 const toggleCityCatalogBtn = $("#toggleCityCatalogBtn");
 const cityCatalogPanel = $("#cityCatalogPanel");
@@ -1922,7 +2058,7 @@ if (resetCityCatalogBtn) resetCityCatalogBtn.addEventListener("click", async () 
 });
 
 const addShopBtn = $("#addShopBtn");
-if (addShopBtn) addShopBtn.addEventListener("click", () => {
+if (addShopBtn) addShopBtn.addEventListener("click", async () => {
   if (!isGM) return;
   const name = prompt("Nome do novo comércio:", "Novo Comércio");
   if (!name || !name.trim()) return;
@@ -1932,7 +2068,8 @@ if (addShopBtn) addShopBtn.addEventListener("click", () => {
     id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
     name: name.trim(), desc: desc.trim(), category: category.trim(), visible: false, items: []
   });
-  renderCity(); scheduleSaveCity();
+  renderCity();
+  await saveCity();
 });
 
 const cityCartClearBtn = $("#cityCartClearBtn");
