@@ -112,6 +112,8 @@ let inOwlbear = false;
 let isGM = false;
 let myPlayerId = null;
 let viewingPlayerId = "self-0";
+let lastParty = [];
+let activeNoteObservers = [];
 let saveTimer = null;
 
 let gmNotes = [];
@@ -501,7 +503,7 @@ function updateField(key, value) {
   if (key === "blood") {
     updateBloodIndicator();
   }
-  if (key === "name") updateGMPanel([]);
+  if (key === "name") updateGMPanel(lastParty);
   scheduleSave();
 }
 
@@ -767,7 +769,8 @@ function updateGMPanel(party) {
   const previous = viewingPlayerId;
   tabsRoot.innerHTML = "";
 
-  const otherPlayers = isGM ? (party || []).filter(p => p.id !== myPlayerId) : [];
+  const effectiveParty = Array.isArray(party) ? party : lastParty;
+  const otherPlayers = isGM ? effectiveParty.filter(p => p.id !== myPlayerId) : [];
   const specialTabs = new Set(["self", "self-0", "self-1", "players", "gm-notes", "shelter", "consulta", "rolls", "creatures", "city"]);
 
   if ((previous === "gm-notes" || previous === "creatures" || previous === "players") && !isGM) {
@@ -811,12 +814,12 @@ function updateGMPanel(party) {
       if (id === viewingPlayerId) return;
       if (inOwlbear) {
         try {
-          const latestParty = await OBR.party.getPlayers();
-          selectPlayerTab(id, latestParty);
+          lastParty = await OBR.party.getPlayers();
+          selectPlayerTab(id, lastParty);
           return;
         } catch (e) { console.error(e); }
       }
-      selectPlayerTab(id, party);
+      selectPlayerTab(id, lastParty);
     });
     return btn;
   };
@@ -848,7 +851,7 @@ function updateGMPanel(party) {
         character = mySlots[activeSlotIndex];
         saveCharacter();
         render();
-        updateGMPanel(party);
+        updateGMPanel(lastParty);
       });
       tabsRoot.append(addSlotBtn);
     }
@@ -868,7 +871,8 @@ function updateGMPanel(party) {
 function renderPlayersList(party) {
   const list = $("#playersList");
   if (!list) return;
-  const otherPlayers = (party || []).filter(p => p.id !== myPlayerId);
+  const effectiveParty = Array.isArray(party) ? party : lastParty;
+  const otherPlayers = effectiveParty.filter(p => p.id !== myPlayerId);
   if (!otherPlayers.length) {
     list.innerHTML = `<div class="players-empty">Nenhum jogador conectado na sala.</div>`;
     return;
@@ -928,12 +932,12 @@ function renderPlayersList(party) {
         const targetId = `${p.id}::${idx}`;
         if (inOwlbear) {
           try {
-            const latestParty = await OBR.party.getPlayers();
-            selectPlayerTab(targetId, latestParty);
+            lastParty = await OBR.party.getPlayers();
+            selectPlayerTab(targetId, lastParty);
             return;
           } catch (e) { console.error(e); }
         }
-        selectPlayerTab(targetId, party);
+        selectPlayerTab(targetId, lastParty);
       });
       list.append(btn);
     });
@@ -952,7 +956,7 @@ if (deleteSlotBtn) {
     character = mySlots[0];
     saveCharacter();
     render();
-    updateGMPanel([]);
+    updateGMPanel(lastParty);
   });
 }
 
@@ -971,7 +975,7 @@ if (restoreBackupBtn) {
       mySlots[activeSlotIndex] = character;
       render();
       saveCharacter();
-      updateGMPanel([]);
+      updateGMPanel(lastParty);
     } catch (e) {
       alert("Não foi possível restaurar o backup: " + e.message);
     }
@@ -1038,11 +1042,10 @@ const saveAllPlayersBtn = $("#saveAllPlayersBtn");
 if (saveAllPlayersBtn) {
   saveAllPlayersBtn.addEventListener("click", async () => {
     if (!isGM) return;
-    let party = [];
     if (inOwlbear) {
-      try { party = await OBR.party.getPlayers(); } catch (e) { console.error(e); }
+      try { lastParty = await OBR.party.getPlayers(); } catch (e) { console.error(e); }
     }
-    const otherPlayers = (party || []).filter(p => p.id !== myPlayerId);
+    const otherPlayers = lastParty.filter(p => p.id !== myPlayerId);
     if (!otherPlayers.length) {
       alert("Nenhum jogador conectado na sala.");
       return;
@@ -1082,7 +1085,7 @@ function generate() {
   mySlots[activeSlotIndex] = character;
   render();
   saveCharacter();
-  updateGMPanel([]);
+  updateGMPanel(lastParty);
 }
 
 async function exportCharacter() {
@@ -1090,8 +1093,8 @@ async function exportCharacter() {
     let playersData = [];
     if (inOwlbear) {
       try {
-        const party = await OBR.party.getPlayers();
-        playersData = (party || [])
+        lastParty = await OBR.party.getPlayers();
+        playersData = lastParty
           .filter(p => p.id !== myPlayerId)
           .map(p => ({
             id: p.id,
@@ -1179,7 +1182,7 @@ function importCharacter(file) {
       mySlots[activeSlotIndex] = character;
       render();
       saveCharacter();
-      updateGMPanel([]);
+      updateGMPanel(lastParty);
     } catch (e) {
       alert("Não consegui importar este arquivo: " + e.message);
     }
@@ -1230,17 +1233,18 @@ if (OBR.isAvailable) {
       await loadGmNotes();
       await loadCreatures();
       viewingPlayerId = "creatures";
-      const party = await OBR.party.getPlayers();
-      updateGMPanel(party);
+      lastParty = await OBR.party.getPlayers();
+      updateGMPanel(lastParty);
       applyReadOnlyUI();
       renderCreatures();
       OBR.party.onChange(players => {
-        updateGMPanel(players);
-        if (viewingPlayerId === "players") renderPlayersList(players);
+        lastParty = players;
+        updateGMPanel(lastParty);
+        if (viewingPlayerId === "players") renderPlayersList(lastParty);
       });
     } else {
       viewingPlayerId = "self-0";
-      updateGMPanel([]);
+      updateGMPanel(lastParty);
       applyReadOnlyUI();
     }
 
@@ -1264,7 +1268,7 @@ if (OBR.isAvailable) {
         }
         if (meta?.[CITY_NAMESPACE]) {
           cityState = normalizeCity(meta[CITY_NAMESPACE]);
-          updateGMPanel([]);
+          updateGMPanel(lastParty);
           if (viewingPlayerId === "city") renderCity();
         }
       });
@@ -1274,7 +1278,7 @@ if (OBR.isAvailable) {
   Promise.all([loadShelter(), loadConsulta(), loadRolls(), loadTables(), loadCity()]).then(() => {
     loadCharacter();
     viewingPlayerId = "self-0";
-    updateGMPanel([]);
+    updateGMPanel(lastParty);
     applyReadOnlyUI();
   });
 }
@@ -1341,11 +1345,13 @@ async function loadCity() {
 }
 
 function getCityCartDetails() {
+  const validIds = new Set();
   const entries = [];
   let total = 0;
   let count = 0;
   cityState.shops.forEach(shop => {
     shop.items.forEach(item => {
+      validIds.add(item.id);
       const qty = Number(cityCart[item.id]) || 0;
       if (qty > 0) {
         entries.push({ shopName: shop.name, item, qty });
@@ -1353,6 +1359,9 @@ function getCityCartDetails() {
         count += qty;
       }
     });
+  });
+  Object.keys(cityCart).forEach(id => {
+    if (!validIds.has(id)) delete cityCart[id];
   });
   return { entries, total, count };
 }
@@ -1449,7 +1458,7 @@ function renderCity() {
       visChk.addEventListener("change", () => {
         shop.visible = visChk.checked;
         renderCity();
-        scheduleSaveCity();
+        saveCity();
       });
       const visSpan = document.createElement("span");
       visSpan.textContent = "Visível";
@@ -1633,7 +1642,7 @@ if (cityVisibleToggle) {
   cityVisibleToggle.addEventListener("change", () => {
     if (!isGM) return;
     cityState.enabled = cityVisibleToggle.checked;
-    scheduleSaveCity();
+    saveCity();
   });
 }
 
@@ -1744,6 +1753,11 @@ if (cityCartBuyBtn) {
 }
 
 // ===== Notas com formatação (T / B / I) e ajuste manual livre =====
+function disconnectNoteObservers() {
+  activeNoteObservers.forEach(ro => ro.disconnect());
+  activeNoteObservers = [];
+}
+
 function escapeHtmlBasic(str) {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -1906,6 +1920,7 @@ function buildNoteCard({ note, listRef, onRemove, onReorder, onSave, placeholder
       }
     });
     ro.observe(card);
+    activeNoteObservers.push(ro);
   }
 
   card.append(header, editor);
@@ -2003,6 +2018,7 @@ function renderGmFoldersBar() {
 function renderGmNotes() {
   const board = $("#gmNotesBoard");
   if (!board) return;
+  disconnectNoteObservers();
   const activeFolder = getActiveGmFolder();
   gmNotes = activeFolder.notes;
   renderGmFoldersBar();
@@ -2246,6 +2262,7 @@ function renderShelterFoldersBar() {
 function renderShelterNotes() {
   const board = $("#shelterNotesBoard");
   if (!board) return;
+  disconnectNoteObservers();
   const folder = shelterState.folders.find(f => f.id === shelterState.activeFolderId);
   if (!folder) return;
   board.innerHTML = "";
