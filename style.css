@@ -512,6 +512,11 @@ input:focus, select:focus, textarea:focus {
   .corruption-controls { margin-left: 0; }
 }
 
+/* ===== CORREÇÃO GLOBAL: garante que hidden sempre esconda o elemento ===== */
+[hidden] {
+  display: none !important;
+}
+
 /* ===== Notas com ajuste manual livre + formatação (T / B / I) ===== */
 .gm-notes-board {
   display: flex;
@@ -521,7 +526,8 @@ input:focus, select:focus, textarea:focus {
 }
 
 .gm-note-card {
-  min-width: 220px;
+  width: 100%;
+  min-width: 260px;
   max-width: 100%;
   resize: both;
   overflow: auto;
@@ -617,13 +623,34 @@ input:focus, select:focus, textarea:focus {
   color: #f88;
 }
 
-/* ===== Mover itens Mochila <-> Baú ===== */
+/* ===== Layout flexível para Mochila e Baú (não quebra com o botão de mover) ===== */
+.item-row,
+.chest-item-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.item-row input:first-of-type,
+.chest-item-row input:first-of-type {
+  flex: 1 1 auto;
+  min-width: 80px;
+}
+
+.item-row input:nth-of-type(2),
+.chest-item-load {
+  width: 56px;
+  flex: 0 0 56px;
+  text-align: center;
+}
+
 .move-item-btn {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.22);
   color: inherit;
   font-size: 11px;
-  padding: 3px 6px;
+  padding: 4px 7px;
   border-radius: 4px;
   cursor: pointer;
   white-space: nowrap;
@@ -635,10 +662,11 @@ input:focus, select:focus, textarea:focus {
   background: rgba(255, 255, 255, 0.08);
 }
 
-.chest-item-load {
-  width: 58px;
-  text-align: center;
-  flex: 0 0 58px;
+.chest-target-select {
+  flex: 0 0 auto;
+  max-width: 110px;
+  padding: 3px 4px;
+  font-size: 11px;
 }
 
 /* ===== Aba Cidade (Lojas, Catálogo e Carrinho) ===== */

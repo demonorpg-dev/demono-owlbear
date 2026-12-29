@@ -1396,12 +1396,14 @@ function rollRandomShopItems(shop, qty) {
 
 function renderCity() {
   const gmControls = $("#cityGmControls");
+  const catalogPanel = $("#cityCatalogPanel");
   const toggleVisible = $("#cityVisibleToggle");
   const catalogInput = $("#cityCatalogInput");
   const list = $("#cityShopsList");
   if (!list) return;
 
   if (gmControls) gmControls.hidden = !isGM;
+  if (!isGM && catalogPanel) catalogPanel.hidden = true;
   if (toggleVisible) toggleVisible.checked = Boolean(cityState.enabled);
   if (catalogInput && document.activeElement !== catalogInput) {
     catalogInput.value = cityState.catalog.join("\n");
@@ -1639,6 +1641,7 @@ const toggleCityCatalogBtn = $("#toggleCityCatalogBtn");
 const cityCatalogPanel = $("#cityCatalogPanel");
 if (toggleCityCatalogBtn && cityCatalogPanel) {
   toggleCityCatalogBtn.addEventListener("click", () => {
+    if (!isGM) return;
     cityCatalogPanel.hidden = !cityCatalogPanel.hidden;
     if (!cityCatalogPanel.hidden) {
       const inp = $("#cityCatalogInput");
@@ -1760,8 +1763,8 @@ function createGmNote() {
     id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
     text: "",
     html: "",
-    width: "320px",
-    height: "160px"
+    width: "100%",
+    height: "180px"
   };
 }
 
@@ -1770,8 +1773,8 @@ function normalizeNoteItem(n) {
     id: n?.id || String(Date.now() + Math.random()),
     text: typeof n?.text === "string" ? n.text : "",
     html: typeof n?.html === "string" ? n.html : "",
-    width: typeof n?.width === "string" && n.width ? n.width : "320px",
-    height: typeof n?.height === "string" && n.height ? n.height : "160px"
+    width: typeof n?.width === "string" && n.width ? n.width : "100%",
+    height: typeof n?.height === "string" && n.height ? n.height : "180px"
   };
 }
 
@@ -2144,23 +2147,45 @@ function renderShelterChest() {
       shelterState.chest[i].load = load.value;
       scheduleSaveShelter();
     });
-    const toBagBtn = document.createElement("button");
-    toBagBtn.type = "button";
-    toBagBtn.className = "move-item-btn";
-    toBagBtn.textContent = "← Mochila";
-    toBagBtn.title = "Mover este item para a Mochila da ficha ativa";
-    toBagBtn.hidden = isGM;
-    toBagBtn.addEventListener("click", async () => {
-      const targetChar = mySlots[activeSlotIndex] || character;
-      if (!targetChar) return;
-      const [moved] = shelterState.chest.splice(i, 1);
-      targetChar.inventory.push({ name: moved?.name ?? "", load: moved?.load ?? "" });
-      mySlots[activeSlotIndex] = targetChar;
-      character = targetChar;
-      renderShelterChest();
-      await saveShelter();
-      await saveCharacter();
-    });
+    row.append(num, name, load);
+
+    if (!isGM) {
+      let targetSelect = null;
+      if (mySlots.length > 1) {
+        targetSelect = document.createElement("select");
+        targetSelect.className = "chest-target-select";
+        targetSelect.title = "Escolher para qual ficha enviar o item";
+        mySlots.forEach((slot, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = (slot?.name && slot.name.trim()) ? slot.name.trim() : `Ficha ${idx + 1}`;
+          if (idx === activeSlotIndex) opt.selected = true;
+          targetSelect.append(opt);
+        });
+        row.append(targetSelect);
+      }
+
+      const toBagBtn = document.createElement("button");
+      toBagBtn.type = "button";
+      toBagBtn.className = "move-item-btn";
+      toBagBtn.textContent = "← Mochila";
+      toBagBtn.title = "Mover este item para a Mochila da ficha selecionada";
+      toBagBtn.addEventListener("click", async () => {
+        const chosenIdx = targetSelect ? Number(targetSelect.value) : activeSlotIndex;
+        const targetChar = mySlots[chosenIdx];
+        if (!targetChar) return;
+        const [moved] = shelterState.chest.splice(i, 1);
+        if (!Array.isArray(targetChar.inventory)) targetChar.inventory = [];
+        targetChar.inventory.push({ name: moved?.name ?? "", load: moved?.load ?? "" });
+        mySlots[chosenIdx] = targetChar;
+        if (chosenIdx === activeSlotIndex) character = targetChar;
+        renderShelterChest();
+        await saveShelter();
+        await saveCharacter();
+      });
+      row.append(toBagBtn);
+    }
+
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "remove";
@@ -2171,7 +2196,7 @@ function renderShelterChest() {
       renderShelterChest();
       scheduleSaveShelter();
     });
-    row.append(num, name, load, toBagBtn, remove);
+    row.append(remove);
     root.append(row);
   });
 }
