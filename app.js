@@ -35,6 +35,9 @@ const namesFemale = [
   "Vitalina","Zenaida"
 ];
 
+const PORTRAITS_MALE = Array.from({ length: 20 }, (_, i) => `retrato-m-${String(i + 1).padStart(2, "0")}.webp`);
+const PORTRAITS_FEMALE = Array.from({ length: 20 }, (_, i) => `retrato-f-${String(i + 1).padStart(2, "0")}.webp`);
+
 const pasts = ["Adestrador(a) de Animais","Pedreiro","Artista de rua","Batedor(a) de carteira","Caçador(a) de ratos","Cartomante","Coveiro(a)","Cozinheiro(a)","Curandeiro(a)","Cata-bosta","Fazendeiro(a)","Ferreiro(a)","Coureiro","Herbalista","Lenhador(a)","Mendigo(a)","Mineiro(a)","Pastor(a) de animais","Pescador(a)","Tocheiro(a)"];
 const deformities = ["Nascido sem orelhas","Língua dividida como serpente","Olhos de tamanhos diferentes","Grande cicatriz aparente","Cicatrizes de queimaduras cobrindo partes do corpo","Cheiro estranho e ruim","Pele marcada de tatuagens","Manchas vermelhas no pescoço e rosto","Pele pálida, aparência cadavérica","Sobrancelha grossa única","Excesso de pelo","Pequena cauda","Grandes verrugas","Dedos extras nas mãos e pés","Dedos a menos numa mão","Pele de textura escamosa","Olho de vidro","Pequena corcunda","Nariz muito grande e curvo","Dedos fundidos nas mãos"];
 
@@ -127,6 +130,7 @@ let citySaveTimer = null;
 let dungeonState = {
   turn: 0,
   torchRemaining: 6,
+  encounterChance: 6,
   marchOrder: [],
   marchColumns: 1
 };
@@ -195,6 +199,33 @@ function parseTableEntry(raw) {
   return { name: s, load: "" };
 }
 
+function detectDieFromWeaponName(name) {
+  const m = String(name || "").match(/\bd(2|4|6|8|10|12)\b/i);
+  return m ? m[1] : "";
+}
+
+function populatePortraitOptions() {
+  const sel = $("#portraitSelect");
+  if (!sel || sel.options.length > 0) return;
+  const mg = document.createElement("optgroup");
+  mg.label = "Masculinos";
+  PORTRAITS_MALE.forEach(file => {
+    const opt = document.createElement("option");
+    opt.value = file;
+    opt.textContent = file.replace(".webp", "");
+    mg.append(opt);
+  });
+  const fg = document.createElement("optgroup");
+  fg.label = "Femininos";
+  PORTRAITS_FEMALE.forEach(file => {
+    const opt = document.createElement("option");
+    opt.value = file;
+    opt.textContent = file.replace(".webp", "");
+    fg.append(opt);
+  });
+  sel.append(mg, fg);
+}
+
 function parseCityCatalogLine(line) {
   const parts = String(line || "").split("|").map(p => p.trim());
   const name = parts[0] || "";
@@ -231,12 +262,16 @@ function normalizeTables(raw) {
 async function loadTables() {
   try {
     let raw = null;
+    const localRaw = localStorage.getItem("demono-tables");
     if (inOwlbear && OBR.room?.getMetadata) {
       const meta = await OBR.room.getMetadata();
       raw = meta?.[TABLES_NAMESPACE];
-    } else {
-      const s = localStorage.getItem("demono-tables");
-      raw = s ? JSON.parse(s) : null;
+      if (!raw && localRaw && isGM) {
+        raw = JSON.parse(localRaw);
+        await OBR.room.setMetadata({ [TABLES_NAMESPACE]: normalizeTables(raw) });
+      }
+    } else if (localRaw) {
+      raw = JSON.parse(localRaw);
     }
     customTables = normalizeTables(raw);
   } catch (e) {
@@ -253,9 +288,7 @@ async function saveTables() {
     if (inOwlbear && OBR.room?.setMetadata) {
       await OBR.room.setMetadata({ [TABLES_NAMESPACE]: customTables });
     }
-  } catch (e) {
-    console.error(e);
-  }
+  } catch (e) { console.error(e); }
 }
 
 function populateTablesEditor() {
@@ -274,7 +307,8 @@ function blankCharacter() {
     name: "", age: "", past: "", deformity: "",
     level: 1, xp: 0, portrait: "retrato-m-01.webp",
     physical: 0, agility: 0, will: 0, blood: 1, bloodMax: 1,
-    weaponRight: "", weaponRightLoad: "", weaponLeft: "", weaponLeftLoad: "",
+    weaponRight: "", weaponRightLoad: "", weaponRightDie: "",
+    weaponLeft: "", weaponLeftLoad: "", weaponLeftDie: "",
     armor: "", armorRd: 0, armorLoad: "", traumas: Array(6).fill(""),
     corruption: 0, inventory: [], wealth: 0, notes: "", purchaseHistory: []
   };
@@ -291,6 +325,8 @@ function normalizeCharacter(raw) {
   merged.level = raw.level !== undefined && raw.level !== null && raw.level !== "" ? Number(raw.level) || 1 : 1;
   merged.xp = raw.xp !== undefined && raw.xp !== null && raw.xp !== "" ? Number(raw.xp) || 0 : 0;
   merged.portrait = typeof raw.portrait === "string" && raw.portrait.trim() ? raw.portrait.trim() : "retrato-m-01.webp";
+  merged.weaponLeftDie = raw.weaponLeftDie !== undefined ? String(raw.weaponLeftDie) : detectDieFromWeaponName(merged.weaponLeft);
+  merged.weaponRightDie = raw.weaponRightDie !== undefined ? String(raw.weaponRightDie) : detectDieFromWeaponName(merged.weaponRight);
   merged.armorRd = raw.armorRd !== undefined && raw.armorRd !== null && raw.armorRd !== "" ? Number(raw.armorRd) || 0 : 0;
   merged.traumas = Array.isArray(raw.traumas) ? raw.traumas.slice(0, 6) : Array(6).fill("");
   while (merged.traumas.length < 6) merged.traumas.push("");
@@ -305,7 +341,7 @@ function generatedCharacter() {
   const c = blankCharacter();
   const isFemale = die(2) === 2;
   c.name = pick(isFemale ? namesFemale : namesMale);
-  c.portrait = "retrato-m-01.webp";
+  c.portrait = pick(isFemale ? PORTRAITS_FEMALE : PORTRAITS_MALE);
   c.age = die(20) + die(20) + 10;
   c.past = "Ex-" + pick(pasts);
   c.deformity = pick(deformities);
@@ -320,6 +356,7 @@ function generatedCharacter() {
   const wEntry = parseTableEntry(pick(customTables.weapons.length ? customTables.weapons : DEFAULT_WEAPONS));
   c.weaponRight = wEntry.name;
   c.weaponRightLoad = wEntry.load;
+  c.weaponRightDie = detectDieFromWeaponName(wEntry.name) || "4";
 
   const aEntry = parseTableEntry(pick(customTables.armors.length ? customTables.armors : DEFAULT_ARMORS));
   c.armor = aEntry.name;
@@ -378,11 +415,12 @@ function getAttrPenalty(attrKey, charObj) {
   return attrKey === "agility" ? excess + armorPenalty : excess;
 }
 
-function getEncumbranceMessage(excess) {
+function getEncumbranceFullMessage(excess) {
+  const fmt = Number.isInteger(excess) ? excess : Number(excess.toFixed(1));
   if (excess <= 0) return "";
-  if (excess <= 3) return "Sobrecarga leve. Aumenta o cansaço.";
-  if (excess <= 6) return "Sobrecarga moderada. Reduz o deslocamento pela metade.";
-  return "Sobrecarga pesada. Personagem não consegue andar.";
+  if (excess <= 3) return `Sobrecarga leve. Aumenta o cansaço. Penalidade de -${fmt} nos testes.`;
+  if (excess <= 6) return `Sobrecarga moderada. Reduz o deslocamento pela metade. Penalidade de -${fmt} nos testes.`;
+  return `Sobrecarga pesada. Personagem não consegue andar. Penalidade de -${fmt} nos testes.`;
 }
 
 function updateBloodIndicator() {
@@ -402,6 +440,23 @@ function updatePortraitPreview() {
   img.src = `/demono-owlbear/retratos/${file}`;
 }
 
+function updateDamageButtons() {
+  if (!character) return;
+  const ro = isReadOnly();
+  const lBtn = $("#rollLeftDmgBtn");
+  const rBtn = $("#rollRightDmgBtn");
+  const lDie = character.weaponLeftDie;
+  const rDie = character.weaponRightDie;
+  if (lBtn) {
+    lBtn.textContent = lDie ? `d${lDie}` : "—";
+    lBtn.disabled = ro || !lDie;
+  }
+  if (rBtn) {
+    rBtn.textContent = rDie ? `d${rDie}` : "—";
+    rBtn.disabled = ro || !rDie;
+  }
+}
+
 function updateLoadSummary() {
   if (!character) return;
   const { totalLoad, maxLoad, excess, armorPenalty } = getLoadMetrics(character);
@@ -418,7 +473,7 @@ function updateLoadSummary() {
   if (alertEl) {
     const msgs = [];
     if (excess > 0) {
-      msgs.push(`Sobrecarga. Penalidade de -${formattedExcess} nos testes. ${getEncumbranceMessage(excess)}`);
+      msgs.push(getEncumbranceFullMessage(excess));
     }
     if (armorPenalty > 0) {
       msgs.push(`Armadura pesada (RD 3+): -1 em Agilidade.`);
@@ -536,6 +591,7 @@ function applyReadOnlyUI() {
   const rollTraumaBtn = $("#rollTraumaBtn"); if (rollTraumaBtn) rollTraumaBtn.disabled = ro;
   const impBtn = $("#import"); if (impBtn) impBtn.disabled = isGM ? false : ro;
   const addBtn = $("#addItem"); if (addBtn) addBtn.disabled = ro;
+  updateDamageButtons();
 }
 
 function updateField(key, value) {
@@ -544,17 +600,15 @@ function updateField(key, value) {
   if (key === "physical" || key === "weaponLeftLoad" || key === "weaponRightLoad" || key === "armorLoad" || key === "armorRd") {
     updateLoadSummary();
   }
-  if (key === "blood") {
-    updateBloodIndicator();
-  }
-  if (key === "portrait") {
-    updatePortraitPreview();
-  }
+  if (key === "blood") updateBloodIndicator();
+  if (key === "portrait") updatePortraitPreview();
+  if (key === "weaponLeftDie" || key === "weaponRightDie") updateDamageButtons();
   if (key === "name") updateGMPanel(lastParty);
   scheduleSave();
 }
 
 function render() {
+  populatePortraitOptions();
   character = normalizeCharacter(character);
   $$("[data-field]").forEach(el => {
     const key = el.dataset.field;
@@ -566,6 +620,7 @@ function render() {
   updateLoadSummary();
   updateBloodIndicator();
   updatePortraitPreview();
+  updateDamageButtons();
   applyReadOnlyUI();
 }
 
@@ -746,15 +801,24 @@ async function loadCharacter() {
   try {
     let slots = null;
     let legacy = null;
+    const rawLocalSlots = localStorage.getItem("demono-slots") || localStorage.getItem(SLOTS_BACKUP_KEY);
+    const rawLocalLegacy = localStorage.getItem("demono-character") || localStorage.getItem("demono-character-backup");
     if (inOwlbear) {
       const meta = await OBR.player.getMetadata();
       if (Array.isArray(meta?.[SLOTS_NAMESPACE]) && meta[SLOTS_NAMESPACE].length) slots = meta[SLOTS_NAMESPACE];
       if (meta?.[NAMESPACE]) legacy = meta[NAMESPACE];
+      if (!slots && !legacy && rawLocalSlots) {
+        slots = JSON.parse(rawLocalSlots);
+        await OBR.player.setMetadata({
+          [NAMESPACE]: normalizeCharacter(slots[0]),
+          [SLOTS_NAMESPACE]: slots.map(normalizeCharacter)
+        });
+      } else if (!slots && !legacy && rawLocalLegacy) {
+        legacy = JSON.parse(rawLocalLegacy);
+      }
     } else {
-      const rawSlots = localStorage.getItem("demono-slots");
-      if (rawSlots) slots = JSON.parse(rawSlots);
-      const raw = localStorage.getItem("demono-character");
-      if (raw) legacy = JSON.parse(raw);
+      if (rawLocalSlots) slots = JSON.parse(rawLocalSlots);
+      if (rawLocalLegacy) legacy = JSON.parse(rawLocalLegacy);
     }
     if (Array.isArray(slots) && slots.length) {
       mySlots = slots.slice(0, MAX_CHARACTER_SLOTS).map(normalizeCharacter);
@@ -890,8 +954,6 @@ function updateGMPanel(party) {
     return btn;
   };
 
-  // Ordem exata solicitada:
-  // ⛧ Consulta | ☾ Arauto | ⌛︎ Masmorra | 𓆣 Criaturas | ⚂ Rolagens | 🗡 Jogadores | 🏠︎ Abrigo | ⛪︎ Cidade
   tabsRoot.append(createTab("consulta", "Consulta", "⛧"));
 
   if (isGM) {
@@ -1030,6 +1092,23 @@ function renderPlayersList(party) {
 
       info.append(charEl, ownerEl, statsEl);
 
+      const filledTraumas = (sheet.traumas || []).map(t => String(t || "").trim()).filter(Boolean);
+      if (filledTraumas.length) {
+        const traumasEl = document.createElement("div");
+        traumasEl.className = "player-card-traumas";
+        const label = document.createElement("span");
+        label.className = "player-traumas-label";
+        label.textContent = "Traumas:";
+        traumasEl.append(label);
+        filledTraumas.forEach(tr => {
+          const item = document.createElement("div");
+          item.className = "player-trauma-item";
+          item.textContent = `• ${tr}`;
+          traumasEl.append(item);
+        });
+        info.append(traumasEl);
+      }
+
       const actions = document.createElement("div");
       actions.className = "player-card-actions";
 
@@ -1066,20 +1145,20 @@ function renderPlayersList(party) {
   });
 }
 
-// ===== Aba Masmorra (Turnos, Tocha, Encontro, Descanso, Ordem de Marcha) =====
+// ===== Aba Masmorra =====
 function normalizeDungeon(raw) {
   if (!raw || typeof raw !== "object") {
-    return { turn: 0, torchRemaining: 6, marchOrder: [], marchColumns: 1 };
+    return { turn: 0, torchRemaining: 6, encounterChance: 6, marchOrder: [], marchColumns: 1 };
   }
   return {
     turn: Math.max(0, Number(raw.turn) || 0),
     torchRemaining: Math.max(0, Math.min(6, raw.torchRemaining !== undefined ? Number(raw.torchRemaining) : 6)),
+    encounterChance: Math.max(2, Math.min(100, Number(raw.encounterChance) || 6)),
     marchColumns: raw.marchColumns === 2 ? 2 : 1,
     marchOrder: Array.isArray(raw.marchOrder)
       ? raw.marchOrder.map(m => ({
           id: m?.id || String(Date.now() + Math.random()),
-          name: typeof m?.name === "string" ? m.name : "",
-          note: typeof m?.note === "string" ? m.note : ""
+          name: typeof m?.name === "string" ? m.name : ""
         }))
       : []
   };
@@ -1103,12 +1182,16 @@ async function saveDungeon() {
 async function loadDungeon() {
   try {
     let raw = null;
+    const localRaw = localStorage.getItem("demono-dungeon");
     if (inOwlbear && OBR.room?.getMetadata) {
       const meta = await OBR.room.getMetadata();
       raw = meta?.[DUNGEON_NAMESPACE];
-    } else {
-      const s = localStorage.getItem("demono-dungeon");
-      raw = s ? JSON.parse(s) : null;
+      if (!raw && localRaw && isGM) {
+        raw = JSON.parse(localRaw);
+        await OBR.room.setMetadata({ [DUNGEON_NAMESPACE]: normalizeDungeon(raw) });
+      }
+    } else if (localRaw) {
+      raw = JSON.parse(localRaw);
     }
     dungeonState = normalizeDungeon(raw);
   } catch (e) {
@@ -1131,6 +1214,8 @@ function renderDungeon() {
   const torchBlock = $("#dungeonTorchBlock");
   const encEl = $("#dungeonEncounterValue");
   const encBlock = $("#dungeonEncounterBlock");
+  const encChanceIn = $("#dungeonEncounterChanceInput");
+  const encBtn = $("#dungeonRollEncounterBtn");
   const restEl = $("#dungeonRestValue");
   const restBlock = $("#dungeonRestBlock");
   const alertsEl = $("#dungeonAlerts");
@@ -1139,6 +1224,7 @@ function renderDungeon() {
 
   const t = dungeonState.turn;
   const torch = dungeonState.torchRemaining;
+  const chance = Math.max(2, Number(dungeonState.encounterChance) || 6);
   const encDue = t > 0 && t % 2 === 0;
   const encIn = encDue ? 0 : (2 - (t % 2));
   const restDue = t > 0 && t % 6 === 0;
@@ -1153,6 +1239,8 @@ function renderDungeon() {
   }
   if (encEl) encEl.textContent = encDue ? "RODAR AGORA!" : `Em ${encIn} turno(s)`;
   if (encBlock) encBlock.classList.toggle("alert-yellow", encDue);
+  if (encChanceIn && document.activeElement !== encChanceIn) encChanceIn.value = String(chance);
+  if (encBtn) encBtn.textContent = `Testar (1d${chance})`;
   if (restEl) restEl.textContent = restDue ? "PAUSA AGORA!" : `Em ${restIn} turno(s)`;
   if (restBlock) restBlock.classList.toggle("alert-yellow", restDue);
 
@@ -1165,7 +1253,7 @@ function renderDungeon() {
     const msgs = [];
     if (torch === 0) msgs.push({ text: "Tocha apagou! O grupo está na escuridão.", danger: true });
     else if (torch === 1) msgs.push({ text: "Tocha está no fim (1 turno restante).", danger: false });
-    if (encDue) msgs.push({ text: "Hora do teste de encontro (a cada 2 turnos).", danger: false });
+    if (encDue) msgs.push({ text: `Hora do teste de encontro (1 em ${chance}).`, danger: false });
     if (restDue) msgs.push({ text: "Hora da pausa para descanso (a cada 6 turnos / 1 hora).", danger: false });
     if (msgs.length) {
       alertsEl.innerHTML = "";
@@ -1182,7 +1270,7 @@ function renderDungeon() {
     }
   }
 
-  ["#dungeonResetTurnsBtn", "#dungeonPrevTurnBtn", "#dungeonNextTurnBtn", "#dungeonRelightTorchBtn", "#dungeonRollEncounterBtn", "#dungeonSyncPartyBtn", "#dungeonAddMarchBtn"].forEach(sel => {
+  ["#dungeonResetTurnsBtn", "#dungeonPrevTurnBtn", "#dungeonNextTurnBtn", "#dungeonRelightTorchBtn", "#dungeonRollEncounterBtn", "#dungeonEncounterChanceInput", "#dungeonSyncPartyBtn", "#dungeonAddMarchBtn"].forEach(sel => {
     const el = $(sel);
     if (el) el.disabled = !isGM;
   });
@@ -1213,23 +1301,12 @@ function renderDungeon() {
       scheduleSaveDungeon();
     });
 
-    const noteIn = document.createElement("input");
-    noteIn.type = "text";
-    noteIn.className = "dungeon-march-note";
-    noteIn.value = entry.note;
-    noteIn.placeholder = "Papel (ex.: tocha, vigia)";
-    noteIn.disabled = !isGM;
-    noteIn.addEventListener("input", () => {
-      entry.note = noteIn.value;
-      scheduleSaveDungeon();
-    });
-
-    row.append(pos, nameIn, noteIn);
+    row.append(pos, nameIn);
 
     if (isGM) {
       const upBtn = document.createElement("button");
       upBtn.type = "button";
-      upBtn.className = "small-button";
+      upBtn.className = "small-button march-ctrl-btn";
       upBtn.textContent = "▲";
       upBtn.disabled = idx === 0;
       upBtn.addEventListener("click", () => {
@@ -1242,7 +1319,7 @@ function renderDungeon() {
 
       const downBtn = document.createElement("button");
       downBtn.type = "button";
-      downBtn.className = "small-button";
+      downBtn.className = "small-button march-ctrl-btn";
       downBtn.textContent = "▼";
       downBtn.disabled = idx === dungeonState.marchOrder.length - 1;
       downBtn.addEventListener("click", () => {
@@ -1255,7 +1332,7 @@ function renderDungeon() {
 
       const rmBtn = document.createElement("button");
       rmBtn.type = "button";
-      rmBtn.className = "remove";
+      rmBtn.className = "remove march-ctrl-btn";
       rmBtn.textContent = "×";
       rmBtn.title = "Remover da fila";
       rmBtn.addEventListener("click", () => {
@@ -1270,6 +1347,16 @@ function renderDungeon() {
     marchList.append(row);
   });
 }
+
+const dChanceIn = $("#dungeonEncounterChanceInput");
+if (dChanceIn) dChanceIn.addEventListener("input", () => {
+  if (!isGM) return;
+  const val = Math.max(2, Math.min(100, Number(dChanceIn.value) || 6));
+  dungeonState.encounterChance = val;
+  const encBtn = $("#dungeonRollEncounterBtn");
+  if (encBtn) encBtn.textContent = `Testar (1d${val})`;
+  scheduleSaveDungeon();
+});
 
 const dNextBtn = $("#dungeonNextTurnBtn");
 if (dNextBtn) dNextBtn.addEventListener("click", () => {
@@ -1309,11 +1396,12 @@ if (dRelightBtn) dRelightBtn.addEventListener("click", () => {
 const dRollEncBtn = $("#dungeonRollEncounterBtn");
 if (dRollEncBtn) dRollEncBtn.addEventListener("click", () => {
   if (!isGM) return;
-  const rolled = die(6);
-  const detail = rolled === 1 ? "d6 = 1 — ENCONTRO!" : `d6 = ${rolled} — Nenhum encontro.`;
+  const chance = Math.max(2, Math.min(100, Number(dungeonState.encounterChance) || 6));
+  const rolled = die(chance);
+  const detail = rolled === 1 ? `d${chance} = 1 — ENCONTRO!` : `d${chance} = ${rolled} — Nenhum encontro.`;
   showDiceOverlay({
-    label: "Teste de Encontro (Oculto)",
-    sides: 6,
+    label: `Teste de Encontro (1 em ${chance})`,
+    sides: chance,
     finalDie: rolled,
     detail,
     isDamage: rolled === 1
@@ -1346,8 +1434,7 @@ if (dSyncBtn) dSyncBtn.addEventListener("click", async () => {
       if (!existingNames.has(name.toLowerCase())) {
         dungeonState.marchOrder.push({
           id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
-          name,
-          note: ""
+          name
         });
         existingNames.add(name.toLowerCase());
       }
@@ -1362,8 +1449,7 @@ if (dAddMarchBtn) dAddMarchBtn.addEventListener("click", () => {
   if (!isGM) return;
   dungeonState.marchOrder.push({
     id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
-    name: "",
-    note: ""
+    name: ""
   });
   renderDungeon();
   scheduleSaveDungeon();
@@ -1446,6 +1532,7 @@ if (restoreGmSessionBtn) {
       if (data.city) { cityState = normalizeCity(data.city); await saveCity(); }
       if (data.dungeon) { dungeonState = normalizeDungeon(data.dungeon); await saveDungeon(); }
 
+      updateGMPanel(lastParty);
       if (viewingPlayerId === "gm-notes") renderGmNotes();
       if (viewingPlayerId === "creatures") renderCreatures();
       if (viewingPlayerId === "consulta") renderConsulta();
@@ -1599,6 +1686,17 @@ $$("[data-field]").forEach(el => {
   }
 });
 
+const rollLeftDmgBtn = $("#rollLeftDmgBtn");
+if (rollLeftDmgBtn) rollLeftDmgBtn.addEventListener("click", () => {
+  const sides = Number(character?.weaponLeftDie);
+  if (sides) rollDamage(sides, "Mão esquerda");
+});
+const rollRightDmgBtn = $("#rollRightDmgBtn");
+if (rollRightDmgBtn) rollRightDmgBtn.addEventListener("click", () => {
+  const sides = Number(character?.weaponRightDie);
+  if (sides) rollDamage(sides, "Mão direita");
+});
+
 $("#generate").addEventListener("click", generate);
 const rollTraumaBtn = $("#rollTraumaBtn");
 if (rollTraumaBtn) rollTraumaBtn.addEventListener("click", rollRandomTrauma);
@@ -1701,7 +1799,7 @@ if (OBR.isAvailable) {
   });
 }
 
-// ===== Aba Cidade (Lojas, Visibilidade Individual, Sorteio e Sacola) =====
+// ===== Aba Cidade =====
 function normalizeCity(raw) {
   if (!raw || typeof raw !== "object") {
     return { enabled: true, catalog: [...DEFAULT_CITY_CATALOG], shops: createDefaultShops() };
@@ -1744,8 +1842,17 @@ async function saveCity() {
 async function loadCity() {
   try {
     let raw = null;
-    if (inOwlbear && OBR.room?.getMetadata) { const meta = await OBR.room.getMetadata(); raw = meta?.[CITY_NAMESPACE]; }
-    else { const s = localStorage.getItem("demono-city"); raw = s ? JSON.parse(s) : null; }
+    const localRaw = localStorage.getItem("demono-city");
+    if (inOwlbear && OBR.room?.getMetadata) {
+      const meta = await OBR.room.getMetadata();
+      raw = meta?.[CITY_NAMESPACE];
+      if (!raw && localRaw && isGM) {
+        raw = JSON.parse(localRaw);
+        await OBR.room.setMetadata({ [CITY_NAMESPACE]: normalizeCity(raw) });
+      }
+    } else if (localRaw) {
+      raw = JSON.parse(localRaw);
+    }
     cityState = normalizeCity(raw);
   } catch (e) { console.error(e); cityState = normalizeCity(null); }
 }
@@ -2126,7 +2233,7 @@ if (cityCartBuyBtn) {
   });
 }
 
-// ===== Notas com formatação (T / B / I / Lista) e ajuste manual livre =====
+// ===== Notas com formatação e largura fixa (1/3, 1/2, 100%) =====
 function disconnectNoteObservers() {
   activeNoteObservers.forEach(ro => ro.disconnect());
   activeNoteObservers = [];
@@ -2142,14 +2249,16 @@ function formatNoteInitialContent(note) {
 function createGmNote() {
   return {
     id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
-    text: "", html: "", width: "100%", height: "180px"
+    text: "", html: "", width: "100%", height: "180px", widthMode: "100"
   };
 }
 function normalizeNoteItem(n) {
+  const mode = n?.widthMode === "33" || n?.widthMode === "50" || n?.widthMode === "100" ? n.widthMode : "100";
   return {
     id: n?.id || String(Date.now() + Math.random()),
     text: typeof n?.text === "string" ? n.text : "",
     html: typeof n?.html === "string" ? n.html : "",
+    widthMode: mode,
     width: typeof n?.width === "string" && n.width ? n.width : "100%",
     height: typeof n?.height === "string" && n.height ? n.height : "180px"
   };
@@ -2157,10 +2266,9 @@ function normalizeNoteItem(n) {
 
 function buildNoteCard({ note, listRef, onRemove, onReorder, onSave, placeholder, boardSelector }) {
   const card = document.createElement("div");
-  card.className = "gm-note-card";
+  card.className = `gm-note-card note-w-${note.widthMode || "100"}`;
   card.dataset.noteId = note.id;
   card.draggable = false;
-  if (note.width) card.style.width = note.width;
   if (note.height) card.style.height = note.height;
 
   const header = document.createElement("div");
@@ -2206,11 +2314,36 @@ function buildNoteCard({ note, listRef, onRemove, onReorder, onSave, placeholder
 
   tools.append(btnTitle, btnBold, btnItalic, btnList);
 
+  const widthGroup = document.createElement("div");
+  widthGroup.className = "gm-note-width-group";
+  [
+    { mode: "33", label: "1/3" },
+    { mode: "50", label: "1/2" },
+    { mode: "100", label: "100%" }
+  ].forEach(({ mode, label }) => {
+    const wb = document.createElement("button");
+    wb.type = "button";
+    wb.className = "gm-note-tool-btn" + ((note.widthMode || "100") === mode ? " active" : "");
+    wb.textContent = label;
+    wb.title = `Largura ${label}`;
+    wb.addEventListener("click", () => {
+      note.widthMode = mode;
+      note.width = "";
+      card.style.width = "";
+      card.classList.remove("note-w-33", "note-w-50", "note-w-100");
+      card.classList.add(`note-w-${mode}`);
+      widthGroup.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+      wb.classList.add("active");
+      onSave();
+    });
+    widthGroup.append(wb);
+  });
+
   const removeBtn = document.createElement("button");
   removeBtn.type = "button"; removeBtn.className = "gm-note-remove"; removeBtn.textContent = "×"; removeBtn.title = "Remover nota";
   removeBtn.addEventListener("click", onRemove);
 
-  header.append(dragHandle, tools, removeBtn);
+  header.append(dragHandle, tools, widthGroup, removeBtn);
 
   dragHandle.addEventListener("mousedown", () => { card.draggable = true; });
   dragHandle.addEventListener("mouseup", () => { card.draggable = false; });
@@ -2261,8 +2394,7 @@ function buildNoteCard({ note, listRef, onRemove, onReorder, onSave, placeholder
     let initialized = false;
     const ro = new ResizeObserver(() => {
       if (!initialized) { initialized = true; return; }
-      if (card.style.width !== note.width || card.style.height !== note.height) {
-        note.width = card.style.width;
+      if (card.style.height && card.style.height !== note.height) {
         note.height = card.style.height;
         onSave();
       }
@@ -2303,15 +2435,24 @@ async function saveGmNotes() {
   const payload = { folders: gmFolders, activeFolderId: activeGmFolderId };
   try {
     saveGmSessionBackup();
+    localStorage.setItem("demono-gm-notes", JSON.stringify(payload));
     if (inOwlbear) await OBR.player.setMetadata({ [GM_NOTES_NAMESPACE]: payload });
-    else localStorage.setItem("demono-gm-notes", JSON.stringify(payload));
   } catch (e) { console.error(e); }
 }
 async function loadGmNotes() {
   try {
     let raw = null;
-    if (inOwlbear) { const meta = await OBR.player.getMetadata(); raw = meta?.[GM_NOTES_NAMESPACE]; }
-    else { const s = localStorage.getItem("demono-gm-notes"); raw = s ? JSON.parse(s) : null; }
+    const localRaw = localStorage.getItem("demono-gm-notes");
+    if (inOwlbear) {
+      const meta = await OBR.player.getMetadata();
+      raw = meta?.[GM_NOTES_NAMESPACE];
+      if (!raw && localRaw) {
+        raw = JSON.parse(localRaw);
+        await OBR.player.setMetadata({ [GM_NOTES_NAMESPACE]: raw });
+      }
+    } else if (localRaw) {
+      raw = JSON.parse(localRaw);
+    }
     gmFolders = normalizeGmFolders(raw);
     activeGmFolderId = (raw && typeof raw === "object" && raw.activeFolderId) ? raw.activeFolderId : gmFolders[0].id;
     gmNotes = getActiveGmFolder().notes;
@@ -2433,15 +2574,24 @@ function scheduleSaveShelter() { clearTimeout(shelterSaveTimer); shelterSaveTime
 async function saveShelter() {
   try {
     saveGmSessionBackup();
+    localStorage.setItem("demono-shelter", JSON.stringify(shelterState));
     if (inOwlbear && OBR.room?.setMetadata) await OBR.room.setMetadata({ [SHELTER_NAMESPACE]: shelterState });
-    else localStorage.setItem("demono-shelter", JSON.stringify(shelterState));
   } catch (e) { console.error(e); }
 }
 async function loadShelter() {
   try {
     let raw = null;
-    if (inOwlbear && OBR.room?.getMetadata) { const meta = await OBR.room.getMetadata(); raw = meta?.[SHELTER_NAMESPACE]; }
-    else { const s = localStorage.getItem("demono-shelter"); raw = s ? JSON.parse(s) : null; }
+    const localRaw = localStorage.getItem("demono-shelter");
+    if (inOwlbear && OBR.room?.getMetadata) {
+      const meta = await OBR.room.getMetadata();
+      raw = meta?.[SHELTER_NAMESPACE];
+      if (!raw && localRaw && isGM) {
+        raw = JSON.parse(localRaw);
+        await OBR.room.setMetadata({ [SHELTER_NAMESPACE]: normalizeShelter(raw) });
+      }
+    } else if (localRaw) {
+      raw = JSON.parse(localRaw);
+    }
     shelterState = normalizeShelter(raw);
   } catch (e) { console.error(e); shelterState = { chest: [], chestGold: 0, folders: [], activeFolderId: "chest" }; }
 }
@@ -2675,8 +2825,8 @@ async function loadRolls() {
 }
 async function saveRolls() {
   try {
+    localStorage.setItem("demono-rolls", JSON.stringify(rollHistory));
     if (inOwlbear && OBR.room?.setMetadata) await OBR.room.setMetadata({ [ROLLS_NAMESPACE]: rollHistory });
-    else localStorage.setItem("demono-rolls", JSON.stringify(rollHistory));
   } catch (e) { console.error(e); }
 }
 function getCurrentCharacterName() {
@@ -2749,7 +2899,7 @@ function rollDamage(sides, hand) {
 function renderRolls() {
   const list = $("#rollsList"), clearBtn = $("#clearRollsBtn"); if (!list) return;
   const gmDirect = $("#gmDirectDice");
-  if (gmDirect) { gmDirect.hidden = !isGM; gmDirect.querySelectorAll("button").forEach(btn => { btn.disabled = !isGM; }); }
+  if (gmDirect) { gmDirect.hidden = false; gmDirect.querySelectorAll("button").forEach(btn => { btn.disabled = false; }); }
   if (clearBtn) clearBtn.hidden = !isGM || rollHistory.length === 0;
   if (!rollHistory.length) { list.innerHTML = `<div class="rolls-empty">Nenhuma rolagem registrada ainda.</div>`; return; }
   list.innerHTML = "";
@@ -2766,12 +2916,12 @@ function renderRolls() {
   });
 }
 $$("[data-roll-attr]").forEach(btn => btn.addEventListener("click", () => rollAttribute(btn.dataset.rollAttr)));
-$$("[data-roll-dmg]").forEach(btn => btn.addEventListener("click", () => rollDamage(Number(btn.dataset.rollDmg), btn.dataset.hand || "Dano")));
 $$("[data-roll-direct]").forEach(btn => btn.addEventListener("click", () => {
   const sides = Number(btn.dataset.rollDirect);
   const rolled = die(sides);
   const formula = `d${sides} = ${rolled}`;
-  showDiceOverlay({ label: `Arauto do Caos — d${sides}`, sides, finalDie: rolled, detail: formula, isDamage: false });
+  const who = getCurrentCharacterName();
+  showDiceOverlay({ label: `${who} — d${sides}`, sides, finalDie: rolled, detail: formula, isDamage: false });
   recordRoll({ kind: `Rolagem direta (d${sides})`, formula, total: rolled, isDamage: false });
 }));
 const diceOverlayEl = $("#diceOverlay");
@@ -2800,14 +2950,24 @@ function scheduleSaveCreatures() { clearTimeout(creaturesSaveTimer); creaturesSa
 async function saveCreatures() {
   try {
     saveGmSessionBackup();
+    localStorage.setItem("demono-creatures", JSON.stringify(creaturesState));
     if (inOwlbear) await OBR.player.setMetadata({ [CREATURES_NAMESPACE]: creaturesState });
-    else localStorage.setItem("demono-creatures", JSON.stringify(creaturesState));
   } catch (e) { console.error(e); }
 }
 async function loadCreatures() {
   try {
-    if (inOwlbear) { const meta = await OBR.player.getMetadata(); creaturesState = normalizeCreatures(meta?.[CREATURES_NAMESPACE]); }
-    else { const raw = localStorage.getItem("demono-creatures"); creaturesState = normalizeCreatures(raw ? JSON.parse(raw) : null); }
+    const localRaw = localStorage.getItem("demono-creatures");
+    if (inOwlbear) {
+      const meta = await OBR.player.getMetadata();
+      let raw = meta?.[CREATURES_NAMESPACE];
+      if (!raw && localRaw) {
+        raw = JSON.parse(localRaw);
+        await OBR.player.setMetadata({ [CREATURES_NAMESPACE]: normalizeCreatures(raw) });
+      }
+      creaturesState = normalizeCreatures(raw);
+    } else {
+      creaturesState = normalizeCreatures(localRaw ? JSON.parse(localRaw) : null);
+    }
   } catch (e) { console.error(e); creaturesState = { hideRolls: false, items: [] }; }
 }
 function rollCreatureAttack(creature, attack, sides) {
