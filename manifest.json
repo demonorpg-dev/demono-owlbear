@@ -1,11 +1,11 @@
 {
   "name": "Demono RPG",
-  "version": "1.3.0",
+  "version": "1.27",
   "manifest_version": 1,
-  "description": "Guia do Arauto e fichas do jogador.",
+  "description": "Guia do Arauto e e ficha individual de personagens.",
   "author": "Demono",
   "action": {
-    "title": "Demono RPG",
+    "title": "Demono",
     "icon": "/demono-owlbear/icon.svg",
     "popover": "/demono-owlbear/",
     "width": 700,
