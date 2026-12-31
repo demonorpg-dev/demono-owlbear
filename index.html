@@ -37,13 +37,13 @@
       <div id="sheetActionsBar" class="sheet-actions-bar">
         <div class="sheet-actions-left">
           <button id="generate" type="button" class="small-button primary">Sortear um desgraçado</button>
-          <button id="restoreBackupBtn" type="button" class="small-button" title="Escolher um personagem salvo na sessão do mestre">Recuperar seu desgraçado</button>
+          <button id="restoreBackupBtn" type="button" class="small-button" title="Escolher um personagem salvo na sessão ativa do mestre">Recuperar seu desgraçado</button>
         </div>
         <button id="deleteSlotBtn" type="button" class="small-button danger-outline" hidden>Excluir ficha</button>
       </div>
 
       <section class="top-grid-v2" aria-label="Identidade e atributos">
-        <div class="identity-with-portrait">
+        <div class="identity-three-cols">
           <div class="portrait-box" id="portraitBox">
             <img id="portraitPreview" src="/demono-owlbear/retratos/retrato-m-01.webp" alt="Retrato do desgraçado" onerror="this.style.display='none';">
             <select id="portraitSelect" data-field="portrait" class="portrait-select" aria-label="Selecionar retrato" title="Retrato do desgraçado"></select>
@@ -57,16 +57,17 @@
               <input data-field="past" placeholder="Passado" aria-label="Passado">
             </div>
             <input data-field="deformity" placeholder="Deformidade" aria-label="Deformidade">
-            <div class="identity-progression">
-              <label class="prog-field">
-                <span>Nível</span>
-                <input data-field="level" type="number" min="1" value="1" placeholder="1" aria-label="Nível">
-              </label>
-              <label class="prog-field">
-                <span>Experiência</span>
-                <input data-field="xp" type="number" min="0" value="0" placeholder="0" aria-label="Experiência">
-              </label>
-            </div>
+          </div>
+
+          <div class="identity-prog-col">
+            <label class="prog-field">
+              <span>Nível</span>
+              <input data-field="level" type="number" min="1" value="1" placeholder="1" aria-label="Nível">
+            </label>
+            <label class="prog-field">
+              <span>Experiência</span>
+              <input data-field="xp" type="number" min="0" value="0" placeholder="0" aria-label="Experiência">
+            </label>
           </div>
         </div>
 
@@ -115,7 +116,7 @@
           </div>
         </div>
 
-        <div class="load-inline-bar">
+        <div class="load-summary-bar">
           <span id="loadStatus" class="load-status">Carga: 0 / 9</span>
           <span id="encumbranceAlert" class="encumbrance-alert" hidden></span>
         </div>
@@ -218,17 +219,17 @@
       </div>
 
       <div class="dungeon-stats-grid">
-        <div class="dungeon-stat-block dungeon-center-card">
+        <div class="dungeon-stat-block">
           <span class="dungeon-stat-label">Turno atual</span>
           <strong id="dungeonTurnValue" class="dungeon-stat-value">0</strong>
           <span id="dungeonTimeElapsed" class="dungeon-stat-sub">0 min (0h 00min)</span>
         </div>
-        <div class="dungeon-stat-block dungeon-center-card" id="dungeonTorchBlock">
+        <div class="dungeon-stat-block" id="dungeonTorchBlock">
           <span class="dungeon-stat-label">Tocha (6 turnos = 1h)</span>
           <strong id="dungeonTorchValue" class="dungeon-stat-value">6 / 6</strong>
           <button id="dungeonRelightTorchBtn" type="button" class="small-button">Acender nova tocha</button>
         </div>
-        <div class="dungeon-stat-block dungeon-center-card" id="dungeonEncounterBlock">
+        <div class="dungeon-stat-block" id="dungeonEncounterBlock">
           <span class="dungeon-stat-label">Teste de encontro</span>
           <strong id="dungeonEncounterValue" class="dungeon-stat-value">Em 2 turnos</strong>
           <label class="dungeon-chance-row">
@@ -237,7 +238,7 @@
           </label>
           <button id="dungeonRollEncounterBtn" type="button" class="small-button" title="Rolagem oculta">Testar (1d6)</button>
         </div>
-        <div class="dungeon-stat-block dungeon-center-card" id="dungeonRestBlock">
+        <div class="dungeon-stat-block" id="dungeonRestBlock">
           <span class="dungeon-stat-label">Pausa para descanso</span>
           <strong id="dungeonRestValue" class="dungeon-stat-value">Em 6 turnos</strong>
           <span class="dungeon-stat-sub">A cada 6 turnos</span>
@@ -262,7 +263,7 @@
 
     <section id="playersView" class="players-view" hidden aria-label="Fichas dos Jogadores">
       <div class="players-toolbar">
-        <span class="players-title">Jogadores</span>
+        <span class="players-title">Jogadores da Sessão</span>
         <div class="players-toolbar-actions">
           <button id="toggleTablesEditorBtn" type="button" class="small-button">Listas de sorteio</button>
           <button id="saveAllPlayersBtn" type="button" class="small-button primary">Salvar fichas</button>
@@ -404,13 +405,13 @@
         <div class="rolls-title-group">
           <span class="rolls-title">Histórico de Rolagens</span>
           <div id="gmDirectDice" class="gm-direct-dice" role="group" aria-label="Rolagens diretas">
-            <button type="button" class="dice-btn direct-die-btn" data-roll-direct="3" title="Rolar d3">d3</button>
-            <button type="button" class="dice-btn direct-die-btn" data-roll-direct="4" title="Rolar d4">d4</button>
-            <button type="button" class="dice-btn direct-die-btn" data-roll-direct="6" title="Rolar d6">d6</button>
-            <button type="button" class="dice-btn direct-die-btn" data-roll-direct="8" title="Rolar d8">d8</button>
-            <button type="button" class="dice-btn direct-die-btn" data-roll-direct="10" title="Rolar d10">d10</button>
-            <button type="button" class="dice-btn direct-die-btn" data-roll-direct="12" title="Rolar d12">d12</button>
-            <button type="button" class="dice-btn direct-die-btn" data-roll-direct="20" title="Rolar d20">d20</button>
+            <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="3" title="Rolar d3">d3</button>
+            <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="4" title="Rolar d4">d4</button>
+            <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="6" title="Rolar d6">d6</button>
+            <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="8" title="Rolar d8">d8</button>
+            <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="10" title="Rolar d10">d10</button>
+            <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="12" title="Rolar d12">d12</button>
+            <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="20" title="Rolar d20">d20</button>
           </div>
         </div>
         <button id="clearRollsBtn" type="button" class="small-button" hidden>Limpar</button>
