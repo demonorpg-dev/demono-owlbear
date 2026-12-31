@@ -38,13 +38,13 @@ const pasts = ["Adestrador(a) de Animais","Pedreiro","Artista de rua","Batedor(a
 const deformities = ["Nascido sem orelhas","Língua dividida como serpente","Olhos de tamanhos diferentes","Grande cicatriz aparente","Cicatrizes de queimaduras cobrindo partes do corpo","Cheiro estranho e ruim","Pele marcada de tatuagens","Manchas vermelhas no pescoço e rosto","Pele pálida, aparência cadavérica","Sobrancelha grossa única","Excesso de pelo","Pequena cauda","Grandes verrugas","Dedos extras nas mãos e pés","Dedos a menos numa mão","Pele de textura escamosa","Olho de vidro","Pequena corcunda","Nariz muito grande e curvo","Dedos fundidos nas mãos"];
 
 const DEFAULT_WEAPONS = [
-  "Adaga d4 (Corpo a corpo / Arremesso) | 1","Porrete d4 (Corpo a corpo) | 1","Espada Curta d4 (Corpo a corpo) | 1","Adaga d4 (Corpo a corpo / Arremesso) | 1","Porrete d4 (Corpo a corpo) | 1","Espada Curta d4 (Corpo a corpo) | 1","Foice d4 (Corpo a corpo) | 1","Cajado d4 (Corpo a corpo) | 1","Funda d4 (Corpo a corpo) | 1","Lança d6 (Corpo a corpo / Arremesso) | 1","Espada Longa d6 (Corpo a corpo) | 1","Maça d6 (Corpo a corpo) | 1","Lança d6 (Corpo a corpo / Arremesso) | 1","Espada Longa d6 (Corpo a corpo) | 1","Maça d6 (Corpo a corpo) | 1","Machado d6 (Corpo a corpo) | 1","Mangual d6 (Corpo a corpo) | 1","Arco Longo d6 (Duas mãos, projétil) | 1","Besta d8 (Duas mãos, lento, projétil, recarregar) | 2","Machado de Guerra d8 (Corpo a corpo, pesado, duas mãos) | 2"
+  "Adaga D4 (Corpo a corpo / Arremesso) | 1","Porrete D4 (Corpo a corpo) | 1","Espada Curta D4 (Corpo a corpo) | 1","Adaga D4 (Corpo a corpo / Arremesso) | 1","Porrete D4 (Corpo a corpo) | 1","Espada Curta D4 (Corpo a corpo) | 1","Foice D4 (Corpo a corpo) | 1","Cajado D4 (Corpo a corpo) | 1","Funda D4 (Corpo a corpo) | 1","Lança D6 (Corpo a corpo / Arremesso) | 1","Espada Longa D6 (Corpo a corpo) | 1","Maça D6 (Corpo a corpo) | 1","Lança D6 (Corpo a corpo / Arremesso) | 1","Espada Longa D6 (Corpo a corpo) | 1","Maça D6 (Corpo a corpo) | 1","Machado D6 (Corpo a corpo) | 1","Mangual D6 (Corpo a corpo) | 1","Arco Longo D6 (Duas mãos, projétil) | 1","Besta D8 (Duas mãos, lento, projétil, recarregar) | 2","Machado de Guerra D8 (Corpo a corpo, pesado, duas mãos) | 2"
 ];
 const DEFAULT_ARMORS = [
   "Sem armadura | -","Sem armadura | -","Sem armadura | -","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro batido +2 | 1","Couro batido +2 | 1","Couro batido +2 | 1","Placa de metal +3 (-1 Agilidade, pesada, barulhenta) | 3","Escudo Madeira +1 (Aparar) | 1","Escudo Madeira +1 (Aparar) | 1","Escudo Madeira +1 (Aparar) | 1"
 ];
 const DEFAULT_EQUIPMENT = [
-  "Algemas | 1","Ânfora de óleo (500ml, 6h) | 1","Artefato de Feitiçaria (1 feitiço) | 1","Bastão de madeira (3 metros) | 1","Corda (15m) | 1","Curativos (kit básico, 1 ferimento grave) | 1","Escada (3m, corda com degraus de ripa) | 2","Espelho (pequeno, feito de aço) | 1","Estrepes (10 un, dano d4) | 1","Ferramentas de chaveiro | 1","Gancho de escalada | 2","Giz | -","Graxa (gordura, 1 colher, 20g) | 1","Lampião a óleo | 1","Martelo (pequeno) | 1","Pé de Cabra | 1","Pederneira (pedra e aço) | 1","Pinos de ferro (12 un) | 1","Saco (capacidade 5 itens) | 1","Tochas (5 un, 1h) | 1"
+  "Algemas | 1","Ânfora de óleo (500ml, 6h) | 1","Artefato de Feitiçaria (1 feitiço) | 1","Bastão de madeira (3 metros) | 1","Corda (15m) | 1","Curativos (kit básico, 1 ferimento grave) | 1","Escada (3m, corda com degraus de ripa) | 2","Espelho (pequeno, feito de aço) | 1","Estrepes (10 un, dano D4) | 1","Ferramentas de chaveiro | 1","Gancho de escalada | 2","Giz | -","Graxa (gordura, 1 colher, 20g) | 1","Lampião a óleo | 1","Martelo (pequeno) | 1","Pé de Cabra | 1","Pederneira (pedra e aço) | 1","Pinos de ferro (12 un) | 1","Saco (capacidade 5 itens) | 1","Tochas (5 un, 1h) | 1"
 ];
 const DEFAULT_TRAUMAS = [
   "Paranoia da Escuridão: certeza de ser observado fora da luz; recusa ficar por último.",
@@ -70,14 +70,14 @@ const DEFAULT_TRAUMAS = [
 ];
 
 const DEFAULT_CITY_CATALOG = [
-  "Adaga d4 | 5 | 1 | item | Ferreiro",
-  "Espada Curta d4 | 5 | 1 | item | Ferreiro",
-  "Lança d6 | 10 | 1 | item | Ferreiro",
-  "Espada Longa d6 | 10 | 1 | item | Ferreiro",
-  "Machado d6 | 10 | 1 | item | Ferreiro",
-  "Machado de Guerra d8 | 20 | 2 | item | Ferreiro",
-  "Arco Longo d6 | 20 | 1 | item | Ferreiro",
-  "Besta d8 | 30 | 2 | item | Ferreiro",
+  "Adaga D4 | 5 | 1 | item | Ferreiro",
+  "Espada Curta D4 | 5 | 1 | item | Ferreiro",
+  "Lança D6 | 10 | 1 | item | Ferreiro",
+  "Espada Longa D6 | 10 | 1 | item | Ferreiro",
+  "Machado D6 | 10 | 1 | item | Ferreiro",
+  "Machado de Guerra D8 | 20 | 2 | item | Ferreiro",
+  "Arco Longo D6 | 20 | 1 | item | Ferreiro",
+  "Besta D8 | 30 | 2 | item | Ferreiro",
   "20 Flechas | 10 | 1 | item | Ferreiro",
   "Arm. Peles (+1) | 10 | 1 | item | Ferreiro",
   "Arm. Couraça (+2) | 20 | 2 | item | Ferreiro",
@@ -141,14 +141,12 @@ let activeSlotIndex = 0;
 let inOwlbear = false;
 let isGM = false;
 let myPlayerId = null;
-let myPlayerName = "Jogador";
 let viewingPlayerId = "self-0";
 let lastParty = [];
 let activeNoteObservers = [];
 let saveTimer = null;
 let gmSessionSaveTimer = null;
 
-let gmNotes = [];
 let gmFolders = [];
 let activeGmFolderId = "default";
 let draggedNoteId = null;
@@ -156,7 +154,7 @@ let draggedNoteId = null;
 let shelterState = { chest: [], chestGold: 0, folders: [], activeFolderId: "chest" };
 let draggedShelterNoteId = null;
 
-let consultaMarkdown = "# **Consulta Rápida**\n\n# **1. Atributos e Testes**\n\n**D20 + Atributo ≥ Nível de Desafio (ND)**\n\n**Físico:** Golpear, resistir, carregar, sobreviver\n\n**Agilidade:** Esquivar, correr, mirar, escapar\n\n**Vontade:** Feitiçaria, resistir à loucura, intimidar\n\n| | Nível de Desafio (ND) |\n| :--- | :--- |\n| 6 | Ridículo |\n| 9 | Fácil |\n| 12 | Normal |\n| 15 | Perigoso |\n| 18+ | Mortal |\n\n# **2. Feitiçaria**\n\nPersonagem deve segurar o artefato, gastar 1pt sangue e concentrar por 1 turno.\n\nPode usar mais Pontos de Sangue para potencializar o feitiço, aumentando o efeito ou ganhando bônus de +1 no teste por sangue gasto.\n\nEm caso de falha, o feitiço não funciona e gera algum tipo de catástrofe. O personagem também ganha 1 pt corrupção.\n\nExiste 1 chance em 6 de receber 1 pt de corrupção a cada ritual.\n\n# **3. Tabela de Armas**\n\n| Arma | Dano | Carga | Característica | Valor |\n| :--- | :--- | :--- | :--- | :--- |\n| Desarmado | d2 | - | - | - |\n| Adaga, Porrete, Espada Curta, Foice, Cajado, Funda etc | d4 | 1 | Corpo a corpo / Arremesso | 5 |\n| Lança, Espada Longa, Maça, Machado, Mangual, etc | d6 | 1 | Corpo a corpo / Arremesso | 10 |\n| Alabarda, Martelo de Guerra, Machado de Guerra, Espada Larga, etc | d8 | 2 | Corpo a corpo, pesado, duas mãos | 20 |\n| Arco Longo | d6 | 1 | Duas mãos, projétil | 20 |\n| Besta (1 turno para recarregar) | d8 | 2 | Duas mãos, lento, projétil, recarregar | 30 |\n| 20 Flechas | | 1 | Munição | 10 |\n| 10 Virotes | | 1 | Munição | 10 |\n\n*Armas improvisadas causam dano d4.*\n\n# **4. Tabela de Armaduras**\n\n| Armadura | Proteção | Carga | Característica | Valor |\n| :--- | :--- | :--- | :--- | :--- |\n| Sem armadura | - | - | - | - |\n| Arm. Peles | +1 | 1 | - | 10 |\n| Arm. Couraça | +2 | 2 | - | 20 |\n| Arm. com Placas Metal | +3, -1 Agilidade | 3 | Pesada, barulhenta | 40 |\n| Escudo Madeira | +1 | 1 | Aparar | 10 |\n\n*Pode usar escudo para absorver todo o dano de um ataque, mas ele irá quebrar.*\n\n# **5. Equipamentos de exploração**\n\n| Equipamento | Carga | Valor |\n| :--- | :--- | :--- |\n| Algemas | 1 | 10 |\n| Ânfora de óleo (500ml, 6h) | 1 | 5 |\n| Artefato de Feitiçaria (1 feitiço) | 1 | 25 |\n| Bastão de madeira (3 metros) | 1 | 5 |\n| Corda (15m) | 1 | 5 |\n| Curativos (kit básico, 1 ferimento grave) | 1 | 5 |\n| Espelho (pequeno, feito de aço) | 1 | 5 |\n| Estrepes (10 un, dano d4) | 1 | 5 |\n| Ferramentas de chaveiro | 1 | 25 |\n| Gancho de escalada | 2 | 10 |\n| Giz | - | 1 |\n| Graxa (gordura, 1 colher, 20g) | 1 | 1 |\n| Lampião a óleo | 1 | 10 |\n| Martelo (pequeno) | 1 | 10 |\n| Mochila (capacidade 16 itens) | - | 5 |\n| Pé de Cabra | 1 | 10 |\n| Pederneira (pedra e aço) | 1 | 1 |\n| Pinos de ferro (12 un) | 1 | 10 |\n| Saco (capacidade 5 itens) | 1 | 5 |\n| Tochas (5 un, 1h) | 1 | 5 |\n| Ração de viagem (1 dia, para 1 pessoa) | 1 | 1 |\n| Escada (3m, corda com degraus de ripa) | 2 | 10 |";
+let consultaMarkdown = "# **Consulta Rápida**\n\n# **1. Atributos e Testes**\n\n**D20 + Atributo ≥ Nível de Desafio (ND)**\n\n**Físico:** Golpear, resistir, carregar, sobreviver\n\n**Agilidade:** Esquivar, correr, mirar, escapar\n\n**Vontade:** Feitiçaria, resistir à loucura, intimidar\n\n| | Nível de Desafio (ND) |\n| :--- | :--- |\n| 6 | Ridículo |\n| 9 | Fácil |\n| 12 | Normal |\n| 15 | Perigoso |\n| 18+ | Mortal |\n\n# **2. Feitiçaria**\n\nPersonagem deve segurar o artefato, gastar 1pt sangue e concentrar por 1 turno.\n\nPode usar mais Pontos de Sangue para potencializar o feitiço, aumentando o efeito ou ganhando bônus de +1 no teste por sangue gasto.\n\nEm caso de falha, o feitiço não funciona e gera algum tipo de catástrofe. O personagem também ganha 1 pt corrupção.\n\nExiste 1 chance em 6 de receber 1 pt de corrupção a cada ritual.\n\n# **3. Tabela de Armas**\n\n| Arma | Dano | Carga | Característica | Valor |\n| :--- | :--- | :--- | :--- | :--- |\n| Desarmado | D2 | - | - | - |\n| Adaga, Porrete, Espada Curta, Foice, Cajado, Funda etc | D4 | 1 | Corpo a corpo / Arremesso | 5 |\n| Lança, Espada Longa, Maça, Machado, Mangual, etc | D6 | 1 | Corpo a corpo / Arremesso | 10 |\n| Alabarda, Martelo de Guerra, Machado de Guerra, Espada Larga, etc | D8 | 2 | Corpo a corpo, pesado, duas mãos | 20 |\n| Arco Longo | D6 | 1 | Duas mãos, projétil | 20 |\n| Besta (1 turno para recarregar) | D8 | 2 | Duas mãos, lento, projétil, recarregar | 30 |\n| 20 Flechas | | 1 | Munição | 10 |\n| 10 Virotes | | 1 | Munição | 10 |\n\n*Armas improvisadas causam dano D4.*\n\n# **4. Tabela de Armaduras**\n\n| Armadura | Proteção | Carga | Característica | Valor |\n| :--- | :--- | :--- | :--- | :--- |\n| Sem armadura | - | - | - | - |\n| Arm. Peles | +1 | 1 | - | 10 |\n| Arm. Couraça | +2 | 2 | - | 20 |\n| Arm. com Placas Metal | +3, -1 Agilidade | 3 | Pesada, barulhenta | 40 |\n| Escudo Madeira | +1 | 1 | Aparar | 10 |\n\n*Pode usar escudo para absorver todo o dano de um ataque, mas ele irá quebrar.*\n\n# **5. Equipamentos de exploração**\n\n| Equipamento | Carga | Valor |\n| :--- | :--- | :--- |\n| Algemas | 1 | 10 |\n| Ânfora de óleo (500ml, 6h) | 1 | 5 |\n| Artefato de Feitiçaria (1 feitiço) | 1 | 25 |\n| Bastão de madeira (3 metros) | 1 | 5 |\n| Corda (15m) | 1 | 5 |\n| Curativos (kit básico, 1 ferimento grave) | 1 | 5 |\n| Espelho (pequeno, feito de aço) | 1 | 5 |\n| Estrepes (10 un, dano D4) | 1 | 5 |\n| Ferramentas de chaveiro | 1 | 25 |\n| Gancho de escalada | 2 | 10 |\n| Giz | - | 1 |\n| Graxa (gordura, 1 colher, 20g) | 1 | 1 |\n| Lampião a óleo | 1 | 10 |\n| Martelo (pequeno) | 1 | 10 |\n| Mochila (capacidade 16 itens) | - | 5 |\n| Pé de Cabra | 1 | 10 |\n| Pederneira (pedra e aço) | 1 | 1 |\n| Pinos de ferro (12 un) | 1 | 10 |\n| Saco (capacidade 5 itens) | 1 | 5 |\n| Tochas (5 un, 1h) | 1 | 5 |\n| Ração de viagem (1 dia, para 1 pessoa) | 1 | 1 |\n| Escada (3m, corda com degraus de ripa) | 2 | 10 |";
 let consultaEditing = false;
 let consultaSearchTerm = "";
 let rollHistory = [];
@@ -211,6 +209,11 @@ function detectDieFromWeaponName(name) {
 function populatePortraitOptions() {
   const sel = $("#portraitSelect");
   if (!sel || sel.options.length > 0) return;
+  const emptyOpt = document.createElement("option");
+  emptyOpt.value = "retrato-vazio.webp";
+  emptyOpt.textContent = "retrato-vazio";
+  sel.append(emptyOpt);
+
   const mg = document.createElement("optgroup");
   mg.label = "Masculinos";
   PORTRAITS_MALE.forEach(file => {
@@ -253,7 +256,7 @@ function blankCharacter() {
   return {
     id: genId(),
     name: "", age: "", past: "", deformity: "",
-    level: 1, xp: 0, portrait: "retrato-m-01.webp",
+    level: 1, xp: 0, portrait: "retrato-vazio.webp",
     physical: 0, agility: 0, will: 0, blood: 1, bloodMax: 1,
     weaponRight: "", weaponRightLoad: "", weaponRightDie: "2",
     weaponLeft: "", weaponLeftLoad: "", weaponLeftDie: "2",
@@ -273,7 +276,7 @@ function normalizeCharacter(raw) {
   merged.notes = raw.notes ?? "";
   merged.level = raw.level !== undefined && raw.level !== null && raw.level !== "" ? Number(raw.level) || 1 : 1;
   merged.xp = raw.xp !== undefined && raw.xp !== null && raw.xp !== "" ? Number(raw.xp) || 0 : 0;
-  merged.portrait = typeof raw.portrait === "string" && raw.portrait.trim() ? raw.portrait.trim() : "retrato-m-01.webp";
+  merged.portrait = typeof raw.portrait === "string" && raw.portrait.trim() ? raw.portrait.trim() : "retrato-vazio.webp";
   merged.weaponLeftDie = raw.weaponLeftDie && String(raw.weaponLeftDie).trim() ? String(raw.weaponLeftDie) : (detectDieFromWeaponName(merged.weaponLeft) || "2");
   merged.weaponRightDie = raw.weaponRightDie && String(raw.weaponRightDie).trim() ? String(raw.weaponRightDie) : (detectDieFromWeaponName(merged.weaponRight) || "2");
   merged.armorRd = raw.armorRd !== undefined && raw.armorRd !== null && raw.armorRd !== "" ? Number(raw.armorRd) || 0 : 0;
@@ -343,7 +346,7 @@ function buildSessionPayload() {
     city: cityState,
     dungeon: dungeonState,
     rolls: rollHistory,
-    savedCharacters: savedCharacters
+    savedCharacters: savedCharacters.filter(c => String(c?.name || "").trim())
   };
 }
 
@@ -352,7 +355,6 @@ function applySessionPayload(data) {
   if (data.gmNotes) {
     gmFolders = normalizeGmFolders(data.gmNotes);
     activeGmFolderId = data.gmNotes.activeFolderId || gmFolders[0].id;
-    gmNotes = getActiveGmFolder().notes;
   }
   if (data.creatures) creaturesState = normalizeCreatures(data.creatures);
   if (data.shelter) shelterState = normalizeShelter(data.shelter);
@@ -361,7 +363,7 @@ function applySessionPayload(data) {
   if (data.dungeon) dungeonState = normalizeDungeon(data.dungeon);
   if (Array.isArray(data.rolls)) rollHistory = data.rolls.slice(0, MAX_ROLL_HISTORY);
   if (Array.isArray(data.savedCharacters)) {
-    savedCharacters = data.savedCharacters.map(normalizeCharacter);
+    savedCharacters = data.savedCharacters.map(normalizeCharacter).filter(c => String(c.name || "").trim());
   }
 }
 
@@ -405,13 +407,14 @@ function broadcastSharedStateToAll() {
     tables: customTables,
     city: cityState,
     rolls: rollHistory,
-    savedCharacters: savedCharacters
+    savedCharacters: savedCharacters.filter(c => String(c?.name || "").trim())
   });
 }
 
 function upsertSavedCharacter(charObj) {
   if (!charObj) return;
   const normalized = normalizeCharacter(charObj);
+  if (!String(normalized.name || "").trim()) return;
   const idx = savedCharacters.findIndex(c => c.id === normalized.id);
   if (idx !== -1) savedCharacters[idx] = normalized;
   else savedCharacters.push(normalized);
@@ -443,7 +446,6 @@ function getLoadMetrics(charObj) {
   const physical = Number(c.physical) || 0;
   const maxLoad = 9 + physical;
   const excess = Math.max(0, totalLoad - maxLoad);
-  // Penalidade de -1 em Agilidade vinculada à CARGA da armadura >= 3 (e não ao RD)
   const armorLoadVal = parseLoadValue(c.armorLoad);
   const armorPenalty = armorLoadVal >= 3 ? 1 : 0;
   return { totalLoad, maxLoad, excess, armorPenalty };
@@ -474,7 +476,7 @@ function updateBloodIndicator() {
 function updatePortraitPreview() {
   const img = $("#portraitPreview");
   if (!img || !character) return;
-  const file = (character.portrait && String(character.portrait).trim()) ? String(character.portrait).trim() : "retrato-m-01.webp";
+  const file = (character.portrait && String(character.portrait).trim()) ? String(character.portrait).trim() : "retrato-vazio.webp";
   img.style.display = "block";
   img.src = `/demono-owlbear/retratos/${file}`;
 }
@@ -487,11 +489,11 @@ function updateDamageButtons() {
   const lDie = character.weaponLeftDie || "2";
   const rDie = character.weaponRightDie || "2";
   if (lBtn) {
-    lBtn.textContent = `d${lDie}`;
+    lBtn.textContent = `D${lDie}`;
     lBtn.disabled = ro;
   }
   if (rBtn) {
-    rBtn.textContent = `d${rDie}`;
+    rBtn.textContent = `D${rDie}`;
     rBtn.disabled = ro;
   }
 }
@@ -684,7 +686,7 @@ function rollRandomTrauma() {
   });
   recordRoll({
     kind: "Trauma da Corrupção",
-    formula: `d${list.length} (${idx + 1}) — ${traumaText}`,
+    formula: `D${list.length} (${idx + 1}) — ${traumaText}`,
     total: idx + 1,
     isDamage: true
   });
@@ -891,8 +893,6 @@ function updateGMPanel(party) {
   const previous = viewingPlayerId;
   tabsRoot.innerHTML = "";
 
-  const effectiveParty = Array.isArray(party) ? party : lastParty;
-
   if ((previous === "gm-notes" || previous === "creatures" || previous === "players" || previous === "dungeon") && !isGM) {
     viewingPlayerId = "self-0";
     activeSlotIndex = 0;
@@ -1016,21 +1016,37 @@ const closePurchaseModalBtn = $("#closePurchaseModalBtn");
 if (purchaseModalEl) purchaseModalEl.addEventListener("click", () => { purchaseModalEl.hidden = true; });
 if (closePurchaseModalBtn && purchaseModalEl) closePurchaseModalBtn.addEventListener("click", () => { purchaseModalEl.hidden = true; });
 
+function getActiveCharacterIds() {
+  const ids = new Set();
+  (mySlots || []).forEach(s => { if (s?.id) ids.add(s.id); });
+  (lastParty || []).forEach(p => {
+    const slots = Array.isArray(p?.metadata?.[SLOTS_NAMESPACE]) && p.metadata[SLOTS_NAMESPACE].length
+      ? p.metadata[SLOTS_NAMESPACE]
+      : [p?.metadata?.[NAMESPACE]];
+    slots.forEach(s => { if (s?.id && String(s.name || "").trim()) ids.add(s.id); });
+  });
+  return ids;
+}
+
 function openRecoverModal(list) {
   const modal = $("#recoverModal");
   const body = $("#recoverModalBody");
   if (!modal || !body) return;
   body.innerHTML = "";
-  if (!Array.isArray(list) || !list.length) {
-    body.innerHTML = `<div class="players-empty">Nenhum personagem salvo na sessão ativa do Mestre.</div>`;
+  const activeIds = getActiveCharacterIds();
+  const inactiveList = (Array.isArray(list) ? list : [])
+    .map(normalizeCharacter)
+    .filter(c => String(c.name || "").trim() && !activeIds.has(c.id));
+
+  if (!inactiveList.length) {
+    body.innerHTML = `<div class="players-empty">Nenhum personagem inativo disponível na sessão do Mestre.</div>`;
   } else {
-    list.forEach(raw => {
-      const sheet = normalizeCharacter(raw);
+    inactiveList.forEach(sheet => {
       const row = document.createElement("div");
       row.className = "purchase-history-row recover-row";
       const info = document.createElement("div");
       const title = document.createElement("strong");
-      title.textContent = sheet.name || "Desgraçado sem nome";
+      title.textContent = sheet.name;
       const meta = document.createElement("div");
       meta.className = "player-card-owner";
       meta.textContent = `Nv ${sheet.level || 1} • FÍS ${sheet.physical} • AGI ${sheet.agility} • VON ${sheet.will} • Sangue ${sheet.blood}/${sheet.bloodMax}`;
@@ -1041,7 +1057,7 @@ function openRecoverModal(list) {
       btn.className = "small-button primary";
       btn.textContent = "Carregar";
       btn.addEventListener("click", () => {
-        if (!confirm(`Carregar "${sheet.name || "Desgraçado"}" nesta ficha?`)) return;
+        if (!confirm(`Carregar "${sheet.name}" nesta ficha?`)) return;
         character = normalizeCharacter(sheet);
         mySlots[activeSlotIndex] = character;
         modal.hidden = true;
@@ -1068,6 +1084,8 @@ function renderPlayersList(party) {
   const effectiveParty = Array.isArray(party) ? party : lastParty;
   const otherPlayers = effectiveParty.filter(p => p.id !== myPlayerId);
 
+  savedCharacters = savedCharacters.filter(c => String(c?.name || "").trim());
+
   const activeById = new Map();
   otherPlayers.forEach(p => {
     const slots = Array.isArray(p.metadata?.[SLOTS_NAMESPACE]) && p.metadata[SLOTS_NAMESPACE].length
@@ -1075,7 +1093,7 @@ function renderPlayersList(party) {
       : [p.metadata?.[NAMESPACE]];
     slots.forEach((rawSheet, idx) => {
       const sheet = normalizeCharacter(rawSheet);
-      if (sheet.name || sheet.inventory.length || sheet.past) {
+      if (String(sheet.name || "").trim()) {
         upsertSavedCharacter(sheet);
         activeById.set(sheet.id, { sheet, ownerName: p.name || "Jogador", playerId: p.id, slotIdx: idx });
       }
@@ -1223,7 +1241,7 @@ function renderDungeon() {
   if (encEl) encEl.textContent = encDue ? "RODAR AGORA!" : `Em ${encIn} turno(s)`;
   if (encBlock) encBlock.classList.toggle("alert-yellow", encDue);
   if (encChanceIn && document.activeElement !== encChanceIn) encChanceIn.value = String(chance);
-  if (encBtn) encBtn.textContent = `Testar (1d${chance})`;
+  if (encBtn) encBtn.textContent = `Testar (1D${chance})`;
   if (restEl) restEl.textContent = restDue ? "PAUSA AGORA!" : `Em ${restIn} turno(s)`;
   if (restBlock) restBlock.classList.toggle("alert-yellow", restDue);
   if (colsBtn) { colsBtn.textContent = dungeonState.marchColumns === 2 ? "1 coluna" : "Em duplas (2 col.)"; colsBtn.disabled = !isGM; }
@@ -1278,7 +1296,7 @@ if (dChanceIn) dChanceIn.addEventListener("input", () => {
   const val = Math.max(2, Math.min(100, Number(dChanceIn.value) || 6));
   dungeonState.encounterChance = val;
   const encBtn = $("#dungeonRollEncounterBtn");
-  if (encBtn) encBtn.textContent = `Testar (1d${val})`;
+  if (encBtn) encBtn.textContent = `Testar (1D${val})`;
   scheduleSaveGmSession();
 });
 const dNextBtn = $("#dungeonNextTurnBtn");
@@ -1294,7 +1312,7 @@ if (dRollEncBtn) dRollEncBtn.addEventListener("click", () => {
   if (!isGM) return;
   const chance = Math.max(2, Math.min(100, Number(dungeonState.encounterChance) || 6));
   const rolled = die(chance);
-  showDiceOverlay({ label: `Teste de Encontro (1 em ${chance})`, sides: chance, finalDie: rolled, detail: rolled === 1 ? `d${chance} = 1 — ENCONTRO!` : `d${chance} = ${rolled} — Nenhum encontro.`, isDamage: rolled === 1 });
+  showDiceOverlay({ label: `Teste de Encontro (1 em ${chance})`, sides: chance, finalDie: rolled, detail: rolled === 1 ? `D${chance} = 1 — ENCONTRO!` : `D${chance} = ${rolled} — Nenhum encontro.`, isDamage: rolled === 1 });
 });
 const dToggleColsBtn = $("#dungeonToggleColsBtn");
 if (dToggleColsBtn) dToggleColsBtn.addEventListener("click", () => { if (!isGM) return; dungeonState.marchColumns = dungeonState.marchColumns === 2 ? 1 : 2; renderDungeon(); scheduleSaveGmSession(); });
@@ -1496,7 +1514,7 @@ function handleSyncMessage(event) {
       if (viewingPlayerId === "city") renderCity();
     }
     if (Array.isArray(payload.rolls)) { rollHistory = payload.rolls.slice(0, MAX_ROLL_HISTORY); if (viewingPlayerId === "rolls") renderRolls(); }
-    if (Array.isArray(payload.savedCharacters)) { savedCharacters = payload.savedCharacters.map(normalizeCharacter); }
+    if (Array.isArray(payload.savedCharacters)) { savedCharacters = payload.savedCharacters.map(normalizeCharacter).filter(c => String(c.name || "").trim()); }
     return;
   }
 
@@ -1535,7 +1553,6 @@ if (OBR.isAvailable) {
   OBR.onReady(async () => {
     inOwlbear = true;
     myPlayerId = await OBR.player.getId();
-    myPlayerName = await OBR.player.getName().catch(() => "Jogador");
     const role = await OBR.player.getRole();
     isGM = role === "GM";
 
@@ -1903,7 +1920,7 @@ function renderGmFoldersBar() {
   const active = getActiveGmFolder();
   gmFolders.forEach(folder => {
     const tab = document.createElement("div"); tab.className = "gm-folder-tab" + (folder.id === active.id ? " active" : "");
-    tab.addEventListener("click", () => { activeGmFolderId = folder.id; gmNotes = getActiveGmFolder().notes; renderGmNotes(); scheduleSaveGmSession(); });
+    tab.addEventListener("click", () => { activeGmFolderId = folder.id; renderGmNotes(); scheduleSaveGmSession(); });
     const nameSpan = document.createElement("span"); nameSpan.textContent = folder.name; tab.append(nameSpan);
     const actions = document.createElement("span"); actions.className = "gm-folder-actions";
     const renameBtn = document.createElement("button"); renameBtn.type = "button"; renameBtn.className = "gm-folder-icon-btn"; renameBtn.textContent = "✎";
@@ -1913,7 +1930,7 @@ function renderGmFoldersBar() {
       const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "gm-folder-icon-btn del"; delBtn.textContent = "×";
       delBtn.addEventListener("click", e => {
         e.stopPropagation(); if (!confirm(`Excluir a pasta "${folder.name}"?`)) return;
-        gmFolders = gmFolders.filter(f => f.id !== folder.id); activeGmFolderId = gmFolders[0].id; gmNotes = getActiveGmFolder().notes;
+        gmFolders = gmFolders.filter(f => f.id !== folder.id); activeGmFolderId = gmFolders[0].id;
         renderGmNotes(); scheduleSaveGmSession();
       });
       actions.append(delBtn);
@@ -1923,23 +1940,23 @@ function renderGmFoldersBar() {
 }
 function renderGmNotes() {
   const board = $("#gmNotesBoard"); if (!board) return; disconnectNoteObservers();
-  gmNotes = getActiveGmFolder().notes; renderGmFoldersBar(); board.innerHTML = "";
-  gmNotes.forEach(note => {
+  const folder = getActiveGmFolder(); renderGmFoldersBar(); board.innerHTML = "";
+  folder.notes.forEach(note => {
     board.append(buildNoteCard({
-      note, listRef: gmNotes, placeholder: "notas do arauto...", boardSelector: "#gmNotesBoard", onSave: scheduleSaveGmSession,
+      note, listRef: folder.notes, placeholder: "notas do arauto...", boardSelector: "#gmNotesBoard", onSave: scheduleSaveGmSession,
       onRemove: () => {
-        if (gmNotes.length > 1 && !confirm("Remover esta nota?")) return;
-        const f = getActiveGmFolder(); f.notes = f.notes.filter(n => n.id !== note.id); if (!f.notes.length) f.notes.push(createGmNote());
-        gmNotes = f.notes; renderGmNotes(); scheduleSaveGmSession();
+        if (folder.notes.length > 1 && !confirm("Remover esta nota?")) return;
+        folder.notes = folder.notes.filter(n => n.id !== note.id); if (!folder.notes.length) folder.notes.push(createGmNote());
+        renderGmNotes(); scheduleSaveGmSession();
       },
       onReorder: { getDragged: () => draggedNoteId, setDragged: (id) => { draggedNoteId = id; }, rerender: renderGmNotes }
     }));
   });
 }
 const addGmFolderBtn = $("#addGmFolder");
-if (addGmFolderBtn) addGmFolderBtn.addEventListener("click", () => { const n = prompt("Nome da nova pasta:", "Nova pasta"); if (!n || !n.trim()) return; const f = createGmFolder(n.trim()); gmFolders.push(f); activeGmFolderId = f.id; gmNotes = f.notes; renderGmNotes(); scheduleSaveGmSession(); });
+if (addGmFolderBtn) addGmFolderBtn.addEventListener("click", () => { const n = prompt("Nome da nova pasta:", "Nova pasta"); if (!n || !n.trim()) return; const f = createGmFolder(n.trim()); gmFolders.push(f); activeGmFolderId = f.id; renderGmNotes(); scheduleSaveGmSession(); });
 const addGmNoteBtn = $("#addGmNote");
-if (addGmNoteBtn) addGmNoteBtn.addEventListener("click", () => { const f = getActiveGmFolder(); f.notes.push(createGmNote()); gmNotes = f.notes; renderGmNotes(); scheduleSaveGmSession(); });
+if (addGmNoteBtn) addGmNoteBtn.addEventListener("click", () => { const f = getActiveGmFolder(); f.notes.push(createGmNote()); renderGmNotes(); scheduleSaveGmSession(); });
 
 // ===== Abrigo (Sincronizado via Broadcast + Salvo no Mestre) =====
 function normalizeShelter(raw) {
@@ -2175,13 +2192,13 @@ function rollAttribute(attrKey) {
   let penPart = "";
   if (excess > 0) penPart += ` - ${fmtExcess} (carga)`;
   if (attrKey === "agility" && armorPenalty > 0) penPart += ` - 1 (arm. carga 3+)`;
-  const formula = `d20 (${rolled}) ${sign} ${Math.abs(mod)}${penPart} = ${fmtTotal}`;
+  const formula = `D20 (${rolled}) ${sign} ${Math.abs(mod)}${penPart} = ${fmtTotal}`;
   showDiceOverlay({ label: `${getCurrentCharacterName()} — ${ATTR_NAMES[attrKey] || attrKey}`, sides: 20, finalDie: rolled, detail: formula, isDamage: false });
   recordRoll({ kind: ATTR_NAMES[attrKey] || attrKey, formula, total: fmtTotal, isDamage: false });
 }
 function rollDamage(sides, hand) {
   if (isReadOnly() || !character) return;
-  const rolled = die(sides), formula = `d${sides} = ${rolled}`, kind = `Dano — ${hand}`;
+  const rolled = die(sides), formula = `D${sides} = ${rolled}`, kind = `Dano — ${hand}`;
   showDiceOverlay({ label: `${getCurrentCharacterName()} — ${kind}`, sides, finalDie: rolled, detail: formula, isDamage: true });
   recordRoll({ kind, formula, total: rolled, isDamage: true });
 }
@@ -2204,9 +2221,9 @@ function renderRolls() {
 }
 $$("[data-roll-attr]").forEach(btn => btn.addEventListener("click", () => rollAttribute(btn.dataset.rollAttr)));
 $$("[data-roll-direct]").forEach(btn => btn.addEventListener("click", () => {
-  const sides = Number(btn.dataset.rollDirect), rolled = die(sides), formula = `d${sides} = ${rolled}`;
-  showDiceOverlay({ label: `${getCurrentCharacterName()} — d${sides}`, sides, finalDie: rolled, detail: formula, isDamage: false });
-  recordRoll({ kind: `Rolagem direta (d${sides})`, formula, total: rolled, isDamage: false });
+  const sides = Number(btn.dataset.rollDirect), rolled = die(sides), formula = `D${sides} = ${rolled}`;
+  showDiceOverlay({ label: `${getCurrentCharacterName()} — D${sides}`, sides, finalDie: rolled, detail: formula, isDamage: false });
+  recordRoll({ kind: `Rolagem direta (D${sides})`, formula, total: rolled, isDamage: false });
 }));
 if ($("#diceOverlay")) $("#diceOverlay").addEventListener("click", () => { clearInterval(diceAnimTimer); clearTimeout(diceHideTimer); $("#diceOverlay").hidden = true; });
 if ($("#clearRollsBtn")) $("#clearRollsBtn").addEventListener("click", () => {
@@ -2227,7 +2244,7 @@ function normalizeCreatures(raw) {
   return { hideRolls: Boolean(raw.hideRolls), items };
 }
 function rollCreatureAttack(creature, attack, sides) {
-  const rolled = die(sides), cn = (creature.name || "Criatura").trim(), an = (attack.name || "Ataque").trim(), formula = `d${sides} = ${rolled}`;
+  const rolled = die(sides), cn = (creature.name || "Criatura").trim(), an = (attack.name || "Ataque").trim(), formula = `D${sides} = ${rolled}`;
   showDiceOverlay({ label: `${cn} — ${an}${creaturesState.hideRolls ? " (Oculta)" : ""}`, sides, finalDie: rolled, detail: formula, isDamage: true });
   if (!creaturesState.hideRolls) recordRoll({ kind: `Criatura — ${an}`, formula, total: rolled, isDamage: true });
 }
@@ -2267,7 +2284,7 @@ function renderCreatures() {
       const ai = document.createElement("input"); ai.type = "text"; ai.placeholder = `Ataque ${idx + 1}`; ai.value = attack.name;
       ai.addEventListener("input", () => { attack.name = ai.value; scheduleSaveGmSession(); });
       const dg = document.createElement("div"); dg.className = "creature-attack-dice";
-      [2, 4, 6, 8, 10, 12, 20].forEach(s => { const d = document.createElement("button"); d.type = "button"; d.className = "dice-btn dmg-btn"; d.textContent = `d${s}`; d.addEventListener("click", () => rollCreatureAttack(creature, attack, s)); dg.append(d); });
+      [2, 4, 6, 8, 10, 12, 20].forEach(s => { const d = document.createElement("button"); d.type = "button"; d.className = "dice-btn dmg-btn"; d.textContent = `D${s}`; d.addEventListener("click", () => rollCreatureAttack(creature, attack, s)); dg.append(d); });
       ar.append(num, ai, dg);
       if (creature.attacks.length > 1) {
         const arm = document.createElement("button"); arm.type = "button"; arm.className = "creature-attack-remove"; arm.textContent = "×";

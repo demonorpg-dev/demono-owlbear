@@ -44,11 +44,6 @@
 
       <section class="top-grid-v2" aria-label="Identidade e atributos">
         <div class="identity-three-cols">
-          <div class="portrait-box" id="portraitBox">
-            <img id="portraitPreview" src="/demono-owlbear/retratos/retrato-m-01.webp" alt="Retrato do desgraçado" onerror="this.style.display='none';">
-            <select id="portraitSelect" data-field="portrait" class="portrait-select" aria-label="Selecionar retrato" title="Retrato do desgraçado"></select>
-          </div>
-
           <div class="identity-area">
             <h2>Desgraçado</h2>
             <input data-field="name" placeholder="Nome" aria-label="Nome">
@@ -69,6 +64,11 @@
               <input data-field="xp" type="number" min="0" value="0" placeholder="0" aria-label="Experiência">
             </label>
           </div>
+
+          <div class="portrait-box" id="portraitBox">
+            <img id="portraitPreview" src="/demono-owlbear/retratos/retrato-vazio.webp" alt="Retrato do desgraçado" onerror="this.style.display='none';">
+            <select id="portraitSelect" data-field="portrait" class="portrait-select" aria-label="Selecionar retrato" title="Retrato do desgraçado"></select>
+          </div>
         </div>
 
         <div class="attr-cards-grid">
@@ -78,7 +78,7 @@
               <input data-field="physical" type="number" class="attr-card-input" placeholder="0" aria-label="Físico">
               <span class="attr-penalty" data-penalty="physical" hidden></span>
             </div>
-            <button type="button" class="dice-btn attr-roll-btn attr-card-btn" data-roll-attr="physical" title="Rolar d20 + Físico" aria-label="Rolar d20 + Físico">D20</button>
+            <button type="button" class="dice-btn attr-roll-btn attr-card-btn" data-roll-attr="physical" title="Rolar D20 + Físico" aria-label="Rolar D20 + Físico">D20</button>
           </div>
 
           <div class="dungeon-stat-block attr-card">
@@ -87,7 +87,7 @@
               <input data-field="agility" type="number" class="attr-card-input" placeholder="0" aria-label="Agilidade">
               <span class="attr-penalty" data-penalty="agility" hidden></span>
             </div>
-            <button type="button" class="dice-btn attr-roll-btn attr-card-btn" data-roll-attr="agility" title="Rolar d20 + Agilidade" aria-label="Rolar d20 + Agilidade">D20</button>
+            <button type="button" class="dice-btn attr-roll-btn attr-card-btn" data-roll-attr="agility" title="Rolar D20 + Agilidade" aria-label="Rolar D20 + Agilidade">D20</button>
           </div>
 
           <div class="dungeon-stat-block attr-card">
@@ -96,7 +96,7 @@
               <input data-field="will" type="number" class="attr-card-input" placeholder="0" aria-label="Vontade">
               <span class="attr-penalty" data-penalty="will" hidden></span>
             </div>
-            <button type="button" class="dice-btn attr-roll-btn attr-card-btn" data-roll-attr="will" title="Rolar d20 + Vontade" aria-label="Rolar d20 + Vontade">D20</button>
+            <button type="button" class="dice-btn attr-roll-btn attr-card-btn" data-roll-attr="will" title="Rolar D20 + Vontade" aria-label="Rolar D20 + Vontade">D20</button>
           </div>
 
           <div class="dungeon-stat-block attr-card attr-card-split" id="bloodAttribute">
@@ -149,14 +149,14 @@
               <input data-field="weaponLeft" placeholder="Mão esquerda" aria-label="Mão esquerda">
               <input data-field="weaponLeftLoad" class="gear-load-input" placeholder="Carga" aria-label="Carga Mão esquerda">
               <select data-field="weaponLeftDie" class="gear-die-select" aria-label="Dado de dano mão esquerda" title="Dado de dano">
-                <option value="2" selected>d2</option>
-                <option value="4">d4</option>
-                <option value="6">d6</option>
-                <option value="8">d8</option>
-                <option value="10">d10</option>
-                <option value="12">d12</option>
+                <option value="2" selected>D2</option>
+                <option value="4">D4</option>
+                <option value="6">D6</option>
+                <option value="8">D8</option>
+                <option value="10">D10</option>
+                <option value="12">D12</option>
               </select>
-              <button type="button" id="rollLeftDmgBtn" class="dice-btn dmg-btn gear-roll-btn" data-hand="Mão esquerda" title="Rolar dano da mão esquerda">d2</button>
+              <button type="button" id="rollLeftDmgBtn" class="dice-btn dmg-btn gear-roll-btn" data-hand="Mão esquerda" title="Rolar dano da mão esquerda">D2</button>
             </div>
           </div>
           <div class="gear-row">
@@ -165,14 +165,14 @@
               <input data-field="weaponRight" placeholder="Mão direita" aria-label="Mão direita">
               <input data-field="weaponRightLoad" class="gear-load-input" placeholder="Carga" aria-label="Carga Mão direita">
               <select data-field="weaponRightDie" class="gear-die-select" aria-label="Dado de dano mão direita" title="Dado de dano">
-                <option value="2" selected>d2</option>
-                <option value="4">d4</option>
-                <option value="6">d6</option>
-                <option value="8">d8</option>
-                <option value="10">d10</option>
-                <option value="12">d12</option>
+                <option value="2" selected>D2</option>
+                <option value="4">D4</option>
+                <option value="6">D6</option>
+                <option value="8">D8</option>
+                <option value="10">D10</option>
+                <option value="12">D12</option>
               </select>
-              <button type="button" id="rollRightDmgBtn" class="dice-btn dmg-btn gear-roll-btn" data-hand="Mão direita" title="Rolar dano da mão direita">d2</button>
+              <button type="button" id="rollRightDmgBtn" class="dice-btn dmg-btn gear-roll-btn" data-hand="Mão direita" title="Rolar dano da mão direita">D2</button>
             </div>
           </div>
           <div class="gear-row">
@@ -236,7 +236,7 @@
             <span>Chance: 1 em</span>
             <input id="dungeonEncounterChanceInput" type="number" min="2" max="100" value="6" aria-label="Chance de encontro (1 em X)">
           </label>
-          <button id="dungeonRollEncounterBtn" type="button" class="small-button" title="Rolagem oculta">Testar (1d6)</button>
+          <button id="dungeonRollEncounterBtn" type="button" class="small-button" title="Rolagem oculta">Testar (1D6)</button>
         </div>
         <div class="dungeon-stat-block" id="dungeonRestBlock">
           <span class="dungeon-stat-label">Pausa para descanso</span>
@@ -270,7 +270,7 @@
         </div>
       </div>
       <div id="gmTablesPanel" class="gm-tables-panel" hidden>
-        <p class="gm-tables-hint">Um item por linha. Para definir a carga automática, use <strong>Nome do item | Carga</strong> (ex.: <em>Besta d8 | 2</em>). Usado em "Sortear um desgraçado" e "Gerar trauma".</p>
+        <p class="gm-tables-hint">Um item por linha. Para definir a carga automática, use <strong>Nome do item | Carga</strong> (ex.: <em>Besta D8 | 2</em>). Usado em "Sortear um desgraçado" e "Gerar trauma".</p>
         <label class="gm-table-label">
           <span>Armas iniciais (Item | Carga)</span>
           <textarea id="tableWeaponsInput" rows="5"></textarea>
@@ -316,7 +316,7 @@
       </div>
 
       <div id="cityCatalogPanel" class="gm-tables-panel" hidden>
-        <p class="gm-tables-hint">Um item/serviço por linha no formato: <strong>Nome | Preço | Carga | Tipo (item ou servico) | Categoria</strong><br>Exemplo: <em>Espada Longa d6 | 10 | 1 | item | Ferreiro</em> • <em>Estadia (1 dia) | 2 | - | servico | Taverna</em></p>
+        <p class="gm-tables-hint">Um item/serviço por linha no formato: <strong>Nome | Preço | Carga | Tipo (item ou servico) | Categoria</strong><br>Exemplo: <em>Espada Longa D6 | 10 | 1 | item | Ferreiro</em> • <em>Estadia (1 dia) | 2 | - | servico | Taverna</em></p>
         <label class="gm-table-label">
           <span>Catálogo geral da Cidade</span>
           <textarea id="cityCatalogInput" rows="10"></textarea>
@@ -402,19 +402,19 @@
 
     <section id="rollsView" class="rolls-view" hidden aria-label="Histórico de Rolagens">
       <div class="rolls-toolbar">
-        <div class="rolls-title-group">
+        <div class="rolls-title-row">
           <span class="rolls-title">Histórico de Rolagens</span>
-          <div id="gmDirectDice" class="gm-direct-dice" role="group" aria-label="Rolagens diretas">
-            <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="3" title="Rolar d3">d3</button>
-            <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="4" title="Rolar d4">d4</button>
-            <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="6" title="Rolar d6">d6</button>
-            <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="8" title="Rolar d8">d8</button>
-            <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="10" title="Rolar d10">d10</button>
-            <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="12" title="Rolar d12">d12</button>
-            <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="20" title="Rolar d20">d20</button>
-          </div>
+          <button id="clearRollsBtn" type="button" class="small-button" hidden>Limpar</button>
         </div>
-        <button id="clearRollsBtn" type="button" class="small-button" hidden>Limpar</button>
+        <div id="gmDirectDice" class="gm-direct-dice" role="group" aria-label="Rolagens diretas">
+          <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="3" title="Rolar D3">D3</button>
+          <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="4" title="Rolar D4">D4</button>
+          <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="6" title="Rolar D6">D6</button>
+          <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="8" title="Rolar D8">D8</button>
+          <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="10" title="Rolar D10">D10</button>
+          <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="12" title="Rolar D12">D12</button>
+          <button type="button" class="dice-btn direct-roll-btn" data-roll-direct="20" title="Rolar D20">D20</button>
+        </div>
       </div>
       <div id="rollsList" class="rolls-list"></div>
     </section>
