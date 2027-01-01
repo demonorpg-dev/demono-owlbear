@@ -287,7 +287,89 @@ let draggedNoteId = null;
 let shelterState = { chest: [], chestGold: 0, folders: [], activeFolderId: "chest" };
 let draggedShelterNoteId = null;
 
-let consultaMarkdown = "# **Consulta Rápida**\n\n# **1. Atributos e Testes**\n\n**D20 + Atributo ≥ Nível de Desafio (ND)**\n\n**Físico:** Golpear, resistir, carregar, sobreviver\n\n**Agilidade:** Esquivar, correr, mirar, escapar\n\n**Vontade:** Feitiçaria, resistir à loucura, intimidar\n\n| | Nível de Desafio (ND) |\n| :--- | :--- |\n| 6 | Ridículo |\n| 9 | Fácil |\n| 12 | Normal |\n| 15 | Perigoso |\n| 18+ | Mortal |\n\n# **2. Feitiçaria**\n\nPersonagem deve segurar o artefato, gastar 1pt sangue e concentrar por 1 turno.\n\nPode usar mais Pontos de Sangue para potencializar o feitiço, aumentando o efeito ou ganhando bônus de +1 no teste por sangue gasto.\n\nEm caso de falha, o feitiço não funciona e gera algum tipo de catástrofe. O personagem também ganha 1 pt corrupção.\n\nExiste 1 chance em 6 de receber 1 pt de corrupção a cada ritual.\n\n# **3. Tabela de Armas**\n\n| Arma | Dano | Carga | Característica | Valor |\n| :--- | :--- | :--- | :--- | :--- |\n| Desarmado | D2 | - | - | - |\n| Adaga, Porrete, Espada Curta, Foice, Cajado, Funda etc | D4 | 1 | Corpo a corpo / Arremesso | 5 |\n| Lança, Espada Longa, Maça, Machado, Mangual, etc | D6 | 1 | Corpo a corpo / Arremesso | 10 |\n| Alabarda, Martelo de Guerra, Machado de Guerra, Espada Larga, etc | D8 | 2 | Corpo a corpo, pesado, duas mãos | 20 |\n| Arco Longo | D6 | 1 | Duas mãos, projétil | 20 |\n| Besta (1 turno para recarregar) | D8 | 2 | Duas mãos, lento, projétil, recarregar | 30 |\n| 20 Flechas | | 1 | Munição | 10 |\n| 10 Virotes | | 1 | Munição | 10 |\n\n*Armas improvisadas causam dano D4.*\n\n# **4. Tabela de Armaduras**\n\n| Armadura | Proteção | Carga | Característica | Valor |\n| :--- | :--- | :--- | :--- | :--- |\n| Sem armadura | - | - | - | - |\n| Arm. Peles | +1 | 1 | - | 10 |\n| Arm. Couraça | +2 | 2 | - | 20 |\n| Arm. com Placas Metal | +3, -1 Agilidade | 3 | Pesada, barulhenta | 40 |\n| Escudo Madeira | +1 | 1 | Aparar | 10 |\n\n*Pode usar escudo para absorver todo o dano de um ataque, mas ele irá quebrar.*\n\n# **5. Equipamentos de exploração**\n\n| Equipamento | Carga | Valor |\n| :--- | :--- | :--- |\n| Algemas | 1 | 10 |\n| Ânfora de óleo (500ml, 6h) | 1 | 5 |\n| Artefato de Feitiçaria (1 feitiço) | 1 | 25 |\n| Bastão de madeira (3 metros) | 1 | 5 |\n| Corda (15m) | 1 | 5 |\n| Curativos (kit básico, 1 ferimento grave) | 1 | 5 |\n| Espelho (pequeno, feito de aço) | 1 | 5 |\n| Estrepes (10 un, dano D4) | 1 | 5 |\n| Ferramentas de chaveiro | 1 | 25 |\n| Gancho de escalada | 2 | 10 |\n| Giz | - | 1 |\n| Graxa (gordura, 1 colher, 20g) | 1 | 1 |\n| Lampião a óleo | 1 | 10 |\n| Martelo (pequeno) | 1 | 10 |\n| Mochila (capacidade 16 itens) | - | 5 |\n| Pé de Cabra | 1 | 10 |\n| Pederneira (pedra e aço) | 1 | 1 |\n| Pinos de ferro (12 un) | 1 | 10 |\n| Saco (capacidade 5 itens) | 1 | 5 |\n| Tochas (5 un, 1h) | 1 | 5 |\n| Ração de viagem (1 dia, para 1 pessoa) | 1 | 1 |\n| Escada (3m, corda com degraus de ripa) | 2 | 10 |";
+let consultaMarkdown = "# **Introdução ao Inferno**
+Demono é um jogo de espada, feitiçaria e desespero.
+É uma ode ao fracasso, à podridão e ao heroísmo condenado.
+Um sistema direto como uma lâmina enferrujada enfiada entre costelas.
+⠀
+Você joga como um miserável à beira da insanidade, vagando pelas entranhas de uma Cidadela moribunda, cercada por ruínas amaldiçoadas, bestas famintas e horrores que devoram a alma.
+⠀
+Aqui, nada é justo.
+Nada é equilibrado.
+Tudo quer te matar.
+Sobreviva, e tente não se corromper.
+⠀
+
+# **Atributos e Testes**
+**Físico:** Golpear, resistir, carregar, sobreviver
+**Agilidade:** Esquivar, correr, mirar, escapar
+**Vontade:** Feitiçaria, resistir à loucura, intimidar
+⠀
+|D20 + Atributo ≥ Nível de Desafio (ND)|
+⠀
+**Nível de Desafio (ND)**
+6⠀⠀ Ridículo
+9⠀⠀ Fácil
+12⠀ Normal
+15⠀⠀Perigoso
+18+⠀Mortal
+⠀
+
+# **Feitiçaria**
+O Desgraçado deve segurar o artefato, gastar 1pt sangue e concentrar por 1 turno.
+Pode usar mais Pontos de Sangue para potencializar o feitiço, aumentando o efeito ou ganhando bônus de +1 no teste por sangue gasto.
+Existe 1 chance em 6 de receber 1 pt de Corrupção a cada ritual.
+Em caso de falha, o feitiço não funciona e gera algum tipo de catástrofe. O Desgraçado também recebe 1 pt de Corrupção.
+⠀
+
+# **Quanto você consegue carregar (Carga)**
+*Capacidade de carga: Físico + 9 itens ou -1 nos testes para cada item extra*
+⠀
+Sobrecarga leve até 3 itens extras, aumenta o cansaço.
+Sobrecarga moderada até 6 itens extras, reduz o deslocamento pela metade.
+Sobrecarga total + de 6 itens extras, Desgraçado não consegue andar.
+⠀
+
+# **Tabela de Ferimentos Horríveis**
+| D6 | Efeito |
+| :--- | :--- |
+| 6 | **Morte imediata** - A carne falha de vez. O golpe parte o corpo, esmaga o crânio ou rasga a garganta. Não há volta. |
+| 5 | **Hemorragia** - O Desgraçado está gravemente ferido e morrerá em d2 horas se não for tratado. |
+| 4 | **Evisceração / Crânio Rachado** - Tripas parcialmente expostas ou visão turva por sangue nos olhos. Retorna após d4 rodadas com d3 de Sangue, sofrendo -3 em todos os testes até receber cuidados médicos adequados. O Desgraçado fica com uma cicatriz grotesca permanente. |
+| 3 | **Membro Inutilizado** - Braço estilhaçado ou perna rasgada pelo golpe. Retorna após d4 rodadas com d3 de Sangue, mas o membro fica inútil e o Desgraçado sofre -3 em todos os testes até receber cuidados médicos adequados. |
+| 2 | **Carne Rasgada** - Um corte fundo e sujo que expõe a carne viva. Retorna após d4 rodadas com d3 de Sangue. Exige curativos limpos; se não for tratado, infecciona. |
+| 1 | **Inconsciente** - O golpe arremessa o Desgraçado na lama. Acorda após d4 rodadas com d3 de Sangue, mas a dor nos ossos trincados o deixa lento e ofegante até o fim da cena. |
+
+*De 0 até -2 de Sangue o Desgraçado não pode mais agir e precisa rolar na tabela de agonia. Ele recebe 1 ponto de Corrupção.*
+*Se chegar a **-3 de Sangue** o Desgraçado morre na hora.*
+⠀
+
+# **Traumas da Corrupção (d20)**
+*Sortear sempre que um Desgraçado completa um grupo de 6 marcas na trilha de Corrupção.*
+
+| d20 | Trauma | Efeito / Comportamento |
+| :--- | :--- | :--- |
+| 01 | **Paranoia da Escuridão** | Tem certeza de que algo o observa sempre que fica fora da luz. Recusa-se a ficar por último na fila. |
+| 02 | **Sussurros do Selo** | Ouve constantemente uma voz baixa e arrastada debaixo da terra pedindo para que "abra a porta". |
+| 03 | **Aversão ao Silêncio** | Não suporta silêncio absoluto; precisa bater os dedos, murmurar ou mexer em moedas para não entrar em pânico. |
+| 04 | **Tremor nas Mãos** | Os dedos tremem sem parar em momentos de tensão (-1 em testes que exijam firmeza fina ou mira). |
+| 05 | **Insônia do Afogado** | Ao fechar os olhos para dormir, sente que está sufocando em água fria e lama. Acorda sempre ofegante. |
+| 06 | **Fúria Súbita** | Quando ferido ou contrariado, reage com violência desproporcional contra qualquer coisa próxima. |
+| 07 | **Fascínio pela Podridão** | Sente uma curiosidade doentia por cadáveres, feridas abertas e restos mortais, tocando neles sem perceber. |
+| 08 | **Vazio Emocional** | Perde a capacidade de sentir empatia, luto ou alegria. Fala em tom monótono mesmo diante da morte de aliados. |
+| 09 | **Culpa de Sangue** | Acredita firmemente que é o responsável por todas as mortes recentes do grupo e busca redenção ou punição. |
+| 10 | **Fobia de Água Parada** | Entra em pânico paralisante se precisar entrar em lagos, poças profundas ou canais estagnados do lamaçal. |
+| 11 | **Olhar Fixo** | Esquece de piscar por longos períodos e encara pessoas ou paredes vazias até que alguém o sacuda. |
+| 12 | **Compulsão de Contar** | Precisa contar obsessivamente passos, degraus, ossos ou marcas na parede antes de conseguir agir. |
+| 13 | **Sombra Desconfiada** | Está convencido de que a própria sombra ou reflexo em espelhos e poças está agindo contra ele. |
+| 14 | **Fome Irreal** | Nunca se sente saciado; come às escondidas mesmo após se alimentar, ou mastiga pedaços de madeira e couro. |
+| 15 | **Desprezo pela Luz** | A luz forte de tochas e fogueiras o irrita profundamente; prefere agir e descansar na penumbra. |
+| 16 | **Memória Fragmentada** | Esquece nomes de aliados, lugares ou o próprio passado por alguns minutos após situações de horror. |
+| 17 | **Riso Histérico** | Em momentos de desespero extremo ou perigo mortal, começa a rir de forma descontrolada e seca. |
+| 18 | **Voto de Ruína** | Aceita a morte como algo inevitável e iminente (-1 em testes de fuga ou para evitar riscos mortais). |
+| 19 | **Crença no Vazio** | Passa a venerar a ruína e o que dorme sob o selo, repetindo frases como *"a carne é fraca"* sem perceber. |
+| 20 | **Fenda na Mente** | Sofre alucinações vívidas: vê feridas que não existem, ouve sinos tocando na cabeça e vê mortos no lugar dos vivos. |
+";
 let consultaEditing = false;
 let consultaSearchTerm = "";
 let rollHistory = [];
