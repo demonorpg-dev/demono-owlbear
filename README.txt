@@ -1,6 +1,4 @@
-Demono RPG | Guia do Arauto e ficha individual de personagens.
-Versão 1.3.0
-
+Demono RPG | Arauto e Ficha do Desgraçado
 
 O que é Demono RPG?
 Demono é um jogo de espada, feitiçaria e desespero.
