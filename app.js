@@ -34,18 +34,89 @@ const namesFemale = [
 const PORTRAITS_MALE = Array.from({ length: 20 }, (_, i) => `retrato-m-${String(i + 1).padStart(2, "0")}.webp`);
 const PORTRAITS_FEMALE = Array.from({ length: 20 }, (_, i) => `retrato-f-${String(i + 1).padStart(2, "0")}.webp`);
 
-const pasts = ["Adestrador(a) de Animais","Pedreiro","Artista de rua","Batedor(a) de carteira","Caçador(a) de ratos","Cartomante","Coveiro(a)","Cozinheiro(a)","Curandeiro(a)","Cata-bosta","Fazendeiro(a)","Ferreiro(a)","Coureiro","Herbalista","Lenhador(a)","Mendigo(a)","Mineiro(a)","Pastor(a) de animais","Pescador(a)","Tocheiro(a)"];
-const deformities = ["Nascido sem orelhas","Língua dividida como serpente","Olhos de tamanhos diferentes","Grande cicatriz aparente","Cicatrizes de queimaduras cobrindo partes do corpo","Cheiro estranho e ruim","Pele marcada de tatuagens","Manchas vermelhas no pescoço e rosto","Pele pálida, aparência cadavérica","Sobrancelha grossa única","Excesso de pelo","Pequena cauda","Grandes verrugas","Dedos extras nas mãos e pés","Dedos a menos numa mão","Pele de textura escamosa","Olho de vidro","Pequena corcunda","Nariz muito grande e curvo","Dedos fundidos nas mãos"];
+const pasts = [
+  "Adestrador(a) de Animais","Artista de rua","Batedor(a) de carteira","Caçador(a)de ratos","Cartomante",
+  "Cata-bosta","Coletor(a) de lixo","Coureiro(a)","Coveiro(a)","Cozinheiro(a)",
+  "Fazendeiro(a)","Ferreiro(a)","Herbalista","Lenhador(a)","Mendigo(a)",
+  "Mineiro(a)","Pastor(a) de animais","Pedreiro(a)","Pescador(a)","Tocheiro(a)"
+];
+
+const deformities = [
+  "Nascido sem orelhas","Língua dividida como serpente","Olhos de tamanhos diferentes","Grande cicatriz aparente","Cicatrizes de queimaduras cobrindo partes do corpo",
+  "Cheiro estranho e ruim","Pele marcada de cicatrizes","Manchas vermelhas no pescoço e rosto","Pele pálida, aparência cadavérica","Sobrancelha grossa única",
+  "Excesso de pelo","Pequena cauda","Grandes verrugas","Dedos extras nas mãos e pés","Dedos a menos numa mão",
+  "Pele de textura escamosa","Olho de vidro","Pequena corcunda","Nariz muito grande e curvo","Dedos fundidos nas mãos"
+];
 
 const DEFAULT_WEAPONS = [
-  "Adaga D4 (Corpo a corpo / Arremesso) | 1","Porrete D4 (Corpo a corpo) | 1","Espada Curta D4 (Corpo a corpo) | 1","Adaga D4 (Corpo a corpo / Arremesso) | 1","Porrete D4 (Corpo a corpo) | 1","Espada Curta D4 (Corpo a corpo) | 1","Foice D4 (Corpo a corpo) | 1","Cajado D4 (Corpo a corpo) | 1","Funda D4 (Corpo a corpo) | 1","Lança D6 (Corpo a corpo / Arremesso) | 1","Espada Longa D6 (Corpo a corpo) | 1","Maça D6 (Corpo a corpo) | 1","Lança D6 (Corpo a corpo / Arremesso) | 1","Espada Longa D6 (Corpo a corpo) | 1","Maça D6 (Corpo a corpo) | 1","Machado D6 (Corpo a corpo) | 1","Mangual D6 (Corpo a corpo) | 1","Arco Longo D6 (Duas mãos, projétil) | 1","Besta D8 (Duas mãos, lento, projétil, recarregar) | 2","Machado de Guerra D8 (Corpo a corpo, pesado, duas mãos) | 2"
+  "Adaga D4 (Corpo a corpo / Arremesso) | 1",
+  "Porrete D4 (Corpo a corpo) | 1",
+  "Espada Curta D4 (Corpo a corpo) | 1",
+  "Adaga D4 (Corpo a corpo / Arremesso) | 1",
+  "Porrete D4 (Corpo a corpo) | 1",
+  "Espada Curta D4 (Corpo a corpo) | 1",
+  "Foice D4 (Corpo a corpo) | 1",
+  "Cajado D4 (Corpo a corpo) | 1",
+  "Funda D4 (Arremesso) | 1",
+  "Lança D6 (Corpo a corpo / Arremesso) | 1",
+  "Espada Longa D6 (Corpo a corpo) | 1",
+  "Maça D6 (Corpo a corpo) | 1",
+  "Lança D6 (Corpo a corpo / Arremesso) | 1",
+  "Espada Longa D6 (Corpo a corpo) | 1",
+  "Maça D6 (Corpo a corpo) | 1",
+  "Machado D6 (Corpo a corpo) | 1",
+  "Mangual D6 (Corpo a corpo) | 1",
+  "Arco Longo D6 (Duas mãos, projétil) | 1",
+  "Besta D8 (Duas mãos, projétil, recarregar) | 2",
+  "Machado de Guerra D8 (Corpo a corpo, pesado, duas mãos) | 2"
 ];
+
 const DEFAULT_ARMORS = [
-  "Sem armadura | -","Sem armadura | -","Sem armadura | -","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro +1 | 1","Couro batido +2 | 1","Couro batido +2 | 1","Couro batido +2 | 1","Placa de metal +3 (-1 Agilidade, pesada, barulhenta) | 3","Escudo Madeira +1 (Aparar) | 1","Escudo Madeira +1 (Aparar) | 1","Escudo Madeira +1 (Aparar) | 1"
+  "Sem armadura | -",
+  "Sem armadura | -",
+  "Sem armadura | -",
+  "Arm. Couro +1 | 1",
+  "Arm. Couro +1 | 1",
+  "Arm. Couro +1 | 1",
+  "Arm. Couro +1 | 1",
+  "Arm. Couro +1 | 1",
+  "Arm. Couro +1 | 1",
+  "Arm. Couro +1 | 1",
+  "Arm. Couro +1 | 1",
+  "Arm. Couro +1 | 1",
+  "Arm. Couro +1 | 1",
+  "Arm. Couro Reforçado +2 | 2",
+  "Arm. Couro Reforçado +2 | 2",
+  "Arm. Couro Reforçado +2 | 2",
+  "Arm. Placas Metal +3 (-1 Agilidade, pesada, barulhenta) | 3",
+  "Escudo Madeira +1 (Aparar) | 1",
+  "Escudo Madeira +1 (Aparar) | 1",
+  "Escudo Madeira +1 (Aparar) | 1"
 ];
+
 const DEFAULT_EQUIPMENT = [
-  "Algemas | 1","Ânfora de óleo (500ml, 6h) | 1","Artefato de Feitiçaria (1 feitiço) | 1","Bastão de madeira (3 metros) | 1","Corda (15m) | 1","Curativos (kit básico, 1 ferimento grave) | 1","Escada (3m, corda com degraus de ripa) | 2","Espelho (pequeno, feito de aço) | 1","Estrepes (10 un, dano D4) | 1","Ferramentas de chaveiro | 1","Gancho de escalada | 2","Giz | -","Graxa (gordura, 1 colher, 20g) | 1","Lampião a óleo | 1","Martelo (pequeno) | 1","Pé de Cabra | 1","Pederneira (pedra e aço) | 1","Pinos de ferro (12 un) | 1","Saco (capacidade 5 itens) | 1","Tochas (5 un, 1h) | 1"
+  "Algemas | 1",
+  "Ânfora de óleo (500ml, 6h) | 1",
+  "Artefato de Feitiçaria (1 feitiço) | 1",
+  "Bastão de madeira (3 metros) | 1",
+  "Corda (15m) | 1",
+  "Curativos (kit básico, 1 ferimento grave) | 1",
+  "Escada (3m, corda com degraus de ripa) | 2",
+  "Espelho pequeno de metal | 1",
+  "Estrepes (10 un, dano D4) | 1",
+  "Ferramentas de chaveiro | 1",
+  "Gancho de escalada | 2",
+  "Giz | -",
+  "Graxa (gordura, 1 colher, 20g) | 1",
+  "Lampião a óleo | 1",
+  "Martelo pequeno | 1",
+  "Pé de Cabra | 1",
+  "Pederneira (pedra e aço) | 1",
+  "Pinos de ferro (12 un) | 1",
+  "Saco (capacidade 5 itens) | 1",
+  "Tochas (5 un, 1h) | 1"
 ];
+
 const DEFAULT_TRAUMAS = [
   "Paranoia da Escuridão: certeza de ser observado fora da luz; recusa ficar por último.",
   "Sussurros do Selo: ouve voz debaixo da terra pedindo para abrir a porta.",
@@ -70,40 +141,101 @@ const DEFAULT_TRAUMAS = [
 ];
 
 const DEFAULT_CITY_CATALOG = [
-  "Adaga D4 | 5 | 1 | item | Ferreiro",
-  "Espada Curta D4 | 5 | 1 | item | Ferreiro",
-  "Lança D6 | 10 | 1 | item | Ferreiro",
-  "Espada Longa D6 | 10 | 1 | item | Ferreiro",
-  "Machado D6 | 10 | 1 | item | Ferreiro",
-  "Machado de Guerra D8 | 20 | 2 | item | Ferreiro",
-  "Arco Longo D6 | 20 | 1 | item | Ferreiro",
-  "Besta D8 | 30 | 2 | item | Ferreiro",
+  // Estalagem do Rato
+  "Estadia (1 dia / recupera D3 Sangue) | 15 | - | serviço | Estalagem",
+  "Refeição quente (sacia a fome) | 5 | - | serviço | Estalagem",
+
+  // Ferraria do Bode Manco
+  "Adaga D4 (Corpo a corpo / Arremesso) | 5 | 1 | item | Ferreiro",
+  "Porrete D4 (Corpo a corpo) | 5 | 1 | item | Ferreiro",
+  "Espada Curta D4 (Corpo a corpo) | 5 | 1 | item | Ferreiro",
+  "Foice D4 (Corpo a corpo) | 5 | 1 | item | Ferreiro",
+  "Cajado D4 (Corpo a corpo) | 5 | 1 | item | Ferreiro",
+  "Lança D6 (Corpo a corpo / Arremesso) | 10 | 1 | item | Ferreiro",
+  "Espada Longa D6 (Corpo a corpo) | 10 | 1 | item | Ferreiro",
+  "Maça D6 (Corpo a corpo) | 10 | 1 | item | Ferreiro",
+  "Machado D6 (Corpo a corpo) | 10 | 1 | item | Ferreiro",
+  "Machado de Guerra D8 (Corpo a corpo, pesado, duas mãos) | 20 | 2 | item | Ferreiro",
+  "Martelo de Guerra D8 (Corpo a corpo, pesado, duas mãos) | 20 | 2 | item | Ferreiro",
+  "Alabarda D8 (Corpo a corpo, pesado, duas mãos) | 20 | 2 | item | Ferreiro",
+  "Funda D4 (Arremesso) | 5 | 1 | item | Ferreiro",
+  "Arco Longo D6 (Duas mãos, projétil) | 20 | 1 | item | Ferreiro",
+  "Besta D8 (Duas mãos, projétil, recarrega) | 30 | 2 | item | Ferreiro",
   "20 Flechas | 10 | 1 | item | Ferreiro",
-  "Arm. Peles (+1) | 10 | 1 | item | Ferreiro",
-  "Arm. Couraça (+2) | 20 | 2 | item | Ferreiro",
-  "Arm. Placas Metal (+3, -1 Agi) | 40 | 3 | item | Ferreiro",
-  "Escudo Madeira (+1) | 10 | 1 | item | Ferreiro",
-  "Ração de viagem (1 dia) | 1 | 1 | item | Taverna",
-  "Caneca de cerveja azeda | 1 | - | servico | Taverna",
-  "Refeição quente | 2 | - | servico | Taverna",
-  "Estadia (1 dia) | 5 | - | servico | Taverna",
-  "Tochas (5 un, 1h) | 5 | 1 | item | Taverna",
-  "Artefato de Feitiçaria (1 feitiço) | 25 | 1 | item | Feitiçaria",
-  "Ânfora de óleo (500ml, 6h) | 5 | 1 | item | Feitiçaria",
+  "10 Virotes | 10 | 1 | item | Ferreiro",
+  "Arm. Couro +1 | 10 | 1 | item | Ferreiro",
+  "Arm. Couro Reforçado +2 | 20 | 2 | item | Ferreiro",
+  "Arm. Placas Metal +3 (-1 Agilidade, pesada, barulhenta) | 40 | 3 | item | Ferreiro",
+  "Escudo Madeira +1 | 10 | 1 | item | Ferreiro",
+
+  // Casa da Viúva
+  "Estadia (1 dia / recupera D2 Sangue) | 10 | - | serviço | Taverna",
+  "Caneca de cerveja azeda (sacia a sede) | 5 | - | serviço | Taverna",
+  "Refeição quente (sacia a fome) | 5 | - | serviço | Taverna",
+  "Companhia simples (chance 1 em 10 de remover 1 Corrupção) | 15 | - | serviço | Taverna",
+  "Companhia com noite completa (chance 1 em 6 de remover 1 Corrupção) | 40 | - | serviço | Taverna",
+  "Jogatina e Aposta (chance 1 em 6 de remover Corrupção) | 40 | - | serviço | Taverna",
+
+  // Mercado de Tralhas
+  "Algemas | 10 | 1 | item | Mercado",
+  "Apito | 5 | - | item | Mercado",
+  "Artefato de Feitiçaria (1 feitiço) | 40 | 1 | item | Mercado",
+  "Balde | 5 | 1 | item | Mercado",
+  "Bolas de madeira pequenas (10 un) | 5 | 1 | item | Mercado",
+  "Cinzel | 5 | 1 | item | Mercado",
+  "Enxada pequena | 10 | 1 | item | Mercado",
+  "Espelho pequeno de metal | 5 | 1 | item | Mercado",
+  "Estrepes (10 un, dano d4) | 5 | 1 | item | Mercado",
+  "Ferramentas de chaveiro | 25 | 1 | item | Mercado",
+  "Garrafa pequena | 5 | 1 | item | Mercado",
+  "Graxa (gordura, 1 colher, 20g) | 1 | 1 | item | Mercado",
+  "Marreta (duas mãos) | 10 | 2 | item | Mercado",
+  "Pá pequena | 10 | 1 | item | Mercado",
+  "Panela | 5 | 1 | item | Mercado",
+  "Pedra de amolar | 1 | 1 | item | Mercado",
+  "Picareta | 10 | 1 | item | Mercado",
+  "Rede de pesca | 5 | 1 | item | Mercado",
+
+  // Armazém do Corvo
+  "Ânfora de óleo (500ml, 6h) | 5 | 1 | item | Armazém",
+  "Barbante (20 m) | 1 | 1 | item | Armazém",
+  "Bastão de madeira (3 metros) | 5 | 1 | item | Armazém",
+  "Corda (15m) | 5 | 1 | item | Armazém",
+  "Cravos de Ferro (10 un) | 5 | 1 | item | Armazém",
+  "Curativos (kit básico, 1 ferimento grave) | 5 | 1 | item | Armazém",
+  "Escada (3m, corda com degraus de ripa) | 10 | 2 | item | Armazém",
+  "Gancho de escalada | 10 | 2 | item | Armazém",
+  "Giz | 1 | - | item | Armazém",
+  "Lampião a óleo | 10 | 1 | item | Armazém",
+  "Martelo pequeno | 10 | 1 | item | Armazém",
+  "Mochila (capacidade 16 itens) | 15 | - | item | Armazém",
+  "Pé de Cabra | 10 | 1 | item | Armazém",
+  "Pederneira (pedra e aço) | 1 | 1 | item | Armazém",
+  "Pinos de ferro (12 un) | 10 | 1 | item | Armazém",
+  "Ração de viagem (1 dia, para 1 pessoa) | 1 | 1 | item | Armazém",
+  "Saco de dormir | 5 | 1 | item | Armazém",
+  "Saco grande (capacidade 15 itens) | 10 | 1 | item | Armazém",
+  "Saco médio (capacidade 10 itens) | 5 | 1 | item | Armazém",
+  "Saco pequeno (capacidade 5 itens) | 1 | 1 | item | Armazém",
+  "Tochas (5 un, 1h) | 5 | 1 | item | Armazém",
+  "Velas (10 un) | 1 | 1 | item | Armazém",
+
+  // Capela do Vazio
   "Curativos (kit básico) | 5 | 1 | item | Capela",
-  "Bênção menor (cura 1 Sangue) | 10 | - | servico | Capela",
-  "Purificação (remove 1 Corrupção) | 25 | - | servico | Capela",
-  "Companhia simples | 5 | - | servico | Bordel",
-  "Noite completa | 15 | - | servico | Bordel"
+  "Artefato de Feitiçaria (1 feitiço) | 40 | 1 | item | Capela",
+  "Tratamento de ferimentos (1 dia, recupera D6 Sangue) | 30 | - | serviço | Capela",
+  "Tratamento de doenças (1 dia, remove doença simples) | 30 | - | serviço | Capela",
+  "Ritual de purificação (chance de 1 em 6 de remover maldição) | 40 | - | serviço | Capela"
 ];
 
 function createDefaultShops() {
   return [
-    { id: "shop-ferreiro", name: "Ferreiro", desc: "Compra e venda de armas e armaduras", category: "Ferreiro", visible: true, items: [] },
-    { id: "shop-taverna", name: "Taverna", desc: "Suprimentos e estadia por dia", category: "Taverna", visible: true, items: [] },
-    { id: "shop-feiticeiro", name: "Feiticeiro", desc: "Itens de feitiçaria disponíveis", category: "Feitiçaria", visible: false, items: [] },
-    { id: "shop-bordel", name: "Bordel", desc: "Valor dos serviços", category: "Bordel", visible: false, items: [] },
-    { id: "shop-capela", name: "Capela", desc: "Serviços e curas disponíveis", category: "Capela", visible: true, items: [] }
+    { id: "shop-estalagem", name: "Estalagem do Rato", desc: "Hospedagem e alimentação para os membros da guilda do Rato Morto.", category: "Estalagem", visible: true, items: [] },
+    { id: "shop-ferreiro", name: "Ferraria do Bode Manco", desc: "Compra e venda de armas e armaduras. Reparos e fabricação de equipamentos.", category: "Ferreiro", visible: true, items: [] },
+    { id: "shop-taverna", name: "Casa da Viúva", desc: "Taverna, jogos, bebidas, companhia adulta consensual e quartos privados com estadia por dia.", category: "Taverna", visible: true, items: [] },
+    { id: "shop-mercado", name: "Mercado de Tralhas", desc: "Compra e venda de objetos recuperados e outras tralhas.", category: "Mercado", visible: true, items: [] },
+    { id: "shop-armazem", name: "Armazém do Corvo", desc: "Venda de mantimentos e equipamentos de sobrevivência e exploração.", category: "Armazém", visible: true, items: [] },
+    { id: "shop-capela", name: "Capela do Vazio", desc: "Rituais de purificação e tratamento de ferimentos e doenças. Itens de feitiçaria disponíveis.", category: "Capela", visible: true, items: [] }
   ];
 }
 
@@ -954,7 +1086,7 @@ function updateGMPanel(party) {
     return btn;
   };
 
-  tabsRoot.append(createTab("consulta", "Consulta", "⛧"));
+  tabsRoot.append(createTab("consulta", "Regras", "⛧"));
 
   if (isGM) {
     tabsRoot.append(createTab("gm-notes", "Arauto", "☾"));
