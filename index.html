@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#050505">
-  <title>Demono | Ficha do Desgraçado</title>
+  <title>Demono | Arauto e Ficha do Desgraçado</title>
   <link rel="icon" href="/demono-owlbear/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/demono-owlbear/style.css">
 </head>
@@ -71,6 +71,10 @@
           </div>
         </div>
 
+        <div id="bloodAgonyAlert" class="blood-agony-alert" hidden role="alert"></div>
+
+        <div class="identity-divider" aria-hidden="true"></div>
+
         <div class="attr-cards-grid">
           <div class="dungeon-stat-block attr-card">
             <span class="attr-card-title">Físico</span>
@@ -103,7 +107,7 @@
             <div class="split-half">
               <span class="attr-card-title">Sangue <span id="bloodDeadIcon" class="blood-dead-icon" hidden title="Morto / Sangue zerado">☠</span></span>
               <div class="blood-inputs">
-                <input data-field="blood" type="number" min="0" aria-label="Sangue atual">
+                <input data-field="blood" type="number" aria-label="Sangue atual">
                 <span class="blood-slash">/</span>
                 <input data-field="bloodMax" type="number" min="0" aria-label="Sangue máximo">
               </div>
@@ -351,6 +355,10 @@
         <div class="backpack-header">
           <div class="backpack-title-group">
             <h2>Baú</h2>
+            <div id="chestTargetWrap" class="chest-target-wrap" hidden>
+              <label for="chestTargetSelect" class="city-buyer-label">Enviar para:</label>
+              <select id="chestTargetSelect" class="city-buyer-select"></select>
+            </div>
           </div>
           <label class="wealth-header">
             <span class="wealth-label">Ouro</span>
@@ -400,10 +408,10 @@
       <textarea id="consultaEditor" class="consulta-editor" hidden aria-label="Editor da Consulta Rápida"></textarea>
     </section>
 
-    <section id="rollsView" class="rolls-view" hidden aria-label="Histórico de Rolagens">
+    <section id="rollsView" class="rolls-view" hidden aria-label="Histórico de Ações">
       <div class="rolls-toolbar">
         <div class="rolls-title-row">
-          <span class="rolls-title">Histórico de Rolagens</span>
+          <span class="rolls-title">Histórico de Ações</span>
           <button id="clearRollsBtn" type="button" class="small-button" hidden>Limpar</button>
         </div>
         <div id="gmDirectDice" class="gm-direct-dice" role="group" aria-label="Rolagens diretas">

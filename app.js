@@ -121,6 +121,7 @@ let cityState = {
 };
 let cityCart = {};
 let cityBuyerSlotIndex = 0;
+let chestTargetSlotIndex = 0;
 
 let dungeonState = {
   turn: 0,
@@ -467,10 +468,28 @@ function getEncumbranceFullMessage(excess) {
 function updateBloodIndicator() {
   const bloodAttr = $("#bloodAttribute");
   const deadIcon = $("#bloodDeadIcon");
-  if (!bloodAttr || !character) return;
-  const isDead = Number(character.blood) <= 0;
-  bloodAttr.classList.toggle("blood-dead", isDead);
+  const agonyAlert = $("#bloodAgonyAlert");
+  if (!character) return;
+  const bloodVal = Number(character.blood);
+  const isDead = bloodVal <= 0;
+  if (bloodAttr) bloodAttr.classList.toggle("blood-dead", isDead);
   if (deadIcon) deadIcon.hidden = !isDead;
+
+  if (agonyAlert) {
+    if (bloodVal <= -3) {
+      agonyAlert.textContent = "A carne falha de vez. O golpe parte o corpo, esmaga o crânio ou rasga a garganta. Não há volta.";
+      agonyAlert.classList.add("fatal");
+      agonyAlert.hidden = false;
+    } else if (bloodVal <= 0) {
+      agonyAlert.textContent = "O desgraçado está agonizando a beira da morte. Role a tabela de agonia para ver por quanto tempo ainda viverá. Receba 1 ponto de corrupção.";
+      agonyAlert.classList.remove("fatal");
+      agonyAlert.hidden = false;
+    } else {
+      agonyAlert.textContent = "";
+      agonyAlert.classList.remove("fatal");
+      agonyAlert.hidden = true;
+    }
+  }
 }
 
 function updatePortraitPreview() {
@@ -826,6 +845,7 @@ async function loadCharacter() {
   }
   activeSlotIndex = 0;
   cityBuyerSlotIndex = 0;
+  chestTargetSlotIndex = 0;
   character = mySlots[0];
   render();
 }
@@ -942,7 +962,7 @@ function updateGMPanel(party) {
     tabsRoot.append(createTab("creatures", "Criaturas", "𓆣"));
   }
 
-  tabsRoot.append(createTab("rolls", "Rolagens", "⚂"));
+  tabsRoot.append(createTab("rolls", "Ações", "⚂"));
 
   if (isGM) {
     tabsRoot.append(createTab("players", "Jogadores", "🗡"));
@@ -1198,7 +1218,21 @@ function renderPlayersList(party) {
     openBtn.textContent = "Abrir ficha →";
     openBtn.addEventListener("click", () => selectPlayerTab(openId, lastParty));
 
-    actions.append(historyBtn, openBtn);
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "small-button danger-outline";
+    delBtn.textContent = "Excluir";
+    delBtn.title = "Remover este personagem da sessão do Mestre";
+    delBtn.addEventListener("click", () => {
+      if (!isGM) return;
+      if (!confirm(`Excluir "${charName}" da sessão do Mestre?`)) return;
+      savedCharacters = savedCharacters.filter(c => c.id !== sheet.id);
+      scheduleSaveGmSession();
+      broadcastSharedStateToAll();
+      renderPlayersList(lastParty);
+    });
+
+    actions.append(historyBtn, openBtn, delBtn);
     card.append(info, actions);
     list.append(card);
   });
@@ -1321,12 +1355,19 @@ if (dSyncBtn) dSyncBtn.addEventListener("click", async () => {
   if (!isGM) return;
   if (inOwlbear) { try { lastParty = await OBR.party.getPlayers(); } catch (e) { console.error(e); } }
   const existingNames = new Set(dungeonState.marchOrder.map(m => m.name.toLowerCase().trim()));
-  savedCharacters.forEach(c => {
-    const name = (c.name || "").trim();
-    if (name && !existingNames.has(name.toLowerCase())) {
-      dungeonState.marchOrder.push({ id: genId(), name });
-      existingNames.add(name.toLowerCase());
-    }
+  const activePlayers = (lastParty || []).filter(p => p.id !== myPlayerId);
+  activePlayers.forEach(p => {
+    const slots = Array.isArray(p.metadata?.[SLOTS_NAMESPACE]) && p.metadata[SLOTS_NAMESPACE].length
+      ? p.metadata[SLOTS_NAMESPACE]
+      : [p.metadata?.[NAMESPACE]];
+    slots.forEach(rawSheet => {
+      const sheet = normalizeCharacter(rawSheet);
+      const name = String(sheet.name || "").trim();
+      if (name && !existingNames.has(name.toLowerCase())) {
+        dungeonState.marchOrder.push({ id: genId(), name });
+        existingNames.add(name.toLowerCase());
+      }
+    });
   });
   renderDungeon(); scheduleSaveGmSession();
 });
@@ -1343,6 +1384,7 @@ if (deleteSlotBtn) {
     mySlots.splice(activeSlotIndex, 1);
     activeSlotIndex = 0;
     cityBuyerSlotIndex = 0;
+    chestTargetSlotIndex = 0;
     viewingPlayerId = "self-0";
     character = mySlots[0];
     saveCharacter();
@@ -1970,7 +2012,28 @@ function syncShelterChange() {
   broadcast("SHELTER_UPDATE", { shelter: shelterState });
   if (isGM) scheduleSaveGmSession();
 }
+function updateChestTargetSelector() {
+  const wrap = $("#chestTargetWrap"), select = $("#chestTargetSelect");
+  if (isGM || !mySlots.length) { if (wrap) wrap.hidden = true; return; }
+  if (chestTargetSlotIndex >= mySlots.length || chestTargetSlotIndex < 0) chestTargetSlotIndex = activeSlotIndex || 0;
+  if (wrap && select) {
+    wrap.hidden = false;
+    select.innerHTML = "";
+    mySlots.forEach((slot, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      const name = (slot?.name && slot.name.trim()) ? slot.name.trim() : `Ficha ${idx + 1}`;
+      opt.textContent = name;
+      if (idx === chestTargetSlotIndex) opt.selected = true;
+      select.append(opt);
+    });
+  }
+}
+const chestTargetSelectEl = $("#chestTargetSelect");
+if (chestTargetSelectEl) chestTargetSelectEl.addEventListener("change", () => { chestTargetSlotIndex = Number(chestTargetSelectEl.value) || 0; });
+
 function renderShelterChest() {
+  updateChestTargetSelector();
   const goldInput = $("#chestGoldInput"); if (goldInput) goldInput.value = shelterState.chestGold ?? 0;
   const root = $("#chestInventory"); if (!root) return; root.innerHTML = "";
   shelterState.chest.forEach((item, i) => {
@@ -1984,10 +2047,12 @@ function renderShelterChest() {
     if (!isGM) {
       const toBagBtn = document.createElement("button"); toBagBtn.type = "button"; toBagBtn.className = "move-item-btn"; toBagBtn.textContent = "← Mochila";
       toBagBtn.addEventListener("click", async () => {
-        const targetChar = mySlots[activeSlotIndex]; if (!targetChar) return;
+        const chosenIdx = Math.max(0, Math.min(mySlots.length - 1, chestTargetSlotIndex));
+        const targetChar = mySlots[chosenIdx]; if (!targetChar) return;
         const [moved] = shelterState.chest.splice(i, 1);
         targetChar.inventory.push({ name: moved?.name ?? "", load: moved?.load ?? "" });
-        mySlots[activeSlotIndex] = targetChar; character = targetChar;
+        mySlots[chosenIdx] = targetChar;
+        if (chosenIdx === activeSlotIndex) character = targetChar;
         renderShelterChest(); syncShelterChange(); await saveCharacter();
       });
       row.append(toBagBtn);
@@ -2144,7 +2209,7 @@ if ($("#consultaToggleEdit")) $("#consultaToggleEdit").addEventListener("click",
 if ($("#consultaSaveBtn")) $("#consultaSaveBtn").addEventListener("click", async () => { if (!isGM) return; await saveConsulta($("#consultaEditor").value); consultaEditing = false; renderConsulta(); });
 if ($("#consultaCancelBtn")) $("#consultaCancelBtn").addEventListener("click", () => { consultaEditing = false; renderConsulta(); });
 
-// ===== Rolagens (Sincronizadas via Broadcast) =====
+// ===== Ações / Rolagens (Sincronizadas via Broadcast) =====
 const ATTR_NAMES = { physical: "Físico", agility: "Agilidade", will: "Vontade" };
 function getCurrentCharacterName() {
   if (isGM) return "Arauto do Caos";
@@ -2205,13 +2270,13 @@ function rollDamage(sides, hand) {
 function renderRolls() {
   const list = $("#rollsList"), clearBtn = $("#clearRollsBtn"); if (!list) return;
   if (clearBtn) clearBtn.hidden = !isGM || rollHistory.length === 0;
-  if (!rollHistory.length) { list.innerHTML = `<div class="rolls-empty">Nenhuma rolagem registrada ainda.</div>`; return; }
+  if (!rollHistory.length) { list.innerHTML = `<div class="rolls-empty">Nenhuma ação registrada ainda.</div>`; return; }
   list.innerHTML = "";
   rollHistory.forEach(item => {
     const row = document.createElement("div"); row.className = "roll-entry" + (item.isDamage ? " damage" : "");
     const meta = document.createElement("div"); meta.className = "roll-meta";
     const c = document.createElement("span"); c.className = "roll-character"; c.textContent = item.character || "Desgraçado";
-    const k = document.createElement("span"); k.className = "roll-kind"; k.textContent = item.kind || "Rolagem";
+    const k = document.createElement("span"); k.className = "roll-kind"; k.textContent = item.kind || "Ação";
     const t = document.createElement("span"); t.className = "roll-time"; t.textContent = formatTime(item.time);
     meta.append(c, k, t);
     const f = document.createElement("div"); f.className = "roll-formula"; f.textContent = item.formula || "";
@@ -2227,7 +2292,7 @@ $$("[data-roll-direct]").forEach(btn => btn.addEventListener("click", () => {
 }));
 if ($("#diceOverlay")) $("#diceOverlay").addEventListener("click", () => { clearInterval(diceAnimTimer); clearTimeout(diceHideTimer); $("#diceOverlay").hidden = true; });
 if ($("#clearRollsBtn")) $("#clearRollsBtn").addEventListener("click", () => {
-  if (!isGM || !confirm("Limpar todo o histórico público de rolagens?")) return;
+  if (!isGM || !confirm("Limpar todo o histórico público de ações?")) return;
   rollHistory = []; renderRolls(); broadcast("CLEAR_ROLLS", {}); scheduleSaveGmSession();
 });
 

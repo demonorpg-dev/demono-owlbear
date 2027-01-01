@@ -1,8 +1,8 @@
 {
   "name": "Demono RPG",
-  "version": "2026.12.30",
+  "version": "2027.01.01",
   "manifest_version": 1,
-  "description": "Guia do Arauto e e ficha individual de personagens.",
+  "description": "Arauto e Ficha do desgraçado",
   "author": "Demono",
   "action": {
     "title": "Demono",
