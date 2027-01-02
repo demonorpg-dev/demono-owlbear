@@ -575,6 +575,7 @@ mark.consulta-hit { background: rgba(212,175,55,0.35); color: #fff; padding: 0 2
   .load-summary-bar { flex-wrap: wrap; }
   .encumbrance-alert { white-space: normal; }
 }
+
 /* ===== VÍNCULO DE NOTAS COM O MAPA ===== */
 .gm-note-link-bar {
   display: flex;

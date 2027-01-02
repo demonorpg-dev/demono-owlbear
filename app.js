@@ -263,7 +263,7 @@ let dungeonState = {
   marchColumns: 1
 };
 
-let savedCharacters = []; // Lista oficial de personagens salvos na sessão ativa do mestre
+let savedCharacters = [];
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -477,10 +477,12 @@ function generatedCharacter() {
 function buildSessionPayload() {
   return {
     game: "DEMONO",
-    version: 8,
+    version: 9,
     type: "gm-session",
     savedAt: Date.now(),
     gmNotes: { folders: gmFolders, activeFolderId: activeGmFolderId },
+    mapNotes: mapState,
+    exploration: explorationState,
     creatures: creaturesState,
     shelter: shelterState,
     tables: customTables,
@@ -488,8 +490,6 @@ function buildSessionPayload() {
     dungeon: dungeonState,
     rolls: rollHistory,
     savedCharacters: savedCharacters.filter(c => String(c?.name || "").trim())
-    mapNotes: mapState,
-    exploration: explorationState,
   };
 }
 
@@ -499,6 +499,8 @@ function applySessionPayload(data) {
     gmFolders = normalizeGmFolders(data.gmNotes);
     activeGmFolderId = data.gmNotes.activeFolderId || gmFolders[0].id;
   }
+  if (data.mapNotes) mapState = normalizeLinkedBoard(data.mapNotes, "map-default", "Geral");
+  if (data.exploration) explorationState = normalizeLinkedBoard(data.exploration, "exp-default", "Descobertas");
   if (data.creatures) creaturesState = normalizeCreatures(data.creatures);
   if (data.shelter) shelterState = normalizeShelter(data.shelter);
   if (data.tables) { customTables = normalizeTables(data.tables); populateTablesEditor(); }
@@ -508,8 +510,6 @@ function applySessionPayload(data) {
   if (Array.isArray(data.savedCharacters)) {
     savedCharacters = data.savedCharacters.map(normalizeCharacter).filter(c => String(c.name || "").trim());
   }
-  if (data.mapNotes) mapState = normalizeLinkedBoard(data.mapNotes, "map-default", "Geral");
-  if (data.exploration) explorationState = normalizeLinkedBoard(data.exploration, "exp-default", "Descobertas");
 }
 
 function scheduleSaveGmSession() {
@@ -549,11 +549,11 @@ function broadcastSharedStateToAll() {
   if (!isGM) return;
   broadcast("FULL_SYNC", {
     shelter: shelterState,
+    exploration: explorationState,
     tables: customTables,
     city: cityState,
     rolls: rollHistory,
     savedCharacters: savedCharacters.filter(c => String(c?.name || "").trim())
-    exploration: explorationState,
   });
 }
 
@@ -712,25 +712,21 @@ function hasGmSessionBackup() {
 function applyReadOnlyUI() {
   const onPlayers = viewingPlayerId === "players";
   const onNotes = viewingPlayerId === "gm-notes";
+  const onMap = viewingPlayerId === "map";
+  const onExploration = viewingPlayerId === "exploration";
   const onShelter = viewingPlayerId === "shelter";
   const onConsulta = viewingPlayerId === "consulta";
   const onRolls = viewingPlayerId === "rolls";
   const onCreatures = viewingPlayerId === "creatures";
   const onCity = viewingPlayerId === "city";
   const onDungeon = viewingPlayerId === "dungeon";
-  
-  const onMap = viewingPlayerId === "map";
-  const onExploration = viewingPlayerId === "exploration";
-  const onSheet = !(onPlayers || onNotes || onShelter || onConsulta || onRolls || onCreatures || onCity || onDungeon || onMap || onExploration);
-
-  const mapView = $("#mapView");
-  const explorationView = $("#explorationView");
-  if (mapView) mapView.hidden = !onMap;
-  if (explorationView) explorationView.hidden = !onExploration;
+  const onSheet = !(onPlayers || onNotes || onMap || onExploration || onShelter || onConsulta || onRolls || onCreatures || onCity || onDungeon);
 
   const sheet = $(".sheet");
   const playersView = $("#playersView");
   const notesView = $("#gmNotesView");
+  const mapView = $("#mapView");
+  const explorationView = $("#explorationView");
   const shelterView = $("#shelterView");
   const consultaView = $("#consultaView");
   const rollsView = $("#rollsView");
@@ -741,6 +737,8 @@ function applyReadOnlyUI() {
   if (sheet) sheet.hidden = !onSheet;
   if (playersView) playersView.hidden = !onPlayers;
   if (notesView) notesView.hidden = !onNotes;
+  if (mapView) mapView.hidden = !onMap;
+  if (explorationView) explorationView.hidden = !onExploration;
   if (shelterView) shelterView.hidden = !onShelter;
   if (consultaView) consultaView.hidden = !onConsulta;
   if (rollsView) rollsView.hidden = !onRolls;
@@ -1009,6 +1007,21 @@ function selectPlayerTab(playerId, party) {
 
   if (playerId === "players") { applyReadOnlyUI(); renderPlayersList(party); updateGMPanel(party); return; }
   if (playerId === "gm-notes") { applyReadOnlyUI(); renderGmNotes(); updateGMPanel(party); return; }
+  if (playerId === "map") {
+    if (!isGM) {
+      viewingPlayerId = "self-0";
+      activeSlotIndex = 0;
+      character = mySlots[0] || blankCharacter();
+      render();
+      updateGMPanel(party);
+      return;
+    }
+    applyReadOnlyUI();
+    renderMapNotes();
+    updateGMPanel(party);
+    return;
+  }
+  if (playerId === "exploration") { applyReadOnlyUI(); renderExplorationNotes(); updateGMPanel(party); return; }
   if (playerId === "shelter") { applyReadOnlyUI(); renderShelter(); updateGMPanel(party); return; }
   if (playerId === "consulta") { applyReadOnlyUI(); renderConsulta(); updateGMPanel(party); return; }
   if (playerId === "rolls") { applyReadOnlyUI(); renderRolls(); updateGMPanel(party); return; }
@@ -1025,20 +1038,6 @@ function selectPlayerTab(playerId, party) {
     }
     applyReadOnlyUI();
     renderDungeon();
-    updateGMPanel(party);
-    return;
-  }
-
-  if (playerId === "map") {
-    if (!isGM) return;
-    applyReadOnlyUI();
-    renderMapNotes();
-    updateGMPanel(party);
-    return;
-  }
-  if (playerId === "exploration") {
-    applyReadOnlyUI();
-    renderExplorationNotes();
     updateGMPanel(party);
     return;
   }
@@ -1125,6 +1124,7 @@ function updateGMPanel(party) {
 
   if (isGM) {
     tabsRoot.append(createTab("gm-notes", "Arauto", "☾"));
+    tabsRoot.append(createTab("map", "Mapa", "◈"));
     tabsRoot.append(createTab("dungeon", "Masmorra", "⌛︎"));
     tabsRoot.append(createTab("creatures", "Criaturas", "𓆣"));
   }
@@ -1157,12 +1157,11 @@ function updateGMPanel(party) {
       });
       tabsRoot.append(addSlotBtn);
     }
-    tabsRoot.append(createTab("map", "Mapa", "◈"));
   }
 
-  tabsRoot.append(createTab("exploration", "Exploração", "⊕"));
+  tabsRoot.append(createTab("exploration", "Exploração", "⌖"));
   tabsRoot.append(createTab("shelter", "Abrigo", "🏠︎"));
-  
+
   if (isGM || cityState.enabled) {
     tabsRoot.append(createTab("city", "Cidade", "⛪︎"));
   }
@@ -1586,6 +1585,8 @@ if (restoreGmSessionBtn) {
       broadcastSharedStateToAll();
       updateGMPanel(lastParty);
       if (viewingPlayerId === "gm-notes") renderGmNotes();
+      if (viewingPlayerId === "map") renderMapNotes();
+      if (viewingPlayerId === "exploration") renderExplorationNotes();
       if (viewingPlayerId === "creatures") renderCreatures();
       if (viewingPlayerId === "shelter") renderShelter();
       if (viewingPlayerId === "city") renderCity();
@@ -1658,6 +1659,8 @@ function importCharacter(file) {
         broadcastSharedStateToAll();
         updateGMPanel(lastParty);
         if (viewingPlayerId === "gm-notes") renderGmNotes();
+        if (viewingPlayerId === "map") renderMapNotes();
+        if (viewingPlayerId === "exploration") renderExplorationNotes();
         if (viewingPlayerId === "creatures") renderCreatures();
         if (viewingPlayerId === "shelter") renderShelter();
         if (viewingPlayerId === "city") renderCity();
@@ -1718,6 +1721,7 @@ function handleSyncMessage(event) {
   if (type === "FULL_SYNC") {
     if (isGM) return;
     if (payload.shelter) { shelterState = normalizeShelter(payload.shelter); if (viewingPlayerId === "shelter") renderShelter(); }
+    if (payload.exploration) { explorationState = normalizeLinkedBoard(payload.exploration, "exp-default", "Descobertas"); if (viewingPlayerId === "exploration") renderExplorationNotes(); }
     if (payload.tables) { customTables = normalizeTables(payload.tables); populateTablesEditor(); }
     if (payload.city) {
       cityState = normalizeCity(payload.city);
@@ -1727,10 +1731,6 @@ function handleSyncMessage(event) {
     if (Array.isArray(payload.rolls)) { rollHistory = payload.rolls.slice(0, MAX_ROLL_HISTORY); if (viewingPlayerId === "rolls") renderRolls(); }
     if (Array.isArray(payload.savedCharacters)) { savedCharacters = payload.savedCharacters.map(normalizeCharacter).filter(c => String(c.name || "").trim()); }
     return;
-    if (payload.exploration) {
-      explorationState = normalizeLinkedBoard(payload.exploration, "exp-default", "Descobertas");
-      if (viewingPlayerId === "exploration") renderExplorationNotes();
-    }
   }
 
   if (type === "NEW_ROLL" && payload.entry) {
@@ -1803,6 +1803,8 @@ if (OBR.isAvailable) {
       broadcast("REQUEST_SYNC", {});
     }
 
+    registerMapContextMenus();
+
     if (OBR.room?.onMetadataChange) {
       OBR.room.onMetadataChange(meta => {
         if (typeof meta?.[CONSULTA_NAMESPACE] === "string") {
@@ -1811,7 +1813,6 @@ if (OBR.isAvailable) {
         }
       });
     }
-    registerMapContextMenus();
   });
 } else {
   loadConsulta().then(() => {
@@ -2066,7 +2067,7 @@ if (cityCartBuyBtn) cityCartBuyBtn.addEventListener("click", async () => {
   renderCity(); if (chosenIdx === activeSlotIndex) updateLoadSummary();
 });
 
-// ===== Notas (Arauto & Abrigo) sem botões de largura fixa =====
+// ===== Notas (Arauto & Abrigo) =====
 function disconnectNoteObservers() { activeNoteObservers.forEach(ro => ro.disconnect()); activeNoteObservers = []; }
 function escapeHtmlBasic(str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 function formatNoteInitialContent(note) {
@@ -2324,7 +2325,7 @@ if (resetTablesBtn) resetTablesBtn.addEventListener("click", () => {
   customTables = normalizeTables(null); populateTablesEditor(); scheduleSaveGmSession(); broadcastSharedStateToAll();
 });
 
-// ===== Consulta Rápida (Única aba constante no Owlbear) =====
+// ===== Consulta Rápida =====
 function escapeHtml(str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 function formatInlineMd(str) { return escapeHtml(str).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>"); }
 function renderMarkdownLite(md) {
