@@ -287,6 +287,14 @@ let draggedNoteId = null;
 let shelterState = { chest: [], chestGold: 0, folders: [], activeFolderId: "chest" };
 let draggedShelterNoteId = null;
 
+let mapState = { folders: [{ id: "map-default", name: "Geral", notes: [] }], activeFolderId: "map-default" };
+let draggedMapNoteId = null;
+
+let explorationState = { folders: [{ id: "exp-default", name: "Descobertas", notes: [] }], activeFolderId: "exp-default" };
+let draggedExplorationNoteId = null;
+
+let highlightedNoteId = null;
+
 let consultaMarkdown = "# **Consulta Rápida**\n\n# **1. Atributos e Testes**\n\n**D20 + Atributo ≥ Nível de Desafio (ND)**\n\n**Físico:** Golpear, resistir, carregar, sobreviver\n\n**Agilidade:** Esquivar, correr, mirar, escapar\n\n**Vontade:** Feitiçaria, resistir à loucura, intimidar\n\n| | Nível de Desafio (ND) |\n| :--- | :--- |\n| 6 | Ridículo |\n| 9 | Fácil |\n| 12 | Normal |\n| 15 | Perigoso |\n| 18+ | Mortal |\n\n# **2. Feitiçaria**\n\nPersonagem deve segurar o artefato, gastar 1pt sangue e concentrar por 1 turno.\n\nPode usar mais Pontos de Sangue para potencializar o feitiço, aumentando o efeito ou ganhando bônus de +1 no teste por sangue gasto.\n\nEm caso de falha, o feitiço não funciona e gera algum tipo de catástrofe. O personagem também ganha 1 pt corrupção.\n\nExiste 1 chance em 6 de receber 1 pt de corrupção a cada ritual.\n\n# **3. Tabela de Armas**\n\n| Arma | Dano | Carga | Característica | Valor |\n| :--- | :--- | :--- | :--- | :--- |\n| Desarmado | D2 | - | - | - |\n| Adaga, Porrete, Espada Curta, Foice, Cajado, Funda etc | D4 | 1 | Corpo a corpo / Arremesso | 5 |\n| Lança, Espada Longa, Maça, Machado, Mangual, etc | D6 | 1 | Corpo a corpo / Arremesso | 10 |\n| Alabarda, Martelo de Guerra, Machado de Guerra, Espada Larga, etc | D8 | 2 | Corpo a corpo, pesado, duas mãos | 20 |\n| Arco Longo | D6 | 1 | Duas mãos, projétil | 20 |\n| Besta (1 turno para recarregar) | D8 | 2 | Duas mãos, lento, projétil, recarregar | 30 |\n| 20 Flechas | | 1 | Munição | 10 |\n| 10 Virotes | | 1 | Munição | 10 |\n\n*Armas improvisadas causam dano D4.*\n\n# **4. Tabela de Armaduras**\n\n| Armadura | Proteção | Carga | Característica | Valor |\n| :--- | :--- | :--- | :--- | :--- |\n| Sem armadura | - | - | - | - |\n| Arm. Peles | +1 | 1 | - | 10 |\n| Arm. Couraça | +2 | 2 | - | 20 |\n| Arm. com Placas Metal | +3, -1 Agilidade | 3 | Pesada, barulhenta | 40 |\n| Escudo Madeira | +1 | 1 | Aparar | 10 |\n\n*Pode usar escudo para absorver todo o dano de um ataque, mas ele irá quebrar.*\n\n# **5. Equipamentos de exploração**\n\n| Equipamento | Carga | Valor |\n| :--- | :--- | :--- |\n| Algemas | 1 | 10 |\n| Ânfora de óleo (500ml, 6h) | 1 | 5 |\n| Artefato de Feitiçaria (1 feitiço) | 1 | 25 |\n| Bastão de madeira (3 metros) | 1 | 5 |\n| Corda (15m) | 1 | 5 |\n| Curativos (kit básico, 1 ferimento grave) | 1 | 5 |\n| Espelho (pequeno, feito de aço) | 1 | 5 |\n| Estrepes (10 un, dano D4) | 1 | 5 |\n| Ferramentas de chaveiro | 1 | 25 |\n| Gancho de escalada | 2 | 10 |\n| Giz | - | 1 |\n| Graxa (gordura, 1 colher, 20g) | 1 | 1 |\n| Lampião a óleo | 1 | 10 |\n| Martelo (pequeno) | 1 | 10 |\n| Mochila (capacidade 16 itens) | - | 5 |\n| Pé de Cabra | 1 | 10 |\n| Pederneira (pedra e aço) | 1 | 1 |\n| Pinos de ferro (12 un) | 1 | 10 |\n| Saco (capacidade 5 itens) | 1 | 5 |\n| Tochas (5 un, 1h) | 1 | 5 |\n| Ração de viagem (1 dia, para 1 pessoa) | 1 | 1 |\n| Escada (3m, corda com degraus de ripa) | 2 | 10 |";
 let consultaEditing = false;
 let consultaSearchTerm = "";
@@ -480,6 +488,8 @@ function buildSessionPayload() {
     dungeon: dungeonState,
     rolls: rollHistory,
     savedCharacters: savedCharacters.filter(c => String(c?.name || "").trim())
+    mapNotes: mapState,
+    exploration: explorationState,
   };
 }
 
@@ -498,6 +508,8 @@ function applySessionPayload(data) {
   if (Array.isArray(data.savedCharacters)) {
     savedCharacters = data.savedCharacters.map(normalizeCharacter).filter(c => String(c.name || "").trim());
   }
+  if (data.mapNotes) mapState = normalizeLinkedBoard(data.mapNotes, "map-default", "Geral");
+  if (data.exploration) explorationState = normalizeLinkedBoard(data.exploration, "exp-default", "Descobertas");
 }
 
 function scheduleSaveGmSession() {
@@ -541,6 +553,7 @@ function broadcastSharedStateToAll() {
     city: cityState,
     rolls: rollHistory,
     savedCharacters: savedCharacters.filter(c => String(c?.name || "").trim())
+    exploration: explorationState,
   });
 }
 
@@ -705,7 +718,15 @@ function applyReadOnlyUI() {
   const onCreatures = viewingPlayerId === "creatures";
   const onCity = viewingPlayerId === "city";
   const onDungeon = viewingPlayerId === "dungeon";
-  const onSheet = !(onPlayers || onNotes || onShelter || onConsulta || onRolls || onCreatures || onCity || onDungeon);
+  
+  const onMap = viewingPlayerId === "map";
+  const onExploration = viewingPlayerId === "exploration";
+  const onSheet = !(onPlayers || onNotes || onShelter || onConsulta || onRolls || onCreatures || onCity || onDungeon || onMap || onExploration);
+
+  const mapView = $("#mapView");
+  const explorationView = $("#explorationView");
+  if (mapView) mapView.hidden = !onMap;
+  if (explorationView) explorationView.hidden = !onExploration;
 
   const sheet = $(".sheet");
   const playersView = $("#playersView");
@@ -1008,6 +1029,20 @@ function selectPlayerTab(playerId, party) {
     return;
   }
 
+  if (playerId === "map") {
+    if (!isGM) return;
+    applyReadOnlyUI();
+    renderMapNotes();
+    updateGMPanel(party);
+    return;
+  }
+  if (playerId === "exploration") {
+    applyReadOnlyUI();
+    renderExplorationNotes();
+    updateGMPanel(party);
+    return;
+  }
+
   if (playerId === "self-0" || playerId === "self") {
     activeSlotIndex = 0;
     viewingPlayerId = "self-0";
@@ -1045,7 +1080,7 @@ function updateGMPanel(party) {
   const previous = viewingPlayerId;
   tabsRoot.innerHTML = "";
 
-  if ((previous === "gm-notes" || previous === "creatures" || previous === "players" || previous === "dungeon") && !isGM) {
+  if ((previous === "gm-notes" || previous === "creatures" || previous === "players" || previous === "dungeon" || previous === "map") && !isGM) {
     viewingPlayerId = "self-0";
     activeSlotIndex = 0;
     character = mySlots[0] || blankCharacter();
@@ -1122,10 +1157,12 @@ function updateGMPanel(party) {
       });
       tabsRoot.append(addSlotBtn);
     }
+    tabsRoot.append(createTab("map", "Mapa", "◈"));
   }
 
+  tabsRoot.append(createTab("exploration", "Exploração", "⊕"));
   tabsRoot.append(createTab("shelter", "Abrigo", "🏠︎"));
-
+  
   if (isGM || cityState.enabled) {
     tabsRoot.append(createTab("city", "Cidade", "⛪︎"));
   }
@@ -1690,6 +1727,10 @@ function handleSyncMessage(event) {
     if (Array.isArray(payload.rolls)) { rollHistory = payload.rolls.slice(0, MAX_ROLL_HISTORY); if (viewingPlayerId === "rolls") renderRolls(); }
     if (Array.isArray(payload.savedCharacters)) { savedCharacters = payload.savedCharacters.map(normalizeCharacter).filter(c => String(c.name || "").trim()); }
     return;
+    if (payload.exploration) {
+      explorationState = normalizeLinkedBoard(payload.exploration, "exp-default", "Descobertas");
+      if (viewingPlayerId === "exploration") renderExplorationNotes();
+    }
   }
 
   if (type === "NEW_ROLL" && payload.entry) {
@@ -1711,6 +1752,13 @@ function handleSyncMessage(event) {
   if (type === "SHELTER_UPDATE" && payload.shelter) {
     shelterState = normalizeShelter(payload.shelter);
     if (viewingPlayerId === "shelter") renderShelter();
+    if (isGM) scheduleSaveGmSession();
+    return;
+  }
+
+  if (type === "EXPLORATION_UPDATE" && payload.exploration) {
+    explorationState = normalizeLinkedBoard(payload.exploration, "exp-default", "Descobertas");
+    if (viewingPlayerId === "exploration") renderExplorationNotes();
     if (isGM) scheduleSaveGmSession();
     return;
   }
@@ -1763,6 +1811,7 @@ if (OBR.isAvailable) {
         }
       });
     }
+    registerMapContextMenus();
   });
 } else {
   loadConsulta().then(() => {
@@ -2508,3 +2557,285 @@ function renderCreatures() {
 }
 if ($("#addCreatureBtn")) $("#addCreatureBtn").addEventListener("click", () => { creaturesState.items.push(createCreature()); renderCreatures(); scheduleSaveGmSession(); });
 if ($("#hideCreatureRollsToggle")) $("#hideCreatureRollsToggle").addEventListener("change", () => { creaturesState.hideRolls = $("#hideCreatureRollsToggle").checked; scheduleSaveGmSession(); });
+
+// ===== MAPA (Mestre) & EXPLORAÇÃO (Compartilhado) COM VÍNCULO NO OWLBEAR =====
+function normalizeNoteItemWithLink(n) {
+  const base = normalizeNoteItem(n);
+  return {
+    ...base,
+    linkedItemId: typeof n?.linkedItemId === "string" ? n.linkedItemId : "",
+    linkedLabel: typeof n?.linkedLabel === "string" ? n.linkedLabel : ""
+  };
+}
+
+function normalizeLinkedBoard(raw, fallbackId, fallbackName) {
+  const folders = Array.isArray(raw?.folders) && raw.folders.length
+    ? raw.folders.map(f => ({
+        id: f?.id || genId(),
+        name: typeof f?.name === "string" && f.name.trim() ? f.name.trim() : fallbackName,
+        notes: Array.isArray(f?.notes) && f.notes.length
+          ? f.notes.map(normalizeNoteItemWithLink)
+          : [normalizeNoteItemWithLink(createGmNote())]
+      }))
+    : [{ id: fallbackId, name: fallbackName, notes: [normalizeNoteItemWithLink(createGmNote())] }];
+  const activeFolderId = folders.some(f => f.id === raw?.activeFolderId) ? raw.activeFolderId : folders[0].id;
+  return { folders, activeFolderId };
+}
+
+function getActiveBoardFolder(stateObj, fallbackId, fallbackName) {
+  if (!stateObj.folders.length) {
+    stateObj.folders = [{ id: fallbackId, name: fallbackName, notes: [normalizeNoteItemWithLink(createGmNote())] }];
+  }
+  let folder = stateObj.folders.find(f => f.id === stateObj.activeFolderId);
+  if (!folder) { folder = stateObj.folders[0]; stateObj.activeFolderId = folder.id; }
+  return folder;
+}
+
+function syncExplorationChange() {
+  broadcast("EXPLORATION_UPDATE", { exploration: explorationState });
+  if (isGM) scheduleSaveGmSession();
+}
+
+async function linkNoteToSelectedText(note, onSave, rerender) {
+  if (!inOwlbear || !OBR.player?.getSelection) {
+    alert("Esta função precisa estar rodando dentro do Owlbear Rodeo.");
+    return;
+  }
+  try {
+    const selection = await OBR.player.getSelection();
+    if (!selection || !selection.length) {
+      alert("Selecione primeiro um item de texto no mapa do Owlbear.");
+      return;
+    }
+    const items = await OBR.scene.items.getItems(selection);
+    const textItem = items.find(i => i.type === "TEXT");
+    if (!textItem) {
+      alert("O item selecionado precisa ser um Texto do mapa.");
+      return;
+    }
+    const plainText = textItem.text?.plainText ? textItem.text.plainText.trim().slice(0, 24) : "Texto";
+    note.linkedItemId = textItem.id;
+    note.linkedLabel = plainText || "Texto";
+    onSave();
+    rerender();
+  } catch (e) {
+    console.error("Erro ao vincular texto:", e);
+  }
+}
+
+async function focusMapItem(itemId) {
+  if (!inOwlbear || !itemId) return;
+  try {
+    const items = await OBR.scene.items.getItems([itemId]);
+    if (!items || !items.length) {
+      alert("O texto vinculado não foi encontrado nesta cena.");
+      return;
+    }
+    await OBR.player.select([itemId]);
+    const bounds = await OBR.scene.items.getItemBounds([itemId]);
+    await OBR.viewport.animateToBounds(bounds);
+  } catch (e) {
+    console.error("Erro ao focar referência no mapa:", e);
+  }
+}
+
+function buildLinkedNoteCard(opts) {
+  const card = buildNoteCard(opts);
+  const { note, onSave, onReorder } = opts;
+
+  if (highlightedNoteId && note.id === highlightedNoteId) {
+    card.classList.add("highlight-link");
+    setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+    setTimeout(() => { card.classList.remove("highlight-link"); highlightedNoteId = null; }, 2600);
+  }
+
+  const header = card.querySelector(".gm-note-header");
+  const removeBtn = card.querySelector(".gm-note-remove");
+  if (!header) return card;
+
+  const linkBar = document.createElement("div");
+  linkBar.className = "gm-note-link-bar";
+
+  if (note.linkedItemId) {
+    const badge = document.createElement("span");
+    badge.className = "gm-note-link-badge";
+    badge.textContent = `Mapa: ${note.linkedLabel || "Texto"}`;
+
+    const viewBtn = document.createElement("button");
+    viewBtn.type = "button";
+    viewBtn.className = "gm-note-tool-btn";
+    viewBtn.textContent = "Ver referência";
+    viewBtn.title = "Centralizar câmera no texto vinculado do mapa";
+    viewBtn.addEventListener("click", () => focusMapItem(note.linkedItemId));
+
+    const unlinkBtn = document.createElement("button");
+    unlinkBtn.type = "button";
+    unlinkBtn.className = "gm-note-tool-btn";
+    unlinkBtn.textContent = "Desvincular";
+    unlinkBtn.addEventListener("click", () => {
+      note.linkedItemId = "";
+      note.linkedLabel = "";
+      onSave();
+      onReorder.rerender();
+    });
+
+    linkBar.append(badge, viewBtn, unlinkBtn);
+  } else {
+    const linkBtn = document.createElement("button");
+    linkBtn.type = "button";
+    linkBtn.className = "gm-note-tool-btn";
+    linkBtn.textContent = "Vincular ao mapa";
+    linkBtn.title = "Vincular esta nota ao texto selecionado no mapa";
+    linkBtn.addEventListener("click", () => linkNoteToSelectedText(note, onSave, onReorder.rerender));
+    linkBar.append(linkBtn);
+  }
+
+  if (removeBtn) header.insertBefore(linkBar, removeBtn);
+  else header.append(linkBar);
+
+  return card;
+}
+
+function renderLinkedFoldersBar(rootSel, stateObj, fallbackId, fallbackName, onRender, onSave) {
+  const root = $(rootSel); if (!root) return; root.innerHTML = "";
+  const active = getActiveBoardFolder(stateObj, fallbackId, fallbackName);
+  stateObj.folders.forEach(folder => {
+    const tab = document.createElement("div");
+    tab.className = "gm-folder-tab" + (folder.id === active.id ? " active" : "");
+    tab.addEventListener("click", () => { stateObj.activeFolderId = folder.id; onRender(); onSave(); });
+    const nameSpan = document.createElement("span"); nameSpan.textContent = folder.name; tab.append(nameSpan);
+    const actions = document.createElement("span"); actions.className = "gm-folder-actions";
+    const renameBtn = document.createElement("button"); renameBtn.type = "button"; renameBtn.className = "gm-folder-icon-btn"; renameBtn.textContent = "✎";
+    renameBtn.addEventListener("click", e => { e.stopPropagation(); const n = prompt("Nome da pasta:", folder.name); if (n && n.trim()) { folder.name = n.trim(); onRender(); onSave(); } });
+    actions.append(renameBtn);
+    if (stateObj.folders.length > 1) {
+      const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "gm-folder-icon-btn del"; delBtn.textContent = "×";
+      delBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        if (!confirm(`Excluir a pasta "${folder.name}"?`)) return;
+        stateObj.folders = stateObj.folders.filter(f => f.id !== folder.id);
+        stateObj.activeFolderId = stateObj.folders[0].id;
+        onRender(); onSave();
+      });
+      actions.append(delBtn);
+    }
+    tab.append(actions); root.append(tab);
+  });
+}
+
+function renderMapNotes() {
+  const board = $("#mapNotesBoard"); if (!board) return; disconnectNoteObservers();
+  const folder = getActiveBoardFolder(mapState, "map-default", "Geral");
+  renderLinkedFoldersBar("#mapFoldersList", mapState, "map-default", "Geral", renderMapNotes, scheduleSaveGmSession);
+  board.innerHTML = "";
+  folder.notes.forEach(note => {
+    board.append(buildLinkedNoteCard({
+      note, listRef: folder.notes, placeholder: "segredos do mapa (apenas Mestre)...", boardSelector: "#mapNotesBoard", onSave: scheduleSaveGmSession,
+      onRemove: () => {
+        if (folder.notes.length > 1 && !confirm("Remover esta nota?")) return;
+        folder.notes = folder.notes.filter(n => n.id !== note.id);
+        if (!folder.notes.length) folder.notes.push(normalizeNoteItemWithLink(createGmNote()));
+        renderMapNotes(); scheduleSaveGmSession();
+      },
+      onReorder: { getDragged: () => draggedMapNoteId, setDragged: (id) => { draggedMapNoteId = id; }, rerender: renderMapNotes }
+    }));
+  });
+}
+
+function renderExplorationNotes() {
+  const board = $("#explorationNotesBoard"); if (!board) return; disconnectNoteObservers();
+  const folder = getActiveBoardFolder(explorationState, "exp-default", "Descobertas");
+  renderLinkedFoldersBar("#explorationFoldersList", explorationState, "exp-default", "Descobertas", renderExplorationNotes, syncExplorationChange);
+  board.innerHTML = "";
+  folder.notes.forEach(note => {
+    board.append(buildLinkedNoteCard({
+      note, listRef: folder.notes, placeholder: "registro de exploração e descobertas...", boardSelector: "#explorationNotesBoard", onSave: syncExplorationChange,
+      onRemove: () => {
+        if (folder.notes.length > 1 && !confirm("Remover esta nota?")) return;
+        folder.notes = folder.notes.filter(n => n.id !== note.id);
+        if (!folder.notes.length) folder.notes.push(normalizeNoteItemWithLink(createGmNote()));
+        renderExplorationNotes(); syncExplorationChange();
+      },
+      onReorder: { getDragged: () => draggedExplorationNoteId, setDragged: (id) => { draggedExplorationNoteId = id; }, rerender: renderExplorationNotes }
+    }));
+  });
+}
+
+if ($("#addMapFolder")) $("#addMapFolder").addEventListener("click", () => {
+  const n = prompt("Nome da nova pasta:", "Nova pasta"); if (!n || !n.trim()) return;
+  const f = { id: genId(), name: n.trim(), notes: [normalizeNoteItemWithLink(createGmNote())] };
+  mapState.folders.push(f); mapState.activeFolderId = f.id; renderMapNotes(); scheduleSaveGmSession();
+});
+if ($("#addMapNote")) $("#addMapNote").addEventListener("click", () => {
+  const f = getActiveBoardFolder(mapState, "map-default", "Geral");
+  f.notes.push(normalizeNoteItemWithLink(createGmNote())); renderMapNotes(); scheduleSaveGmSession();
+});
+if ($("#addExplorationFolder")) $("#addExplorationFolder").addEventListener("click", () => {
+  const n = prompt("Nome da nova pasta:", "Nova pasta"); if (!n || !n.trim()) return;
+  const f = { id: genId(), name: n.trim(), notes: [normalizeNoteItemWithLink(createGmNote())] };
+  explorationState.folders.push(f); explorationState.activeFolderId = f.id; renderExplorationNotes(); syncExplorationChange();
+});
+if ($("#addExplorationNote")) $("#addExplorationNote").addEventListener("click", () => {
+  const f = getActiveBoardFolder(explorationState, "exp-default", "Descobertas");
+  f.notes.push(normalizeNoteItemWithLink(createGmNote())); renderExplorationNotes(); syncExplorationChange();
+});
+
+function findNoteByLinkedItem(stateObj, itemId) {
+  for (const folder of stateObj.folders) {
+    const found = folder.notes.find(n => n.linkedItemId === itemId);
+    if (found) return { folder, note: found };
+  }
+  return null;
+}
+
+function registerMapContextMenus() {
+  if (!inOwlbear || !OBR.contextMenu?.create) return;
+
+  OBR.contextMenu.create({
+    id: "com.demono.open-exploration-note",
+    icons: [{
+      icon: "/demono-owlbear/icon.svg",
+      label: "Abrir em Exploração (Demono)",
+      filter: { every: [{ key: "type", value: "TEXT" }] }
+    }],
+    onClick: async (context) => {
+      const textItem = context.items?.[0];
+      if (!textItem) return;
+      const match = findNoteByLinkedItem(explorationState, textItem.id);
+      if (match) {
+        explorationState.activeFolderId = match.folder.id;
+        highlightedNoteId = match.note.id;
+      } else {
+        alert("Nenhuma nota de Exploração vinculada a este texto.");
+        return;
+      }
+      if (OBR.action?.open) await OBR.action.open();
+      selectPlayerTab("exploration", lastParty);
+    }
+  });
+
+  if (isGM) {
+    OBR.contextMenu.create({
+      id: "com.demono.open-map-secret",
+      icons: [{
+        icon: "/demono-owlbear/icon.svg",
+        label: "Abrir segredo no Mapa (Demono)",
+        filter: { every: [{ key: "type", value: "TEXT" }] }
+      }],
+      onClick: async (context) => {
+        const textItem = context.items?.[0];
+        if (!textItem) return;
+        const match = findNoteByLinkedItem(mapState, textItem.id);
+        if (match) {
+          mapState.activeFolderId = match.folder.id;
+          highlightedNoteId = match.note.id;
+        } else {
+          alert("Nenhum segredo de Mapa vinculado a este texto.");
+          return;
+        }
+        if (OBR.action?.open) await OBR.action.open();
+        selectPlayerTab("map", lastParty);
+      }
+    });
+  }
+}
