@@ -1975,6 +1975,14 @@ if (resetCityCatalogBtn) resetCityCatalogBtn.addEventListener("click", () => {
   const inp = $("#cityCatalogInput"); if (inp) inp.value = cityState.catalog.join("\n");
   syncCityChange();
 });
+const resetCityShopsBtn = $("#resetCityShopsBtn");
+if (resetCityShopsBtn) resetCityShopsBtn.addEventListener("click", () => {
+  if (!isGM || !confirm("Restaurar a lista de comércios para os 6 comerciantes padrão?")) return;
+  cityState.shops = createDefaultShops();
+  cityCart = {};
+  renderCity();
+  syncCityChange();
+});
 const addShopBtn = $("#addShopBtn");
 if (addShopBtn) addShopBtn.addEventListener("click", () => {
   if (!isGM) return;
